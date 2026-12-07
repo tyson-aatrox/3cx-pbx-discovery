@@ -1,4 +1,4 @@
-import {createFlowDraftEditor} from './discovery-flow-editor.js?v=4.9.2';
+import {createFlowDraftEditor} from './discovery-flow-editor.js?v=4.9.3';
 import {discoveryGraph,refreshReferences,flowMap,makeFlow,putFlow,PALETTE_KINDS} from './discovery-flow-model.js?v=4.9.0';
 import {componentTypes} from './live-flow-component-model.js?v=discovery4.8.0';
 const $=id=>document.getElementById(id);

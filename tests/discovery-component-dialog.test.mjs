@@ -162,7 +162,9 @@ test('component modal event lifecycle: pencil opens, settings auto-apply, undo r
   click('data-draft-edit',ivr.id);
   assert.equal(modal.dataset.tabbed,'false');
   assert.match(settings.innerHTML,/flow-identity-row/);
-  assert.doesNotMatch(settings.innerHTML,/Connect destination|id="flowDraftConnections"|flowIvrDescription/);
+  assert.doesNotMatch(settings.innerHTML,/Connect destination|id="flowDraftConnections"|flowIvrDescription|Routing destinations|flowIvrRoutes|data-ivr-remove|add-option/);
+  assert.deepEqual([...settings.innerHTML.matchAll(/data-ivr-option="([0-9])"/g)].map(m=>m[1]),Array.from({length:10},(_,i)=>String(i)));
+  assert.match(settings.innerHTML,/aria-label="Menu key 1 label"[^>]*value="Option 1"/);
   get('flowComponentDone').onclick();
   click('data-draft-edit',paging.id);
   assert.equal(modal.dataset.tabbed,'true');

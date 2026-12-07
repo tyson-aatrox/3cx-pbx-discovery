@@ -196,53 +196,44 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
   }
   function digitalReceptionistSettings(doc,n){
     const row=Array.isArray(n.row?.menuOptions)?n.row:{description:'',welcomePrompt:'',repeatOnInvalid:true,timeoutSeconds:8,menuOptions:[{digit:'1',label:'Option 1'}]};
-    const options=row.menuOptions.map((option,i)=>'<div class="flow-ivr-option" data-ivr-option="'+i+'"><label><span>Key</span><select data-required-field="record" data-ivr-digit>'+Array.from({length:10},(_,d)=>'<option value="'+d+'" '+(String(d)===option.digit?'selected':'')+'>'+d+'</option>').join('')+'</select></label><label><span>Option label</span><input data-required-field="record" data-ivr-label maxlength="80" value="'+esc(option.label)+'" placeholder="e.g. Sales"></label><button type="button" data-ivr-remove="'+i+'" class="flow-ivr-remove" aria-label="Remove menu option '+option.digit+'">×</button></div>').join('');
-    const routes=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label);const target=doc.nodes.find(x=>x.id===edge?.to);return '<div><span>'+esc(outputText(n,label))+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
+    const labels=new Map(row.menuOptions.map(o=>[o.digit,o.label]));
+    const options=Array.from({length:10},(_,i)=>{
+      const digit=String(i);
+      return '<label class="flow-ivr-key" data-ivr-option="'+digit+'"><span class="flow-ivr-digit">'+digit+'</span><input aria-label="Menu key '+digit+' label" data-ivr-label maxlength="80" value="'+esc(labels.get(digit)||'')+'" placeholder="Unused"></label>';
+    }).join('');
     return '<div class="flow-compact-row flow-identity-row"><label><span>Name</span><input data-required-field="record" id="flowIvrName" maxlength="100" value="'+esc(n.label)+'"></label>'+
       '<label>Extension number<input id="flowIvrNumber" maxlength="16" inputmode="numeric" value="'+esc(n.number)+'" placeholder="Optional"></label></div>'+
       '<label><span>Welcome prompt / greeting</span><textarea data-required-field="handover" id="flowIvrWelcome" maxlength="2000" rows="4" placeholder="Record the greeting wording or describe the audio prompt...">'+esc(row.welcomePrompt)+'</textarea></label>'+
       '<label class="flow-ivr-check"><input id="flowIvrRepeat" type="checkbox" '+(row.repeatOnInvalid?'checked':'')+'> Repeat greeting after invalid input</label>'+
       '<label><span>No-input timeout (seconds)</span><input data-required-field="record" id="flowIvrTimeout" type="number" min="1" max="60" step="1" value="'+esc(row.timeoutSeconds)+'"></label>'+
-      infoHeading('Menu options','Each key creates its own routing output. Digits must be unique.')+
-      '<div class="flow-ivr-options">'+options+'</div>'+
-      '<button type="button" data-ivr-action="add-option" '+(row.menuOptions.length>=10?'disabled':'')+'>+ Add menu option</button>'+
-      infoHeading('Routing destinations','Connect each menu key, No input and Invalid input to a destination on the canvas.')+'<div id="flowIvrRoutes" class="flow-inline-routes">'+routes+'</div>';
+      infoHeading('Menu options','Enter a label to enable a key. Leave unused keys blank. Clearing a configured key removes its associated route. Assign routes on the canvas.')+
+      '<div class="flow-ivr-keypad">'+options+'</div>';
   }
   function readIvrSettings(){
+    const existing=history.doc.nodes.find(n=>n.id===selected)?.row?.menuOptions||[];
+    const order=new Map(existing.map((o,i)=>[o.digit,i]));
     return {
       name:$('flowIvrName').value,number:$('flowIvrNumber').value,
       description:history.doc.nodes.find(n=>n.id===selected)?.row?.description||'',welcomePrompt:$('flowIvrWelcome').value,
       repeatOnInvalid:$('flowIvrRepeat').checked,timeoutSeconds:$('flowIvrTimeout').value,
       menuOptions:[...settings.querySelectorAll('[data-ivr-option]')].map(row=>({
-        digit:row.querySelector('[data-ivr-digit]').value,
-        label:row.querySelector('[data-ivr-label]').value
-      }))
+        digit:row.dataset.ivrOption,
+        label:row.querySelector('[data-ivr-label]').value.trim()
+      })).filter(option=>option.label!=='').sort((a,b)=>(order.get(a.digit)??10)-(order.get(b.digit)??10)||Number(a.digit)-Number(b.digit))
     };
   }
   function connectionListHTML(doc,n){
     const links=doc.edges.map((e,i)=>({...e,i})).filter(e=>e.from===n.id||e.to===n.id);
     return links.length?links.map(e=>{const other=doc.nodes.find(x=>x.id===(e.from===n.id?e.to:e.from));const source=doc.nodes.find(x=>x.id===e.from);return '<div class="flow-draft-link"><span>'+esc((e.from===n.id?'To ':'From ')+(other?.label||'Unknown')+' · '+outputText(source,e.label))+'</span><button type="button" data-draft-disconnect="'+e.i+'" aria-label="Disconnect '+esc(e.label)+'">×</button></div>'}).join(''):'<p class="section-note">No connections.</p>';
   }
-  function refreshIvrRoutingUI(){
-    const doc=history.doc,n=doc.nodes.find(n=>n.id===selected);if(!n||n.kind!=='ivrs')return;
-    const summary=$('flowIvrRoutes');
-    if(summary)summary.innerHTML=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label);const target=doc.nodes.find(x=>x.id===edge?.to);return '<div><span>'+esc(outputText(n,label))+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
-    const output=$('flowDraftOutput');
-    if(output){
-      const current=output.value,available=outputs(n).filter(o=>!doc.edges.some(e=>e.from===n.id&&slot(e.label)===o&&e.kind!=='membership'));
-      output.innerHTML='<option value="">Select output</option>'+available.map(o=>'<option value="'+esc(o)+'">'+esc(outputText(n,o))+'</option>').join('');
-      if(available.includes(current))output.value=current;
-    }
-    const connections=$('flowDraftConnections');
-    if(connections)connections.innerHTML='<h4>Connections</h4>'+connectionListHTML(doc,n);
-  }
   function applyIvrSettings(message='Digital Receptionist settings updated.'){
     const before=history.doc,doc=configureDigitalReceptionist(before,selected,readIvrSettings());
     validateComponents(doc,graph,getSaved(),flowId);
     const removed=before.edges.length-doc.edges.length;
+    if(removed&&!window.confirm('Clearing this menu key will also remove '+removed+' associated connection(s). Continue?')){renderSettings();return;}
     history.importDocument(doc);
     note(message+(removed?' '+removed+' connection(s) to removed menu options also removed.':''));
-    draw();stats();refreshIvrRoutingUI();
+    draw();stats();
   }
   function memberChecklist(row,prefix,ordered){
     const selectedIds=row.memberIds,rank=new Map(selectedIds.map((id,i)=>[id,i]));
@@ -534,7 +525,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     if(!history)return;
     const n=history.doc.nodes.find(n=>n.id===selected);
     if(!n||n.kind!=='ivrs'||n.imported)return;
-    if(!/^flowIvr/.test(e.target.id)&&!e.target.matches('[data-ivr-digit],[data-ivr-label]'))return;
+    if(!/^flowIvr/.test(e.target.id)&&!e.target.matches('[data-ivr-label]'))return;
     try{applyIvrSettings();}
     catch(err){note(err.message,true);renderSettings();}
   });
@@ -604,26 +595,6 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
         }
         applyRingGroupSettings(data,true);
       }catch(err){note(err.message,true);renderSettings();}
-      return;
-    }
-    if(btn.dataset.ivrAction==='add-option'){
-      try{
-        const data=readIvrSettings(),used=new Set(data.menuOptions.map(o=>o.digit));
-        const digit=[...Array.from({length:9},(_,i)=>String(i+1)),'0'].find(d=>!used.has(d));
-        if(digit===undefined)throw Error('All ten menu digits are already in use.');
-        data.menuOptions.push({digit,label:'Option '+digit});
-        const before=history.doc,doc=configureDigitalReceptionist(before,selected,data);
-        validateComponents(doc,graph,getSaved(),flowId);history.importDocument(doc);note('Menu option '+digit+' added.');render();
-      }catch(err){note(err.message,true);}
-      return;
-    }
-    if(btn.dataset.ivrRemove!=null){
-      try{
-        const data=readIvrSettings();data.menuOptions.splice(Number(btn.dataset.ivrRemove),1);
-        const before=history.doc,doc=configureDigitalReceptionist(before,selected,data);
-        validateComponents(doc,graph,getSaved(),flowId);const removed=before.edges.length-doc.edges.length;
-        history.importDocument(doc);note('Menu option removed.'+(removed?' '+removed+' associated connection(s) also removed.':''));render();
-      }catch(err){note(err.message,true);}
       return;
     }
     if(btn.dataset.draftDisconnect!=null){const link=history.doc.edges[Number(btn.dataset.draftDisconnect)];if(link)run(()=>history.disconnect(link.from,link.to,link.label,link.kind),'Draft connection removed.');return;}

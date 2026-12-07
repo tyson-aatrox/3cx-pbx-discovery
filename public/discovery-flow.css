@@ -410,3 +410,12 @@
 
 /* End Call has no settings pencil; retain the full width for its label. */
 .pbx-live-shell #discoveryFlowMount .flow-draft-node[data-kind="hangup"]{padding-right:12px}
+
+
+/* Fixed IVR menu keys. Blank labels are inactive, not additional routes. */
+#flowDraftSettings .flow-ivr-keypad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+#flowDraftSettings .flow-ivr-key{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;margin:0;min-width:0}
+#flowDraftSettings .flow-ivr-key .flow-ivr-digit{display:grid;place-items:center;height:36px;border-radius:5px;background:var(--discovery-subtle,#f8fafc);color:var(--discovery-text,#182230);font-weight:650;font-variant-numeric:tabular-nums}
+#flowDraftSettings .flow-ivr-key input{min-width:0;width:100%;margin:0}
+@media(max-width:600px){#flowDraftSettings .flow-ivr-keypad{grid-template-columns:1fr;gap:6px}}
+@media(min-width:601px){#flowDraftSettings .flow-ivr-keypad{grid-auto-flow:column;grid-template-rows:repeat(5,auto)}}

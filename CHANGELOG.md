@@ -153,3 +153,6 @@ Both audience-specific handover previews retain their standalone HTML download a
 - Keep the revision in the generated PDF filename for document identification only.
 - The email draft no longer inserts the PDF filename into the message body; the operator still attaches the saved PDF manually.
 - Use normal email line breaks in the generated message.
+
+## Preview 5.1.25
+Digital Receptionist settings: ten fixed menu keys, blank labels inactive, canvas-only routing, confirmation before clearing connected keys. Existing menu settings and schema retained.

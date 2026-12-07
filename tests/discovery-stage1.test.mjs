@@ -19,7 +19,7 @@ test('Development data guidance remains available behind the project-file inform
 });
 test('Neutral dashboard overrides load after both legacy palettes; semantic colours remain',()=>{
  const html=file('discovery.html'),css=file('discovery-finish.css');
- assert.ok(html.indexOf('discovery-finish.css?v=5.1.24')>html.indexOf('pbx-dark-discovery.css?v=1'));
+ assert.ok(html.indexOf('discovery-finish.css?v=5.1.25')>html.indexOf('pbx-dark-discovery.css?v=1'));
  for(const term of ['--discovery-surface:#fff','--discovery-surface:#1f2937','--discovery-green:#00843d','--discovery-red:#dc2626','--discovery-green:#48df96','--discovery-red:#ff7078','background:var(--discovery-surface)','background:transparent','color:var(--discovery-text)'])assert.ok(css.includes(term),term);
 });
 test('Save flow preserves manually chosen statuses and saves all pending requirements',()=>{
