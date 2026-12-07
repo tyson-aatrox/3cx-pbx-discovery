@@ -28,7 +28,7 @@ Use synthetic project data in this preview. Browser-local storage is not a produ
 
 ## Run locally
 
-Requires Node.js 20 or later.
+Requires Node.js 22.12.0 or later.
 
 ~~~bash
 npm test
@@ -69,4 +69,4 @@ npm run check
 CHANGELOG.md retains the accepted Discovery preview history from the source project.
 ## Companion application
 
-PBX deployment is maintained separately in the separate `3cx-pbx-builder` repository. The JSON handover contract is documented in `docs/PBX-BUILDER-HANDOVER.md`.
+PBX deployment is maintained in the separate `3cx-pbx-builder` repository. The JSON handover contract is documented in `docs/PBX-BUILDER-HANDOVER.md`.
