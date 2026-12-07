@@ -2,7 +2,7 @@
 
 The standalone Discovery utility includes a Cloudflare Worker entry point at `src/index.ts` and static assets in `public/`.
 
-The current Wrangler configuration deliberately disables both `workers.dev` and preview URLs. Do not enable a public route until the hostname is configured behind the approved Cloudflare Access / Entra ID policy.
+The current Wrangler configuration enables `workers.dev` for the accepted Access-protected development deployment and disables preview URLs. Configure Worker-specific Cloudflare Access for all traffic before deploying this route to any other account. Verify that unauthenticated requests are redirected to the expected Access login page. The personal development deployment uses email-based authentication; organisational Entra ID integration remains pending.
 
 ## Current constraints
 

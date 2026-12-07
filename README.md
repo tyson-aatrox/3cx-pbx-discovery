@@ -18,6 +18,7 @@ The Discovery JSON export remains the machine-readable handover contract for PBX
 
 ## Current preview
 
+- Application and Worker name: pbx-discovery
 - Application version: 0.1.0-preview1
 - Discovery feature baseline: 5.1.24
 - AWS development port: 127.0.0.1:4302
@@ -50,14 +51,31 @@ The host port is bound to loopback only. The preview does not replace or modify 
 
 ## Cloudflare Workers
 
-The Worker entry point and Wrangler configuration are included. Static assets are served through the Workers Assets binding. workers.dev and preview URLs are disabled so an accidental deployment does not create a public unauthenticated endpoint.
+The Worker entry point and Wrangler configuration are included. Static assets are served through the Workers Assets binding.
 
-Before enabling a production route:
-1. Configure the intended hostname.
-2. Apply the Cloudflare Access application and Entra ID policy.
-3. Confirm the Access boundary and application identity handling.
-4. Design and migrate persistent project storage separately; do not silently replace the current JSON handover contract.
-5. Re-run the Discovery and PBX Builder import regression suites.
+- Worker name: pbx-discovery
+- Development URL: https://pbx-discovery.<account-subdomain>.workers.dev
+- Preview URLs remain disabled.
+- The workers.dev route is enabled for Access-protected testing. Worker-specific Cloudflare Access must remain enabled for all traffic.
+
+### Access rollout
+
+1. Deploy the Worker with workers.dev disabled to create the correctly named Worker.
+2. In the Cloudflare dashboard, open Workers & Pages > pbx-discovery > Settings/Access.
+3. Enable Worker Access for All traffic.
+4. Add an Allow policy restricted to explicitly authorised identities.
+5. Save and verify the Worker-specific Access policy.
+6. Only then set workers_dev to true and deploy again.
+7. Verify unauthenticated requests are challenged and authenticated requests can load the application.
+
+The previous Worker name, 3cx-pbx-discovery, is not the production application name. Do not rely on its Worker-specific Access policy for pbx-discovery.
+
+### Production readiness
+
+Before opening access:
+1. Configure and verify Cloudflare Access and Entra ID policy.
+2. Design and migrate persistent project storage separately; do not silently replace the current JSON handover contract.
+3. Re-run the Discovery and PBX Builder import regression suites.
 
 ## Tests
 
@@ -67,6 +85,7 @@ npm run check
 ~~~
 
 CHANGELOG.md retains the accepted Discovery preview history from the source project.
+
 ## Companion application
 
 PBX deployment is maintained in the separate `3cx-pbx-builder` repository. The JSON handover contract is documented in `docs/PBX-BUILDER-HANDOVER.md`.

@@ -1,5 +1,5 @@
 {
-  "name": "3cx-pbx-discovery",
+  "name": "pbx-discovery",
   "version": "0.1.0-preview1",
   "private": true,
   "type": "module",

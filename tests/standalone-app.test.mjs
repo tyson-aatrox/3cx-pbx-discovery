@@ -6,6 +6,7 @@ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const server=readFileSync(new URL('../server.js',import.meta.url),'utf8');
 const worker=readFileSync(new URL('../src/index.ts',import.meta.url),'utf8');
 const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
+const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
 
 test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
  assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.25</title>'));
@@ -21,9 +22,11 @@ test('AWS preview server exposes only health and static GET/HEAD handling, with 
  assert.ok(!server.includes('spawn('));
 });
 
-test('Cloudflare Worker serves static assets and health without enabling a public workers.dev endpoint',()=>{
+test('Cloudflare Worker uses pbx-discovery name and enables workers.dev while disabling preview URLs',()=>{
  assert.ok(worker.includes('env.ASSETS.fetch(request)'));
- assert.ok(config.includes('"workers_dev": false'));
+ assert.ok(config.includes('"name": "pbx-discovery"'));
+ assert.ok(config.includes('"workers_dev": true'));
  assert.ok(config.includes('"preview_urls": false'));
  assert.ok(config.includes('"directory": "./public"'));
+ assert.equal(pkg.name,'pbx-discovery');
 });

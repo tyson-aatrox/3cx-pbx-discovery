@@ -3,8 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: 3cx-pbx-discovery:0.1.0-preview1
-    container_name: 3cx-pbx-discovery
+    image: pbx-discovery:0.1.0-preview1
+    container_name: pbx-discovery
     restart: unless-stopped
     ports:
       - "127.0.0.1:4302:4302"
