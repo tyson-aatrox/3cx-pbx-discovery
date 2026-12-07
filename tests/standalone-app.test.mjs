@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const server=readFileSync(new URL('../server.js',import.meta.url),'utf8');
+const worker=readFileSync(new URL('../src/index.ts',import.meta.url),'utf8');
+const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
+
+test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
+ assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.24</title>'));
+ assert.ok(html.includes('PBX DISCOVERY'));
+ assert.ok(!html.includes('Operating modes'));
+ assert.ok(html.includes('discovery.js?v=5.1.24'));
+});
+
+test('AWS preview server exposes only health and static GET/HEAD handling, with no PBX write endpoints',()=>{
+ assert.ok(server.includes('url.pathname === "/health"'));
+ assert.ok(server.includes('req.method !== "GET" && req.method !== "HEAD"'));
+ assert.ok(!server.includes('/api/generate-backup'));
+ assert.ok(!server.includes('spawn('));
+});
+
+test('Cloudflare Worker serves static assets and health without enabling a public workers.dev endpoint',()=>{
+ assert.ok(worker.includes('env.ASSETS.fetch(request)'));
+ assert.ok(config.includes('"workers_dev": false'));
+ assert.ok(config.includes('"preview_urls": false'));
+ assert.ok(config.includes('"directory": "./public"'));
+});

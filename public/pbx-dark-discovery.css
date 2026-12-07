@@ -1,0 +1,582 @@
+/* Generated legacy compatibility for discovery.html; edit shared tokens or regenerate. */
+html[data-pbx-theme=dark]{--workspace:var(--pbx-raised);--panel:var(--pbx-surface);--border:var(--pbx-raised);--border-strong:var(--pbx-raised);--ink:var(--pbx-text);--muted:var(--pbx-secondary);--faint:var(--pbx-secondary);--orange:#ff934f;--orange-deep:#ebae89;--orange-tint:#3f2817;--violet:#7c6cf0;--teal:#12b0a3;--blue:#3b82f6;--red:#ef4444}
+html[data-pbx-theme=dark] body{background:var(--workspace);color:var(--ink)}
+html[data-pbx-theme=dark] .app-header{color:var(--ink)}
+html[data-pbx-theme=dark] .app-header h1{color:var(--ink)}
+html[data-pbx-theme=dark] .app-header p,html[data-pbx-theme=dark] p{color:var(--muted)}
+html[data-pbx-theme=dark] .eyebrow{color:var(--orange-deep)}
+html[data-pbx-theme=dark] .badge{background:var(--panel);border-color:var(--orange);color:var(--orange-deep)}
+html[data-pbx-theme=dark] .workflow-nav{background:var(--panel);border-color:var(--border-strong);box-shadow:0 8px 24px rgba(16,24,40,.06)}
+html[data-pbx-theme=dark] .workflow-nav a{color:var(--muted);border-color:var(--border)}
+html[data-pbx-theme=dark] .workflow-nav a:hover{background:#3f2a17;color:var(--ink)}
+html[data-pbx-theme=dark] .workflow-nav a.active{background:var(--orange-tint);color:#f1ad83;box-shadow:inset 0 -3px var(--orange)}
+html[data-pbx-theme=dark] .workflow-nav a.active span{background:var(--orange);border-color:var(--orange);color:#f5ac7f}
+html[data-pbx-theme=dark] .workflow-nav a.complete span{background:#173f38;border-color:#72cec4;color:#7ff5ec}
+html[data-pbx-theme=dark] .workflow-page{background:var(--panel);border-color:var(--border-strong);box-shadow:0 8px 28px rgba(16,24,40,.05)}
+html[data-pbx-theme=dark] .page-heading{border-color:var(--border)}
+html[data-pbx-theme=dark] .page-heading h2,html[data-pbx-theme=dark] .workflow-page h3{color:var(--ink)}
+html[data-pbx-theme=dark] .page-heading p,html[data-pbx-theme=dark] .section-note{color:var(--muted)}
+html[data-pbx-theme=dark] input,html[data-pbx-theme=dark] select,html[data-pbx-theme=dark] textarea{background:var(--panel);border-color:var(--border-strong);color:var(--ink)}
+html[data-pbx-theme=dark] input:focus,html[data-pbx-theme=dark] select:focus,html[data-pbx-theme=dark] textarea:focus{outline:2px solid var(--orange);border-color:var(--orange)}
+html[data-pbx-theme=dark] input[readonly]{background:var(--pbx-surface);color:var(--muted)}
+html[data-pbx-theme=dark] button,html[data-pbx-theme=dark] .button{background:var(--panel);border-color:var(--border-strong);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+html[data-pbx-theme=dark] button:hover,html[data-pbx-theme=dark] .button:hover{border-color:var(--orange)}
+html[data-pbx-theme=dark] .primary{background:var(--orange);border-color:var(--orange);color:#f5ac7f}
+html[data-pbx-theme=dark] .danger{background:#3f1717;border-color:#8a2828;color:#ef8d86}
+html[data-pbx-theme=dark] .pill{background:#173f38;color:#7ff5ec}
+html[data-pbx-theme=dark] .card,html[data-pbx-theme=dark] .nested,html[data-pbx-theme=dark] .subcard{background:var(--panel);border-color:var(--border)}
+html[data-pbx-theme=dark] .table-wrap{border-color:var(--border-strong)}
+html[data-pbx-theme=dark] .user-table{background:var(--panel);color:var(--ink)}
+html[data-pbx-theme=dark] .user-table th{background:var(--pbx-surface);color:var(--muted)}
+html[data-pbx-theme=dark] .user-table td{border-color:var(--border)}
+html[data-pbx-theme=dark] .owner-row{background:#173f38}
+html[data-pbx-theme=dark] .handset-table tr.new-handset-row{background:var(--orange-tint);box-shadow:inset 4px 0 var(--orange)}
+html[data-pbx-theme=dark] .handset-table tr.new-handset-row td{background:transparent}
+html[data-pbx-theme=dark] .extension-plan{background:var(--pbx-surface);border:1px solid var(--border)}
+html[data-pbx-theme=dark] .extension-range{background:var(--orange-tint);border:1px solid #8a4f28;color:#f1ad83}
+html[data-pbx-theme=dark] .field-invalid{border-color:var(--red)!important;background:#3f1717!important;outline:1px solid var(--red)}
+html[data-pbx-theme=dark] .provider-lock,html[data-pbx-theme=dark] code{color:#7ff5ec}
+html[data-pbx-theme=dark] .field-note,html[data-pbx-theme=dark] .warning{background:#3f3417;color:#f5c57f}
+html[data-pbx-theme=dark] #status{background:var(--pbx-surface);border-color:var(--border);color:var(--muted)}
+html[data-pbx-theme=dark] .inline-status{background:var(--pbx-surface);border-color:var(--border);color:var(--muted)}
+html[data-pbx-theme=dark] details,html[data-pbx-theme=dark] aside{background:var(--panel);border-color:var(--border-strong);color:var(--ink)}
+html[data-pbx-theme=dark] .call-flow-shell{background:var(--workspace);border-color:var(--border-strong);box-shadow:0 4px 18px rgba(16,24,40,.06)}
+html[data-pbx-theme=dark] .cf-toolbar,html[data-pbx-theme=dark] .cf-name,html[data-pbx-theme=dark] .cf-palette,html[data-pbx-theme=dark] .cf-inspector{background:var(--panel);color:var(--ink);border-color:var(--border)}
+html[data-pbx-theme=dark] .cf-tabs button{background:var(--pbx-surface);border-color:var(--border)}
+html[data-pbx-theme=dark] .cf-tabs button.active{background:var(--orange-tint);border-color:var(--orange);color:#ecad88}
+html[data-pbx-theme=dark] .cf-name{color:var(--muted)}
+html[data-pbx-theme=dark] .cf-workspace{--cf-side:clamp(220px,18vw,296px)}
+html[data-pbx-theme=dark] .cf-palette{border-right-color:var(--border)}
+html[data-pbx-theme=dark] .cf-inspector{border-left-color:var(--border)}
+html[data-pbx-theme=dark] .cf-help,html[data-pbx-theme=dark] .cf-inspector-empty{color:var(--muted)}
+html[data-pbx-theme=dark] .cf-palette-group>strong,html[data-pbx-theme=dark] .cf-inspector label{color:var(--muted)}
+html[data-pbx-theme=dark] .cf-palette-group button{background:var(--panel);border-color:var(--border);color:var(--ink)}
+html[data-pbx-theme=dark] .cf-scroll{background:var(--workspace)}
+html[data-pbx-theme=dark] .cf-scroll::-webkit-scrollbar-thumb{background:var(--pbx-raised);border:2px solid var(--workspace)}
+html[data-pbx-theme=dark] .cf-scroll::-webkit-scrollbar-corner{background:var(--workspace)}
+html[data-pbx-theme=dark] .cf-canvas{background-color:var(--workspace);background-image:radial-gradient(var(--pbx-raised) 1.4px,transparent 1.4px)}
+html[data-pbx-theme=dark] .cf-node{background:var(--panel);border-color:var(--border);box-shadow:0 2px 7px rgba(16,24,40,.08)}
+html[data-pbx-theme=dark] .cf-node-head{border-color:var(--border)}
+html[data-pbx-theme=dark] .cf-node-head strong{color:var(--ink)}
+html[data-pbx-theme=dark] .cf-node-head small{color:var(--muted)}
+html[data-pbx-theme=dark] .cf-node-outs>div{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .cf-input{background:var(--panel)}
+html[data-pbx-theme=dark] .cf-edge text{fill:var(--orange-deep);stroke:var(--panel)}
+html[data-pbx-theme=dark] .cf-edge-line{stroke:var(--orange-deep)}
+html[data-pbx-theme=dark] .cf-lines marker path{fill:var(--orange-deep)}
+html[data-pbx-theme=dark] .cf-inspector input,html[data-pbx-theme=dark] .cf-inspector select{background:var(--panel);color:var(--ink);border-color:var(--border-strong)}
+html[data-pbx-theme=dark] .cf-fieldset legend,html[data-pbx-theme=dark] .cf-user-picker-empty{color:var(--muted)}
+html[data-pbx-theme=dark] .cf-user-picker{background:var(--panel);border-color:var(--border-strong)}
+html[data-pbx-theme=dark] .cf-user-picker label{color:var(--ink)}
+html[data-pbx-theme=dark] .cf-user-picker label:hover{background:var(--surface)}
+html[data-pbx-theme=dark] .warning-text{background:#3f3417!important;color:#f5c57f!important}
+html[data-pbx-theme=dark] .workflow-controls{background:var(--panel);border-color:var(--border-strong);box-shadow:0 -8px 24px rgba(16,24,40,.06)}
+html[data-pbx-theme=dark] footer{color:var(--muted)}
+html[data-pbx-theme=dark] .call-flow-shell.expanded{background:var(--workspace)}
+html[data-pbx-theme=dark] .call-flow-shell.expanded .cf-workspace{--cf-side:clamp(240px,20vw,320px)}
+@media(max-width:1050px){html[data-pbx-theme=dark] .cf-workspace{--cf-side:clamp(180px,22vw,220px)}
+html[data-pbx-theme=dark] .call-flow-shell.expanded .cf-workspace{--cf-side:clamp(190px,24vw,240px)}}
+@media(max-width:760px){html[data-pbx-theme=dark] .cf-palette{border-right:0;border-bottom:1px solid var(--border)}
+html[data-pbx-theme=dark] .cf-inspector{box-shadow:none;border-left:0;border-top:1px solid var(--border)}}
+html[data-pbx-theme=dark] .department-hours th,html[data-pbx-theme=dark] .department-hours td{border-bottom:1px solid var(--border)}
+html[data-pbx-theme=dark] .department-hours thead th{background:var(--pbx-surface);color:var(--muted)}
+html[data-pbx-theme=dark] .department-hours tbody th{color:var(--ink)}
+html[data-pbx-theme=dark] .department-range span{color:var(--muted)}
+html[data-pbx-theme=dark] .department-range input:disabled{background:var(--pbx-raised);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .department-menu{background:var(--panel);border:1px solid var(--border-strong);box-shadow:0 5px 18px rgba(16,24,40,.05)}
+html[data-pbx-theme=dark] .department-menu-heading{background:var(--pbx-surface);border-bottom:1px solid var(--border);color:var(--ink)}
+html[data-pbx-theme=dark] .department-menu-heading span{background:var(--orange-tint);color:var(--orange-deep)}
+html[data-pbx-theme=dark] .department-menu-item{border:0;border-bottom:1px solid var(--border);background:var(--panel);color:var(--ink);box-shadow:none}
+html[data-pbx-theme=dark] .department-menu-item:last-child{border-bottom:0}
+html[data-pbx-theme=dark] .department-menu-item:hover{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .department-menu-item.active{background:var(--orange-tint);box-shadow:inset 4px 0 0 var(--orange)}
+html[data-pbx-theme=dark] .department-menu-item small{color:var(--muted)}
+html[data-pbx-theme=dark] .department-time span{color:var(--muted)}
+html[data-pbx-theme=dark] .department-time input:disabled{background:var(--pbx-raised);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .department-bulk-row{background:var(--pbx-raised);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .department-bulk-row>strong{color:var(--ink)}
+html[data-pbx-theme=dark] .department-bulk-range>span{color:var(--muted)}
+@media(max-width:850px){html[data-pbx-theme=dark] .department-menu-item{border-right:1px solid var(--border);border-bottom:0}
+html[data-pbx-theme=dark] .department-menu-item.active{box-shadow:inset 0 -4px 0 var(--orange)}}
+html[data-pbx-theme=dark] .handset-table td small{color:var(--muted)}
+html[data-pbx-theme=dark] .handset-dialog{border:1px solid var(--border-strong);background:var(--panel);color:var(--ink);box-shadow:0 24px 80px #10182844}
+html[data-pbx-theme=dark] .handset-dialog::backdrop{background:#10182899}
+html[data-pbx-theme=dark] .handset-type-options{border:1px solid var(--border)}
+html[data-pbx-theme=dark] .sr-only{border:0}
+html[data-pbx-theme=dark] .handset-type-options .disabled-option{color:var(--faint)}
+html[data-pbx-theme=dark] .handset-type-options small{color:var(--muted)}
+html[data-pbx-theme=dark] .department-copy-hours{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .department-copy-hours>small{color:var(--muted)}
+html[data-pbx-theme=dark] .department-copy-actions select{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] body.pbx-live-shell{--workspace:var(--pbx-raised);--panel:var(--pbx-surface);--border:var(--pbx-raised);--border-strong:var(--pbx-raised);--ink:var(--pbx-text);--muted:var(--pbx-secondary);--faint:var(--pbx-secondary);--orange:#f46d35;--orange-deep:#e9a58b;--orange-tint:#3f2417;--teal:#29a36a;background:var(--workspace);color:var(--ink)}
+html[data-pbx-theme=dark] .pbx-live-rail{background:#0b0c10;color:#e2e6ee;border:0;border-right:1px solid #202329}
+html[data-pbx-theme=dark] .pbx-brand{border-bottom:1px solid #1d2026}
+html[data-pbx-theme=dark] .pbx-mark{background:#f46d35;color:#fff}
+html[data-pbx-theme=dark] .pbx-brand strong{color:#fff}
+html[data-pbx-theme=dark] .pbx-brand small{color:#a2b2c5}
+html[data-pbx-theme=dark] .pbx-rail-label,html[data-pbx-theme=dark] .pbx-account-info>span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-rail .live-workflow-nav{border:0;box-shadow:none;background:transparent}
+html[data-pbx-theme=dark] .pbx-live-rail .live-workflow-nav>a,html[data-pbx-theme=dark] .pbx-live-rail .live-workflow-nav>.workflow-nav-upcoming{border:0;background:transparent;color:#e2e6ee;box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-rail svg{stroke:currentColor;fill:none}
+html[data-pbx-theme=dark] .pbx-live-rail .live-workflow-nav>a:hover,html[data-pbx-theme=dark] .pbx-live-rail .live-workflow-nav>a.active{background:#262b32;color:#fff;box-shadow:inset 3px 0 #f46d35}
+html[data-pbx-theme=dark] .pbx-live-rail .live-workflow-nav>.workflow-nav-upcoming{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .workflow-nav-upcoming small{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-rail-separator{background:#252931}
+html[data-pbx-theme=dark] .pbx-account-info{border-top:1px solid #262b32}
+html[data-pbx-theme=dark] .pbx-account-info .live-account{color:#fff}
+html[data-pbx-theme=dark] .pbx-rail-bottom button{background:transparent;color:#e2e6ee;border:0;box-shadow:none}
+html[data-pbx-theme=dark] .pbx-rail-bottom button:hover{background:#262b32}
+html[data-pbx-theme=dark] .pbx-rail-bottom>small{color:#a2b2c5}
+html[data-pbx-theme=dark] .pbx-live-shell:has(#connection:target) #usersNav,html[data-pbx-theme=dark] .pbx-live-shell:has(#workspace[hidden]) #usersNav{background:transparent;box-shadow:none;color:#b5bdca}
+html[data-pbx-theme=dark] .pbx-live-shell:has(#connection:target) #connectionNav,html[data-pbx-theme=dark] .pbx-live-shell:has(#workspace[hidden]) #connectionNav{background:#262b32;box-shadow:inset 3px 0 #f46d35;color:#fff}
+html[data-pbx-theme=dark] .pbx-live-shell .live-app-header{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-app-header h1{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-live-shell .eyebrow{color:#e9a58b}
+html[data-pbx-theme=dark] .pbx-live-shell .live-app-header p{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-workflow-main .workflow-page{background:var(--pbx-surface);border:1px solid var(--pbx-line);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell .page-heading{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .page-heading p,html[data-pbx-theme=dark] .pbx-live-shell .section-note{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell label{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell input,html[data-pbx-theme=dark] .pbx-live-shell select,html[data-pbx-theme=dark] .pbx-live-shell textarea{border-color:var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-content button,html[data-pbx-theme=dark] .pbx-live-content .button{border-color:var(--pbx-line);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-content button.primary{background:#f46d35;border-color:#f46d35;color:#fff}
+html[data-pbx-theme=dark] .pbx-live-content button.danger{background:#3f1717;color:#ef8d86;border-color:#8a2828}
+html[data-pbx-theme=dark] .pbx-live-shell :focus-visible{outline:2px solid #c75225}
+html[data-pbx-theme=dark] .pbx-live-shell .live-connection-summary{border:1px solid var(--pbx-line);background:#18273f}
+html[data-pbx-theme=dark] .pbx-live-shell .live-connection-summary strong{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-live-shell #writeBanner{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #connectionPill{background:#183f24;color:#95dfb4;border:1px solid #377b4b}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-plan{border:0;background:transparent}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-plan>div{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-plan>div:first-child{background:#18273f}
+html[data-pbx-theme=dark] .pbx-live-shell .live-plan-stats strong{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-plan-stats span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .table-wrap{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .user-table th{background:#18273f;color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .user-table td{color:var(--pbx-text);border-color:var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-table tbody tr:not(.live-dirty):not(.live-new):hover{background:#18273f}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-table .live-readonly{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-table td.live-not-available{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-field-note{background:#18273f}
+html[data-pbx-theme=dark] .pbx-live-shell .live-bulk-panel{background:#18273f;border-color:var(--pbx-line)}
+@media(max-width:760px){html[data-pbx-theme=dark] .pbx-live-rail{border-right:0}
+html[data-pbx-theme=dark] .pbx-account-info{border:0}}
+html[data-pbx-theme=dark] .pbx-offline-shell{--line:var(--border);--accent:var(--orange)}
+html[data-pbx-theme=dark] .pbx-offline-shell .live-app-header .badge{background:#3f2417;border-color:#8a4a28;color:#e8a58c}
+html[data-pbx-theme=dark] .pbx-offline-shell .offline-source-stage{color:#fff;background:#262b32;box-shadow:inset 3px 0 #f46d35}
+html[data-pbx-theme=dark] .pbx-offline-shell .pbx-live-rail .live-workflow-nav>a.complete:not(.active) svg{color:#a0d4ba}
+html[data-pbx-theme=dark] .pbx-offline-shell .pbx-live-rail .live-workflow-nav>a.active strong{color:#fff}
+html[data-pbx-theme=dark] .pbx-offline-shell .utility-intro,html[data-pbx-theme=dark] .pbx-offline-shell .source-options{border:1px solid var(--border);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-offline-shell .source-option{background:#18273f}
+html[data-pbx-theme=dark] .pbx-offline-shell .source-option.selected{border-color:var(--orange);background:var(--orange-tint)}
+html[data-pbx-theme=dark] .pbx-offline-shell .page-heading>span{color:var(--orange-deep)}
+html[data-pbx-theme=dark] .pbx-offline-shell .workflow-controls{border-color:var(--border);box-shadow:0 -4px 16px #1525430b}
+html[data-pbx-theme=dark] .pbx-offline-shell .card,html[data-pbx-theme=dark] .pbx-offline-shell .subcard,html[data-pbx-theme=dark] .pbx-offline-shell .nested{box-shadow:none}
+html[data-pbx-theme=dark] .pbx-offline-shell .review-card strong{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-offline-shell .cf-workspace{--cf-side:clamp(175px,15vw,250px)}
+@media(max-width:760px){html[data-pbx-theme=dark] .pbx-offline-shell .cf-workspace{--cf-side:175px}}
+html[data-pbx-theme=dark] .live-plan-stats{background:var(--pbx-surface);border:1px solid var(--border)}
+html[data-pbx-theme=dark] .live-plan-stats strong{color:var(--ink)}
+html[data-pbx-theme=dark] .live-plan-stats span{color:var(--muted)}
+html[data-pbx-theme=dark] .live-visible-count{color:var(--muted)}
+html[data-pbx-theme=dark] .live-extension-table td.live-not-available{color:var(--faint)}
+html[data-pbx-theme=dark] .live-extension-table tr.live-dirty{background:#3f2d17}
+html[data-pbx-theme=dark] .live-extension-table tr.live-new{background:#173f38;box-shadow:inset 4px 0 var(--teal)}
+html[data-pbx-theme=dark] .live-extension-table tr.live-new td{background:transparent}
+html[data-pbx-theme=dark] .live-extension-table tr.live-dirty td{background:transparent}
+html[data-pbx-theme=dark] .live-extension-table .live-tag{color:#80f4db}
+html[data-pbx-theme=dark] .live-extension-table .live-changed-tag{color:#eeb386}
+html[data-pbx-theme=dark] .live-extension-table .live-readonly{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .live-pagination{color:var(--muted)}
+html[data-pbx-theme=dark] .live-field-note{background:var(--pbx-surface);border:1px solid var(--border)}
+html[data-pbx-theme=dark] .live-change-toolbar{border-top:1px solid var(--border)}
+html[data-pbx-theme=dark] .live-change-toolbar>span{color:var(--muted)}
+html[data-pbx-theme=dark] .live-bulk-panel{border:1px solid var(--border-strong);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-mode-pill{background:#3f2d17;color:#e7bd8d;border:1px solid #8a5f28}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-mode-pill.pbx-mode-write{background:#3f1e17;color:#e39b91;border-color:#8a3828}
+html[data-pbx-theme=dark] .pbx-live-shell .live-extension-plan>div,html[data-pbx-theme=dark] .pbx-live-shell .live-extension-plan>div:first-child{background:#18273f}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-info{border:0;background:none}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-info>summary{border:1px solid #91a0b3;background:var(--pbx-surface);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-info>summary:hover,html[data-pbx-theme=dark] .pbx-live-shell .pbx-info[open]>summary{border-color:#c75225;color:#eea286;background:#3f2717}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-info-content{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:0 5px 18px #15254320}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-dept-readonly{background:#18273f;border:1px solid var(--pbx-line);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-dept-toolbar>span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-dept-table tbody tr:hover,html[data-pbx-theme=dark] .pbx-live-shell .pbx-dept-members tbody tr:hover{background:#18273f}
+html[data-pbx-theme=dark] .pbx-dept-details{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell #departmentStatus.pbx-dept-warning{background:#3f3117;border-color:#8a5f28;color:#e7bd8d}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-bulk-dialog{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:0 20px 65px #10182840}
+html[data-pbx-theme=dark] .pbx-bulk-dialog::backdrop{background:#10182885}
+html[data-pbx-theme=dark] .pbx-modal-heading{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-modal-step{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-modal-actions{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-bulk-dialog .live-review-page{border:0;box-shadow:none;background:transparent}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-numbering-control{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .pbx-numbering-status{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .dept-copy fieldset{border:0}
+html[data-pbx-theme=dark] .dept-tabs{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .dept-tabs button{border:0;box-shadow:none;background:transparent;color:var(--pbx-secondary);border-bottom:2px solid transparent}
+html[data-pbx-theme=dark] .pbx-live-shell .dept-tabs button[aria-selected=true]{color:var(--pbx-text);border-bottom-color:#f47736}
+html[data-pbx-theme=dark] .pbx-offline-shell .pbx-info .extension-range{background:var(--pbx-surface);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-offline-shell .live-extension-plan{background:none;border:0}
+html[data-pbx-theme=dark] .pbx-offline-shell .dept-icon svg,html[data-pbx-theme=dark] .pbx-offline-shell .offline-users-table button svg{fill:none;stroke:currentColor}
+html[data-pbx-theme=dark] .pbx-offline-shell .dept-name-link{border:0;background:none;color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-offline-shell .dept-name-link:hover{color:var(--orange-deep)}
+html[data-pbx-theme=dark] .pbx-offline-shell #departments .department-card{border:0}
+html[data-pbx-theme=dark] .d-header{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-header h1{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-warning{background:#3f2d17;border:1px solid #8a5b28;color:#f0b984}
+html[data-pbx-theme=dark] .d-panel{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-actions button,html[data-pbx-theme=dark] .d-button,html[data-pbx-theme=dark] .d-primary{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .d-actions .d-primary,html[data-pbx-theme=dark] .d-primary{background:#f46d35;border-color:#f46d35;color:white}
+html[data-pbx-theme=dark] .d-back{color:#e2e6ee}
+html[data-pbx-theme=dark] .d-field input,html[data-pbx-theme=dark] .d-field textarea,html[data-pbx-theme=dark] .d-field select{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-stat{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-stat span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-error{color:#ef8d86!important}
+html[data-pbx-theme=dark] #notice{color:#8ee6b0}
+html[data-pbx-theme=dark] #nav .d-status{color:#a2b2c5}
+html[data-pbx-theme=dark] .d-info summary{border:1px solid var(--pbx-line);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-info p{background:var(--pbx-surface);border:1px solid var(--pbx-line);box-shadow:0 3px 12px #0002}
+html[data-pbx-theme=dark] #nav .d-nav-row>a{color:#e2e6ee}
+html[data-pbx-theme=dark] #nav .d-nav-row>a.active,html[data-pbx-theme=dark] #nav .d-nav-row>a:hover{background:#262b32;color:#fff;box-shadow:inset 3px 0 #f46d35}
+html[data-pbx-theme=dark] #nav .d-status-trigger{background:transparent;border:0;box-shadow:none;color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #nav .d-status-trigger[data-status="complete"]{color:#a0d4ba}
+html[data-pbx-theme=dark] #nav .d-status-trigger[data-status="in-progress"]{color:#91c5ff}
+html[data-pbx-theme=dark] #nav .d-status-trigger[data-status="awaiting-information"]{color:#fbbf70}
+html[data-pbx-theme=dark] #nav .d-status-trigger:hover,html[data-pbx-theme=dark] #nav .d-status-trigger[aria-expanded="true"]{background:#262b32}
+html[data-pbx-theme=dark] .d-status-menu-options{background:#1e242c;border:1px solid #46505d}
+html[data-pbx-theme=dark] .d-status-label{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-status-option{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .d-status-option[aria-pressed="true"]{background:#3f2417;border-color:#f46d35;color:#eca488}
+html[data-pbx-theme=dark] .d-status-menu-options .d-status-option{background:#262b32;color:#e2e6ee;border-color:#46505d}
+html[data-pbx-theme=dark] .d-status-menu-options .d-status-option[aria-pressed="true"]{background:#543323;color:#ffbc9c;border-color:#f46d35}
+html[data-pbx-theme=dark] .d-status-option:focus-visible,html[data-pbx-theme=dark] .d-status-trigger:focus-visible{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] .d-records{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-record-toolbar{background:var(--pbx-surface);border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-record-toolbar input{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-record-table th,html[data-pbx-theme=dark] .d-record-table td{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-record-table th{background:#18273f;color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-record-table tbody tr:hover{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-record-icon{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-record-icon svg{fill:none;stroke:currentColor}
+html[data-pbx-theme=dark] .d-record-icon.d-delete{color:#e19594}
+html[data-pbx-theme=dark] .d-record-pager{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-record-dialog{border:1px solid var(--pbx-line);color:var(--pbx-text);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-record-dialog::backdrop{background:#0b0c1066}
+html[data-pbx-theme=dark] .pbx-live-shell .d-primary,html[data-pbx-theme=dark] .pbx-live-shell .d-primary:hover,html[data-pbx-theme=dark] .pbx-live-shell .d-primary:focus,html[data-pbx-theme=dark] .pbx-live-shell .d-primary:active,html[data-pbx-theme=dark] .pbx-live-shell .primary,html[data-pbx-theme=dark] .pbx-live-shell .primary:hover{background:#f46d35;border-color:#f46d35;color:#fff}
+html[data-pbx-theme=dark] .d-live-users td input,html[data-pbx-theme=dark] .d-live-users td select{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-record-dialog .d-record-table input{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-hours-editor{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-hours-table th,html[data-pbx-theme=dark] .d-hours-table td{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-hours-table th{color:var(--pbx-secondary);background:#18273f}
+html[data-pbx-theme=dark] .d-hours-table input,html[data-pbx-theme=dark] .d-hours-table select{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-hours-table input:disabled{background:var(--pbx-raised)}
+html[data-pbx-theme=dark] .d-hours-copy{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-hours-targets label{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-tel-tabs{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell .d-tel-tabs button.d-tel-tab{border:0;border-bottom:2px solid transparent;background:transparent;box-shadow:none;color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .d-tel-tabs button.d-tel-tab[aria-selected=true]{color:var(--pbx-text);border-bottom-color:#f46d35}
+html[data-pbx-theme=dark] .d-port-selection{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-port-list .d-tel-check{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-port-list .d-tel-check:has(input:disabled){color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-port-count{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-tel-summary{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .d-record-table .d-record-icon{box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell .d-step-nav .d-save-draft{background:var(--pbx-surface);color:var(--pbx-text);border:1px solid var(--pbx-line);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell .d-step-nav .d-save-draft:hover:not(:disabled){background:var(--pbx-surface);border-color:var(--pbx-line);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-handoff-status{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handoff-status strong{color:#e9b28b}
+html[data-pbx-theme=dark] .d-handoff-status[data-ready=true] strong{color:#8ee6b0}
+html[data-pbx-theme=dark] .d-handoff-status p{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-handoff-type{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-handoff-type[data-severity=blocker]{color:#ef8d86}
+html[data-pbx-theme=dark] .d-handoff-compatibility{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handoff-compatibility>div+div{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handoff-compatibility span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-handoff-dashboard{--dash-line:var(--pbx-raised);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-status{border-left:4px solid #d97706;background:#3f3317}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-status[data-ready=true]{border-left-color:#16a34a;background:#173f27}
+html[data-pbx-theme=dark] .d-handoff-metric{--metric:#81a5f3;--metric-bg:#17293f;border:1px solid var(--dash-line);border-top:3px solid var(--metric);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=green]{--metric:#89ecae;--metric-bg:#173f24}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=red]{--metric:#ed8787;--metric-bg:#3f1717}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=amber]{--metric:#f5c57f;--metric-bg:#3f3717}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=blue]{--metric:#81a5f3;--metric-bg:#17293f}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=teal]{--metric:#85efe7;--metric-bg:#173f36}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=violet]{--metric:#ab81f3;--metric-bg:#1e173f}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=orange]{--metric:#f5a17f;--metric-bg:#3f2e17}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=muted]{--metric:var(--pbx-secondary);--metric-bg:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handoff-metric .d-metric-label{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-handoff-metric .d-metric-value{color:var(--metric)}
+html[data-pbx-theme=dark] .d-handoff-metric .d-metric-detail{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-handoff-kpis .d-handoff-metric{background:var(--metric-bg)}
+html[data-pbx-theme=dark] .d-handoff-gauge{background:linear-gradient(to right,var(--metric) 0 var(--completion),var(--pbx-raised) var(--completion) 100%)}
+html[data-pbx-theme=dark] .d-handoff-panel{border:1px solid var(--dash-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handoff-scope .d-handoff-metric{background:var(--metric-bg)}
+html[data-pbx-theme=dark] .d-handoff-status-strip{background:var(--pbx-raised)}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=complete]{--status:#89ecae;--status-bg:#173f25;--status-fill:#22a06b}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=in-progress]{--status:#86a1ef;--status-bg:#17293f;--status-fill:#3b82f6}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=awaiting-information]{--status:#f3ac81;--status-bg:#3f3717;--status-fill:#e3a008}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=not-started]{--status:var(--pbx-text);--status-bg:var(--pbx-raised);--status-fill:#94a3b8}
+html[data-pbx-theme=dark] .d-handoff-status-strip span{background:var(--status-fill)}
+html[data-pbx-theme=dark] .d-handoff-legend-item{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-handoff-legend-item i{background:var(--status-fill)}
+html[data-pbx-theme=dark] .d-handoff-section-status{background:var(--status-bg);color:var(--status)}
+html[data-pbx-theme=dark] .d-handoff-count{color:var(--metric)}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-type{background:#3f3717;color:#f3ac81}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-type[data-severity=blocker]{background:#3f1717;color:#ed8787}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-record-table th{background:var(--pbx-raised);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-record-table td a{color:#81a5f3}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-record-table tbody tr:hover{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-compatibility{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handoff-dashboard button{box-shadow:none!important}
+html[data-pbx-theme=dark] .d-project-header #projectActions button{box-shadow:none!important}
+html[data-pbx-theme=dark] .d-panel.d-review-content{background:var(--pbx-raised);border-color:var(--pbx-line)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard{--dash-line:var(--pbx-raised)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true]{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-metric{background:var(--pbx-surface);border:1px solid var(--dash-line)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-metric .d-metric-label{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-review-content .d-metric-icon{background:var(--metric-bg);color:var(--metric)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-gauge{background:conic-gradient(var(--metric) var(--completion),var(--pbx-raised) 0)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-gauge::after{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-panel{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope .d-handoff-metric{border:0;background:var(--metric-bg)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope .d-metric-icon{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-status-donut{background:var(--status-chart)}
+html[data-pbx-theme=dark] .d-status-donut-centre{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-status-donut-centre strong{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-status-donut-centre span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-findings-chart-key>span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-findings-chart-key i{background:var(--finding-fill)}
+html[data-pbx-theme=dark] .d-findings-chart [data-severity=blocker]{--finding-fill:#e15d60}
+html[data-pbx-theme=dark] .d-findings-chart [data-severity=review]{--finding-fill:#efb44c}
+html[data-pbx-theme=dark] .d-findings-bar-row>a{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-findings-bar-row>a:hover{color:#81a5f3}
+html[data-pbx-theme=dark] .d-findings-bar-track{background:var(--pbx-raised)}
+html[data-pbx-theme=dark] .d-findings-bar-track span{background:var(--finding-fill)}
+html[data-pbx-theme=dark] .d-findings-bar-count{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard [data-status=complete]{--status-fill:#20a779}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard [data-status=in-progress]{--status-fill:#438de0}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard [data-status=awaiting-information]{--status-fill:#efac31}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard [data-status=not-started]{--status-fill:var(--pbx-raised)}
+html[data-pbx-theme=dark] .d-handover-summary{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handover-summary strong{color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-handover-summary span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-handover-summary a{color:#81a5f3}
+html[data-pbx-theme=dark] .d-handover-card{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handover-card p{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-handover-card button{box-shadow:none!important;color:#fff}
+html[data-pbx-theme=dark] .d-handover-transfer{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handover-transfer p{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] dialog.d-handover-preview{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handover-preview-header{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handover-preview iframe{border:0;background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-handover-preview-footer{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-handover-preview-footer span{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-bulk-selected{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-bulk-port-field{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-bulk-port-help,html[data-pbx-theme=dark] .d-bulk-edit-note{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-tel-table .d-tel-select-cell input:focus-visible{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] .d-bulk-selection{border-bottom:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-bulk-selection button{box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell .d-step-nav .d-save-split #save{border-right:0}
+html[data-pbx-theme=dark] .pbx-live-shell .d-step-nav .d-save-menu-toggle{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell .d-step-nav .d-save-menu-toggle:hover:not(:disabled){background:var(--pbx-surface);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .d-save-menu{background:var(--pbx-surface);border:1px solid var(--pbx-line);box-shadow:0 8px 24px #172b461a}
+html[data-pbx-theme=dark] .d-save-menu-heading{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .d-save-menu button{border:0;background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .d-save-menu button:hover:not(:disabled),html[data-pbx-theme=dark] .d-save-menu button:focus-visible{background:var(--pbx-raised);color:var(--pbx-text);outline:none}
+html[data-pbx-theme=dark] .d-record-pager .d-delete{color:#ef8d86;border-color:#892929;background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-record-pager .d-delete:hover:not(:disabled){color:#ea8a8a;background:#3f1717;border-color:#8a2828}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=green]{--metric:#7ff5b6;--metric-bg:#173f2a;--metric-fill:#00b86b}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=red]{--metric:#ec8888;--metric-bg:#3f1717;--metric-fill:#ef4444}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=amber]{--metric:#f5a17f;--metric-bg:#3f2e17;--metric-fill:#f59e0b}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-gauge{background:conic-gradient(var(--metric-fill,var(--metric)) var(--completion),var(--pbx-raised) 0)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard [data-status=complete]{--status:#7ff5b6;--status-bg:#173f25;--status-fill:#00b86b}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard [data-status=awaiting-information]{--status:#f5b17f;--status-bg:#3f3117;--status-fill:#f59e0b}
+html[data-pbx-theme=dark] .d-findings-chart [data-severity=blocker]{--finding-fill:#ef4444}
+html[data-pbx-theme=dark] .d-findings-chart [data-severity=review]{--finding-fill:#f59e0b}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-type{background:#3f3117;color:#f5b17f}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-type[data-severity=blocker]{background:#3f1717;color:#ec8888}
+html[data-pbx-theme=dark] .d-warning{background:#3f3517;border:1px solid #f59e0b;border-left:4px solid #f59e0b;color:#f2bd82}
+html[data-pbx-theme=dark] .d-warning::before{background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20L12 3Z'/%3E%3Cpath d='M12 9v4m0 3h.01'/%3E%3C/svg%3E")}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false]{background:#3f2e17;border-color:#8a5a28;border-left:4px solid #f97316}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false] strong{color:#f5a87f}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false] p{color:#eeaf87}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true]{background:#173f2d;border-color:#288a4c;border-left:4px solid #00b86b}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true] strong{color:#7ff5b6}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false],html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true]{border:1px solid var(--notice-line);background:var(--notice-bg)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false]{--notice-line:var(--pbx-warning-line);--notice-bg:var(--pbx-warning-bg);--notice-ink:var(--pbx-warning-text);--notice-icon:var(--pbx-warning-icon)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true]{--notice-line:var(--pbx-success-line);--notice-bg:var(--pbx-success-bg);--notice-ink:var(--pbx-success-text);--notice-icon:var(--pbx-success-icon)}
+html[data-pbx-theme=dark] .d-handoff-status-icon{background:var(--notice-icon);color:var(--notice-ink)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false] strong,html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true] strong{color:var(--notice-ink)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=false] p,html[data-pbx-theme=dark] .d-review-content .d-handoff-status[data-ready=true] p{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .flow-edge path{fill:none;stroke:#8795a7}
+html[data-pbx-theme=dark] .flow-edge text{fill:var(--pbx-secondary);stroke:var(--pbx-canvas)}
+html[data-pbx-theme=dark] .pbx-live-shell .live-flow-node{border:1px solid var(--pbx-line);border-left:4px solid var(--flow-accent);background:var(--pbx-surface);box-shadow:0 2px 5px #172b4612}
+html[data-pbx-theme=dark] .flow-draft-editor{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] #flowDraftChanges{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .flow-draft-grid{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .flow-draft-palette{border-right:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .flow-draft-settings{border-left:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .flow-draft-toolbar{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowDraftViewport{background-color:var(--pbx-surface);background-image:radial-gradient(var(--pbx-raised) 1px,transparent 1px)}
+html[data-pbx-theme=dark] .pbx-live-shell .flow-draft-node.selected{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] .draft-new-edge path{stroke:#c75225}
+html[data-pbx-theme=dark] .flow-draft-link{border-bottom:1px solid var(--pbx-line)}
+@media(max-width:850px){html[data-pbx-theme=dark] .flow-draft-settings,html[data-pbx-theme=dark] .flow-draft-palette{border:0}}
+html[data-pbx-theme=dark] .pbx-live-shell .flow-draft-port{border:2px solid var(--pbx-line);background:#f46d35;color:#fff;box-shadow:0 1px 4px #172b4630}
+html[data-pbx-theme=dark] .pbx-live-shell .flow-draft-port:disabled{background:#a0aabb}
+html[data-pbx-theme=dark] .flow-draft-box.draft-link-valid>.flow-draft-node{outline:3px solid #188471}
+html[data-pbx-theme=dark] .flow-draft-box.draft-link-invalid>.flow-draft-node{outline:3px solid #b91c1c}
+html[data-pbx-theme=dark] .flow-draft-box.draft-link-source>.flow-draft-node{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] .draft-link-preview{stroke:#f46d35;fill:none}
+html[data-pbx-theme=dark] .flow-draft-input{border:2px solid #64748b;background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .flow-draft-box.draft-link-valid .flow-draft-input{border-color:#188471;background:#188471;box-shadow:0 0 0 3px #18847130}
+html[data-pbx-theme=dark] .pbx-live-shell .draft-edge-remove{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-secondary);box-shadow:0 1px 3px #172b461a}
+html[data-pbx-theme=dark] .pbx-live-shell .draft-edge-remove:hover,html[data-pbx-theme=dark] .pbx-live-shell .draft-edge-remove:focus-visible{border-color:#b91c1c;color:#ed8787;background:#3f171a}
+html[data-pbx-theme=dark] .flow-inline-routes>div{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .flow-inline-routes small{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowDraftGrid .flow-draft-palette{background:var(--pbx-surface);color:var(--pbx-text)}
+html[data-pbx-theme=dark] #flowDraftGrid .component-tabs{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid .component-tabs button{background:var(--pbx-surface);border:0;box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid .component-tabs button[aria-pressed=true]{background:#3f2417;color:#eba589}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid .component-card{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid .component-card:hover:not(:disabled){border-color:#f46d35;background:#3f2717}
+html[data-pbx-theme=dark] #flowDraftGrid .component-card small{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowDraftGrid .component-grip,html[data-pbx-theme=dark] #flowDraftGrid .component-add{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #discoveryFlowMount .section-note{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #discoveryFlowMount .live-error{color:#ed8787}
+html[data-pbx-theme=dark] #discoveryFlowMount .flow-edge path{fill:none;stroke:#8795a7}
+html[data-pbx-theme=dark] #discoveryFlowMount .flow-edge text{fill:var(--pbx-secondary);stroke:var(--pbx-canvas)}
+html[data-pbx-theme=dark] .pbx-live-shell #discoveryFlowMount .live-flow-node{border:1px solid var(--pbx-line);border-left:4px solid var(--flow-accent);background:var(--pbx-surface);box-shadow:0 2px 5px #172b4612}
+html[data-pbx-theme=dark] #discoveryFlowMount .live-flow-node small{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #discoveryFlowMount .flow-draft-editor{color:var(--pbx-text)}
+html[data-pbx-theme=dark] #flowInboundHeader{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] #flowDraftLinkDialog::backdrop{background:#10182885}
+html[data-pbx-theme=dark] .d-flow-list{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-flow-dids{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .d-flow-dids label{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .discovery-flow-empty{border:1px dashed var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell .d-flow-dialog .d-flow-did-toolbar input[type=search]{box-shadow:none!important;border:1px solid var(--pbx-line);background:var(--pbx-surface);outline:none}
+html[data-pbx-theme=dark] .pbx-live-shell .d-flow-dialog .d-flow-did-toolbar input[type=search]:focus{border-color:#f46d35;outline:1px solid #f46d35}
+html[data-pbx-theme=dark] .pbx-live-shell .d-flow-dialog .d-flow-did-toolbar button{box-shadow:none}
+html[data-pbx-theme=dark] .d-flow-dialog .d-flow-dids label:last-child{border-bottom:0}
+html[data-pbx-theme=dark] .d-flow-dialog .d-flow-did-selection>.section-note{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #discoveryFlowMount{--cf-department:#3b82f6;--cf-ivr:#8b5cf6;--cf-ring-group:#22c55e;--cf-paging-group:#14b8a6;--cf-call-queue:#f59e0b;--cf-user:#6366f1;--cf-prompt:#ec4899;--cf-end-call:#ef4444}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="departments"],[data-kind="departments"]){--flow-accent:var(--cf-department)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="ivrs"],[data-kind="ivrs"]){--flow-accent:var(--cf-ivr)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="ringGroups"],[data-kind="ringGroups"]){--flow-accent:var(--cf-ring-group)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="pagingGroups"],[data-kind="pagingGroups"]){--flow-accent:var(--cf-paging-group)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="queues"],[data-kind="queues"]){--flow-accent:var(--cf-call-queue)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="users"],[data-kind="users"]){--flow-accent:var(--cf-user)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="prompts"],[data-kind="prompts"]){--flow-accent:var(--cf-prompt)}
+html[data-pbx-theme=dark] #discoveryFlowMount :is([data-draft-kind="hangup"],[data-kind="hangup"]){--flow-accent:var(--cf-end-call)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid #flowDraftPalette .component-card{box-shadow:none;border:1px solid var(--pbx-line);border-left:4px solid var(--flow-accent,#94a3b8);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid #flowDraftPalette .component-card:hover:not(:disabled){background:var(--pbx-surface);border-color:var(--flow-accent,#94a3b8)}
+html[data-pbx-theme=dark] .pbx-live-shell #discoveryFlowMount .live-flow-node{border-left-color:var(--flow-accent,#94a3b8);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell #discoveryFlowMount .live-flow-node.selected{border-left-color:var(--flow-accent,#94a3b8)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button{box-shadow:none!important;border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button:hover:not(:disabled){background:var(--pbx-surface);border-color:var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button.d-primary{background:#f46d35;border-color:#f46d35;color:#fff}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button.d-primary:hover:not(:disabled){background:#e55f28;border-color:#e55f28;color:#fff}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button:focus-visible,html[data-pbx-theme=dark] .pbx-live-shell #flowDraftGrid #flowDraftPalette .component-card:focus-visible{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] #flowDraftSettings .d-flow-hours :is(th,td){border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowDraftSettings .d-flow-hours th{background:#18273f;color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowDraftSettings .d-flow-hours td:last-child{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowDraftSettings .d-primary{color:#fff}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftLinkDialog .d-connect-close{color:#ef8d86;background:var(--pbx-surface);border:1px solid #8a3128;box-shadow:none}
+html[data-pbx-theme=dark] #flowDraftLinkDialog .d-connect-close:hover{background:#3f1e17}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .d-flow-delete-block{color:#ef8d86;border:1px solid #8a3128;background:var(--pbx-surface);box-shadow:none}
+html[data-pbx-theme=dark] #flowDraftSettings .d-flow-delete-block:hover{background:#3f1e17}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-ivr-option{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-ivr-remove{background:var(--pbx-surface);color:#ef8d86;border:1px solid #8a3128;box-shadow:none}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-ivr-remove:hover{background:#3f1e17}
+html[data-pbx-theme=dark] #flowDraftSettings textarea{border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowDraftSettings textarea:focus{outline:2px solid #f46d35;border-color:#f46d35}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-ivr-options+button{background:var(--pbx-surface);border:1px dashed var(--pbx-line);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-ivr-options+button:hover:not(:disabled){background:var(--pbx-surface);border-color:#f46d35}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-rg-member{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-rg-priority{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-rg-member button{background:var(--pbx-surface);border:1px solid var(--pbx-line);box-shadow:none;color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-rg-member button.flow-rg-remove{color:#ef8d86;border-color:#8a3128}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-rg-member button:hover:not(:disabled){background:var(--pbx-raised)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-q-member{background:var(--pbx-surface);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-q-priority{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-q-member button{background:var(--pbx-surface);border:1px solid var(--pbx-line);box-shadow:none;color:var(--pbx-text)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-q-member button.flow-q-remove{color:#ef8d86;border-color:#8a3128}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-q-member button:hover:not(:disabled){background:var(--pbx-raised)}
+html[data-pbx-theme=dark] .pbx-live-shell #discoveryFlowMount .flow-node-edit{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell #discoveryFlowMount .flow-node-edit:hover,html[data-pbx-theme=dark] .pbx-live-shell #discoveryFlowMount .flow-node-edit:focus-visible{color:#e9a58b;border-color:#f46d35;background:#3f2617}
+html[data-pbx-theme=dark] #flowComponentDialog{box-shadow:0 12px 45px #172b4630;color:var(--pbx-text)}
+html[data-pbx-theme=dark] #flowComponentDialog::backdrop{background:#10182885}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-component-header{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-component-type{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowComponentClose{border:1px solid #8a3128;background:var(--pbx-surface);color:#ef8d86;box-shadow:none}
+html[data-pbx-theme=dark] #flowComponentNotice{background:var(--pbx-surface);color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowComponentNotice.live-error{color:#ed8787;background:#3f171a}
+html[data-pbx-theme=dark] #flowComponentDialog #flowDraftSettings{border:0}
+html[data-pbx-theme=dark] #flowComponentDialog #flowDraftSettings h4{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowComponentDialog #flowDraftSettings :is(input:not([type=checkbox]),select,textarea){border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text)}
+html[data-pbx-theme=dark] #flowComponentDialog #flowDraftSettings .section-note{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-component-footer{border-top:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowComponentDialog .flow-component-footer button{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell #flowComponentDialog .flow-component-footer button.d-primary{background:#f46d35;border-color:#f46d35;color:#fff}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-member-list{border:1px solid var(--pbx-line);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-member-row{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-member-row:last-child{border-bottom:0}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-member-row:has(input:checked){background:var(--pbx-surface)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-member-ext{color:var(--pbx-text)}
+html[data-pbx-theme=dark] #flowDraftSettings .flow-member-order{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowDraftSettings .flow-member-order button{border:1px solid var(--pbx-line);background:var(--pbx-surface);color:var(--pbx-text);box-shadow:none}
+html[data-pbx-theme=dark] .pbx-live-shell :is(button,.button,.d-button,.d-primary){box-shadow:none!important}
+html[data-pbx-theme=dark] .pbx-live-shell :is(button,.button,.d-button,.d-primary):focus-visible{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-component-tabs{border-bottom:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowComponentDialog .flow-component-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowComponentDialog .flow-component-tabs button[aria-selected=true]{border-bottom-color:#f46d35;color:#e9a58b}
+html[data-pbx-theme=dark] #flowComponentDialog #flowMemberSearch{box-shadow:none}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-member-summary{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-member-pagination{color:var(--pbx-secondary)}
+html[data-pbx-theme=dark] .pbx-live-shell #flowComponentDialog .flow-member-pagination button{background:var(--pbx-surface);color:var(--pbx-text);border:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowComponentDialog #flowDraftSettings .flow-info-heading{border-top:1px solid var(--pbx-line)}
+html[data-pbx-theme=dark] #flowComponentDialog #flowDraftSettings .flow-info-heading h4{border:0}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-info summary{border:1px solid var(--pbx-line);color:var(--pbx-secondary);background:var(--pbx-surface)}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-info summary:focus-visible{outline:2px solid #f46d35}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-info[open] summary{color:#e9a58b;border-color:#f46d35}
+html[data-pbx-theme=dark] #flowComponentDialog .flow-info-text{background:var(--pbx-surface);border:1px solid var(--pbx-line);color:var(--pbx-text)}
+html[data-pbx-theme=dark] #discoveryFlowMount .flow-draft-node .flow-user-email{color:var(--pbx-secondary)}
+
+html[data-pbx-theme=dark]{--workspace:#111827;--panel:#1f2937;--ink:#f1f5f9;--muted:#b2bdce;--faint:#94a3b8;--border:#374151;--border-strong:#475569;--orange:#f46d35;--orange-deep:#ff9b6d;--orange-tint:#442c23;color-scheme:dark}
+html[data-pbx-theme=dark] body.pbx-live-shell{--workspace:#111827;--panel:#1f2937;--ink:#f1f5f9;--muted:#b2bdce;--faint:#94a3b8;--border:#374151;--border-strong:#475569;--orange:#f46d35;--orange-deep:#ff9b6d;--orange-tint:#442c23;background:var(--workspace);color:var(--ink)}
+html[data-pbx-theme=dark] .pbx-live-rail{background:#0b0c10;color:#e2e6ee}
+html[data-pbx-theme=dark] .pbx-live-rail .pbx-mark{background:#f46d35;color:#fff}
+html[data-pbx-theme=dark] .pbx-live-rail .pbx-appearance-toggle{background:transparent;color:#e2e6ee;border-color:#394352}
+html[data-pbx-theme=dark] .pbx-live-rail .pbx-appearance-toggle:hover{background:#262b32}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=green]{--metric:#48df96;--metric-bg:#153a2e;--metric-fill:#00b86b}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=red]{--metric:#ff7078;--metric-bg:#48242e;--metric-fill:#ef4444}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=amber]{--metric:#ffb45b;--metric-bg:#44301d;--metric-fill:#f59e0b}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=blue]{--metric:#79b5ff;--metric-bg:#172d4d}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=teal]{--metric:#5eead4;--metric-bg:#133b39}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=violet]{--metric:#c4a5ff;--metric-bg:#34234e}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=orange]{--metric:#ffab7c;--metric-bg:#442c23}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-tone=muted]{--metric:#94a3b8;--metric-bg:#273344}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=complete]{--status:#6ee7a2;--status-bg:#153a2e;--status-fill:#00b86b}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=in-progress]{--status:#93c5fd;--status-bg:#172d4d;--status-fill:#438de0}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=awaiting-information]{--status:#fcd34d;--status-bg:#44301d;--status-fill:#f59e0b}
+html[data-pbx-theme=dark] .d-handoff-dashboard [data-status=not-started]{--status:#cbd5e1;--status-bg:#273344;--status-fill:#94a3b8}
+html[data-pbx-theme=dark] .d-panel.d-review-content{background:#182232;border-color:#374151}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-dashboard{--dash-line:#374151}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-metric,html[data-pbx-theme=dark] .d-review-content .d-handoff-panel{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope .d-handoff-metric{background:var(--metric-bg)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope .d-metric-icon{background:#ffffff12}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-gauge{background:conic-gradient(var(--metric-fill,var(--metric)) var(--completion),#374151 0)}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-gauge::after,html[data-pbx-theme=dark] .d-status-donut-centre{background:var(--pbx-surface)}
+html[data-pbx-theme=dark] .d-findings-bar-track,html[data-pbx-theme=dark] .d-handoff-status-strip{background:#374151}
+html[data-pbx-theme=dark] .d-warning{background:#35271b;color:#ffdc9d;border-color:#74502b}
+html[data-pbx-theme=dark] .d-handoff-type{background:#44301d;color:#ffcf80}
+html[data-pbx-theme=dark] .d-handoff-dashboard .d-handoff-type[data-severity=blocker]{background:#48242e;color:#ff8c94}
+html[data-pbx-theme=dark] #flowDraftViewport,html[data-pbx-theme=dark] .live-flow-viewport,html[data-pbx-theme=dark] .cf-canvas{background-color:var(--pbx-canvas)}
+html[data-pbx-theme=dark] .flow-edge text{fill:#cbd5e1;stroke:var(--pbx-canvas)}
+html[data-pbx-theme=dark] .flow-edge path{stroke:#94a3b8}
+html[data-pbx-theme=dark] :is(button,.button,.d-button,.d-primary){box-shadow:none!important}
+html[data-pbx-theme=dark] .d-handover-preview iframe{background:#fff;color-scheme:light}

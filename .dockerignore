@@ -1,0 +1,10 @@
+.git
+.wrangler
+node_modules
+tests
+*.log
+.env
+.env.*
+.dev.vars
+README.md
+CHANGELOG.md

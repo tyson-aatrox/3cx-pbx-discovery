@@ -1,0 +1,412 @@
+.live-flow-viewport.panning{cursor:grabbing;user-select:none}
+#flowSurface{position:relative;min-width:100%;min-height:100%}.live-flow-canvas{position:relative;transform-origin:0 0}.live-flow-lines{position:absolute;inset:0;pointer-events:none}
+.flow-edge path{fill:none;stroke:#8795a7;stroke-width:1.5}.flow-edge.membership path{stroke-dasharray:2 5}.flow-edge.inactive path{stroke-dasharray:7 5;opacity:.65}
+.flow-edge text{font-size:10px;fill:#536784;paint-order:stroke;stroke:#f5f7fa;stroke-width:4px;stroke-linejoin:round}
+.pbx-live-shell .live-flow-node{position:absolute;border:1px solid #d5dfeb;border-left:4px solid var(--flow-accent);background:#fff;box-shadow:0 2px 5px #172b4612;border-radius:7px;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:9px 12px;overflow:hidden}
+.flow-draft-editor{border:1px solid #dce4ed;border-radius:8px;background:#fff;min-width:0}
+.flow-draft-heading,.flow-draft-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.flow-draft-heading>div:first-child{display:grid;gap:4px}
+#flowDraftChanges{font-size:11px;color:#657387}
+#flowDraftNotice{padding:0 12px;margin:0 0 10px;min-height:18px}
+.flow-draft-grid{display:grid;grid-template-columns:160px minmax(0,1fr);border-top:1px solid #e1e7ee;min-width:0}
+.flow-draft-grid.has-selection{grid-template-columns:160px minmax(0,1fr) 230px}
+.flow-draft-palette,.flow-draft-settings{padding:10px;display:flex;flex-direction:column;gap:7px;min-width:0;overflow-wrap:anywhere}
+.flow-draft-palette{border-right:1px solid #e1e7ee}.flow-draft-settings{border-left:1px solid #e1e7ee}
+.flow-draft-palette label,.flow-draft-settings label{display:grid;gap:4px;font-size:12px}
+.flow-draft-palette select,.flow-draft-settings input,.flow-draft-settings select{width:100%;min-width:0}
+#flowDraftPalette{display:grid;gap:5px}.pbx-live-shell #flowDraftPalette button{text-align:left;font-size:11px;padding:6px;cursor:grab;min-height:30px}
+.flow-draft-workspace{min-width:0}.flow-draft-toolbar{font-size:11px;color:#657387}
+#flowDraftViewport{height:clamp(380px,57vh,720px);position:relative;overflow:hidden;touch-action:none;overscroll-behavior:contain;background-color:#f5f7fa;background-image:radial-gradient(#d8e0e9 1px,transparent 1px);background-size:18px 18px;cursor:grab}
+#flowDraftSurface{position:absolute;inset:0;overflow:hidden}.flow-draft-canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.flow-draft-lines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pbx-live-shell .flow-draft-node{cursor:move;touch-action:none;user-select:none}.pbx-live-shell .flow-draft-node.selected{outline:2px solid #f46d35;outline-offset:1px}
+.draft-new-edge path{stroke:#c75225}
+.flow-draft-setting-heading,.flow-draft-link{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.flow-draft-link{padding:5px 0;border-bottom:1px solid #e1e7ee;font-size:11px}
+.flow-draft-settings h4{margin:8px 0 0;font-size:12px}.flow-draft-settings p{margin:0;font-size:12px}
+.flow-draft-settings button{font-size:11px;min-height:28px}
+.flow-draft-settings[hidden],.flow-draft-editor[hidden],#flowDiscoveryLayout[hidden]{display:none!important}
+@media(max-width:1100px){.flow-draft-grid.has-selection{grid-template-columns:135px minmax(0,1fr) 195px}}
+@media(max-width:850px){.flow-draft-grid,.flow-draft-grid.has-selection{grid-template-columns:1fr}.flow-draft-settings,.flow-draft-palette{border:0}#flowDraftPalette{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Preview9.2a: direct connector drag. Keep block position independent of port. */
+.flow-draft-box{position:absolute;overflow:visible}
+.pbx-live-shell .flow-draft-box>.flow-draft-node{left:0;top:0;width:100%;height:100%}
+.pbx-live-shell .flow-draft-port{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:21px;height:21px;min-height:0;padding:0;border:2px solid #fff;border-radius:50%;background:#f46d35;color:#fff;box-shadow:0 1px 4px #172b4630;line-height:16px;font-size:15px;cursor:crosshair;touch-action:none;z-index:2}
+.pbx-live-shell .flow-draft-port:disabled{background:#a0aabb;cursor:not-allowed;opacity:.8}
+.flow-draft-box.draft-link-valid>.flow-draft-node{outline:3px solid #188471;outline-offset:2px}
+.flow-draft-box.draft-link-invalid>.flow-draft-node{outline:3px solid #b91c1c;outline-offset:2px}
+.flow-draft-box.draft-link-source>.flow-draft-node{outline:2px solid #f46d35;outline-offset:2px}
+.draft-link-preview{stroke:#f46d35;stroke-width:2.5;stroke-dasharray:5 4;fill:none;pointer-events:none}
+#flowDraftLinkDialog{width:min(390px,calc(100vw - 24px))}
+#flowDraftLinkDialog label{display:grid;gap:6px}
+#flowDraftLinkDialog select{width:100%}
+
+/* Preview9.2b: inspect in place, directional ports and removable draft edges. */
+.flow-inspect-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.flow-inspect-heading h3{margin:3px 0 0}
+.flow-draft-input{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:12px;height:12px;border:2px solid #64748b;background:#fff;border-radius:50%;z-index:2}
+.flow-draft-box.draft-link-valid .flow-draft-input{border-color:#188471;background:#188471;box-shadow:0 0 0 3px #18847130}
+.draft-edge-actions{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none}
+.pbx-live-shell .draft-edge-remove{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;min-height:0;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#fff;color:#64748b;line-height:17px;font-size:15px;box-shadow:0 1px 3px #172b461a;cursor:pointer;pointer-events:auto}
+.pbx-live-shell .draft-edge-remove:hover,.pbx-live-shell .draft-edge-remove:focus-visible{border-color:#b91c1c;color:#b91c1c;background:#fff1f2}
+.flow-inline-heading{margin:12px 0 6px;font-size:12px}
+.flow-inline-routes{display:grid;gap:4px}
+.flow-inline-routes>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:6px 8px;background:#f8fafc;border:1px solid #e1e7ee;border-radius:4px;font-size:11px}
+.flow-inline-routes small{flex-basis:100%;color:#64748b}
+#flowDraftGrid .flow-draft-palette{background:#fff;color:#172b46}
+#flowDraftGrid{grid-template-columns:200px minmax(0,1fr)}
+#flowDraftGrid.has-selection{grid-template-columns:200px minmax(0,1fr) 230px}
+#flowDraftGrid .component-tabs{display:flex;gap:3px;border:1px solid #dce4ed;border-radius:6px;padding:3px}
+.pbx-live-shell #flowDraftGrid .component-tabs button{flex:1;padding:5px 3px;font-size:11px;background:#fff;border:0;box-shadow:none}
+.pbx-live-shell #flowDraftGrid .component-tabs button[aria-pressed=true]{background:#ffede5;color:#ac451d}
+#flowDraftGrid #flowLibrarySearch{width:100%;min-width:0;font-size:12px}
+#flowDraftGrid .flow-draft-palette [hidden]{display:none!important}
+#flowDraftGrid #flowDraftPalette{max-height:420px;overflow-y:auto;align-content:start;display:grid;grid-template-columns:minmax(0,1fr);padding:2px}
+.pbx-live-shell #flowDraftGrid .component-card{display:grid;grid-template-columns:12px minmax(0,1fr) 12px;gap:5px;align-items:center;padding:8px 5px;min-height:42px;text-align:left;cursor:grab;background:#fff;border:1px solid #dce4ed;border-radius:5px}
+.pbx-live-shell #flowDraftGrid .component-card:hover:not(:disabled){border-color:#f46d35;background:#fff9f5}
+.pbx-live-shell #flowDraftGrid .component-card:disabled{cursor:default;opacity:.55}
+#flowDraftGrid .component-card strong,#flowDraftGrid .component-card small{display:block;overflow-wrap:anywhere}
+#flowDraftGrid .component-card strong{font-size:11px}
+#flowDraftGrid .component-card small{font-size:10px;color:#657387;font-weight:400;margin-top:3px}
+#flowDraftGrid .component-grip,#flowDraftGrid .component-add{color:#8795a7;font-size:12px;text-align:center}
+#flowDraftGrid .component-pagination{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+@media(max-width:1100px){#flowDraftGrid.has-selection{grid-template-columns:175px minmax(0,1fr) 195px}}
+@media(max-width:850px){#flowDraftGrid,#flowDraftGrid.has-selection{grid-template-columns:1fr}#flowDraftGrid #flowDraftPalette{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));max-height:210px}}
+#discoveryFlowMount[hidden],#discoveryFlowMount [hidden],#flowDraftLinkDialog:not([open]){display:none!important}
+#discoveryFlowMount{min-width:0;margin-top:12px}
+#discoveryFlowMount .head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#discoveryFlowMount .section-note{font-size:11px;color:#657387}
+#discoveryFlowMount .live-error{color:#b91c1c}
+#discoveryFlowMount .flow-edge path{fill:none;stroke:#8795a7;stroke-width:1.5}
+#discoveryFlowMount .flow-edge text{font-size:10px;fill:#536784;paint-order:stroke;stroke:#f5f7fa;stroke-width:4px;stroke-linejoin:round}
+.pbx-live-shell #discoveryFlowMount .live-flow-node{position:absolute;border:1px solid #d5dfeb;border-left:4px solid var(--flow-accent);background:#fff;box-shadow:0 2px 5px #172b4612;border-radius:7px;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:9px 12px;overflow:hidden}
+#discoveryFlowMount .live-flow-node small{font-size:10px;color:#657387}
+#discoveryFlowMount .live-flow-node strong{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#discoveryFlowMount .flow-draft-editor{color:#172b46}
+#discoveryFlowMount .flow-draft-toolbar>span:first-child{max-width:360px}
+#flowInboundHeader{padding:10px 12px;border:1px solid #dce4ed;border-radius:8px;background:#fff;margin:10px 0;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#flowDraftLinkDialog .pbx-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#flowDraftLinkDialog::backdrop{background:#10182885}
+.d-flow-list{background:white;border:1px solid #dce4ed;border-radius:8px;padding:12px}
+/* Preview 5.1.20 — align call-flow row actions with Phone Numbers. */
+.d-flow-list .d-record-table th.d-record-actions,
+.d-flow-list .d-record-table td.d-record-actions{
+ width:205px;min-width:205px;max-width:205px;
+ text-align:right;white-space:nowrap;
+}
+.d-flow-list .d-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.d-flow-list .d-row-actions .d-record-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;margin:0;line-height:1;box-shadow:none}
+.d-flow-list .d-row-actions .d-record-icon svg{display:block;width:15px;height:15px;margin:0;flex:none}
+
+.d-flow-dids{max-height:240px;overflow:auto;border:1px solid #dce4ed;border-radius:6px;padding:8px}
+.d-flow-dids label{display:flex;gap:8px;align-items:center;padding:7px;border-bottom:1px solid #eef1f4}
+.d-flow-dids input[type=checkbox]{width:16px;min-width:16px;height:16px;margin:0}
+.d-flow-dids label:has(input:disabled){opacity:.5}
+
+/* Discovery 4.1 — single type-based component palette. */
+#flowDraftGrid .flow-draft-palette #flowDraftPalette{margin-top:4px;max-height:none}
+.pbx-live-shell #flowDraftGrid .component-card{min-height:38px}
+
+/* Discovery blank canvas guidance, independent of canvas zoom/pan. */
+.discovery-flow-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 14px;max-width:calc(100% - 32px);width:280px;text-align:center;border:1px dashed #cbd5e1;border-radius:8px;background:#ffffffdc;color:#536176;pointer-events:none;display:grid;gap:8px}
+.discovery-flow-empty strong{font-size:13px}.discovery-flow-empty span{font-size:12px}
+
+/* Discovery 4.1.4 — compact canvas mode, without changing other pages.
+   Selector follows editor visibility immediately, before the initial Fit. */
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden])){
+  padding-top:14px;padding-bottom:16px;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>.d-header{
+  display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;
+  padding-bottom:8px;margin-bottom:8px;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>.d-header>.eyebrow{
+  flex-basis:100%;font-size:10px;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>.d-header h1{
+  font-size:21px;line-height:1.2;margin:0;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>.d-header p{
+  font-size:12px;margin:0;overflow-wrap:anywhere;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>.d-warning{
+  padding:6px 10px;margin-bottom:8px;font-size:11px;line-height:1.4;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>:is(.d-actions,#content,.d-step-nav,#notice:not(.d-error)){
+  display:none!important;
+}
+.pbx-live-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden]))>#notice.d-error{
+  min-height:0;margin:0 0 8px;font-size:12px;
+}
+#discoveryFlowMount:has(#flowDraftEditor:not([hidden])){margin-top:0}
+#discoveryFlowMount:has(#flowDraftEditor:not([hidden])) #flowInboundHeader{
+  padding:7px 12px;margin:0 0 8px;gap:6px 12px;font-size:12px;overflow-wrap:anywhere;
+}
+#discoveryFlowMount #flowDraftEditor .flow-draft-heading{padding:8px 12px}
+#discoveryFlowMount #flowDraftEditor #flowDraftNotice{margin-bottom:6px;min-height:0;line-height:1.4}
+#discoveryFlowMount #flowDraftEditor .flow-draft-toolbar{padding:6px 12px}
+#discoveryFlowMount #flowDraftViewport{height:clamp(380px,calc(100dvh - 250px),1100px)}
+@media(max-width:850px){
+  #discoveryFlowMount #flowDraftViewport{height:clamp(380px,62dvh,720px)}
+}
+
+/* Preview 4.1.5 — consistent, flat DID selection toolbar. */
+.d-flow-dialog .d-flow-did-selection{display:grid;gap:10px;margin-top:16px;min-width:0}
+.d-flow-dialog .d-flow-did-selection h3{font-size:14px;line-height:1.4;margin:0}
+.d-flow-dialog .d-flow-did-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.pbx-live-shell .d-flow-dialog .d-flow-did-toolbar input[type=search]{
+ appearance:none;-webkit-appearance:none;box-shadow:none!important;border:1px solid #d5dfeb;background:#fff;
+ border-radius:6px;min-width:120px;flex:1 1 140px;width:auto;max-width:none;height:36px;margin:0;padding:8px 10px;
+ font-size:12px;outline:none;
+}
+.pbx-live-shell .d-flow-dialog .d-flow-did-toolbar input[type=search]:focus{border-color:#f46d35;outline:1px solid #f46d35;outline-offset:0}
+.pbx-live-shell .d-flow-dialog .d-flow-did-toolbar button{flex:0 0 auto;min-height:36px;box-shadow:none;margin:0;padding:8px 12px;white-space:nowrap;font-size:12px}
+.d-flow-dialog .d-flow-dids{padding:3px 10px}
+.d-flow-dialog .d-flow-dids label{padding:8px 4px;gap:9px}
+.d-flow-dialog .d-flow-dids label:last-child{border-bottom:0}
+.d-flow-dialog .d-flow-did-selection>.section-note{font-size:12px;margin:0;color:#657387}
+.d-flow-dialog form>.d-error:empty{display:none}
+.d-flow-dialog .d-dialog-actions{margin-top:16px}
+@media(max-width:480px){
+ .pbx-live-shell .d-flow-dialog .d-flow-did-toolbar input[type=search]{flex-basis:100%}
+}
+
+/* Preview 4.1.6 — shared component accents and flat editor controls. */
+#discoveryFlowMount{
+ --cf-department:#3b82f6;--cf-ivr:#8b5cf6;--cf-ring-group:#22c55e;
+ --cf-paging-group:#14b8a6;--cf-call-queue:#f59e0b;--cf-user:#6366f1;
+ --cf-prompt:#ec4899;--cf-end-call:#ef4444;
+}
+#discoveryFlowMount :is([data-draft-kind="departments"],[data-kind="departments"]){--flow-accent:var(--cf-department)}
+#discoveryFlowMount :is([data-draft-kind="ivrs"],[data-kind="ivrs"]){--flow-accent:var(--cf-ivr)}
+#discoveryFlowMount :is([data-draft-kind="ringGroups"],[data-kind="ringGroups"]){--flow-accent:var(--cf-ring-group)}
+#discoveryFlowMount :is([data-draft-kind="pagingGroups"],[data-kind="pagingGroups"]){--flow-accent:var(--cf-paging-group)}
+#discoveryFlowMount :is([data-draft-kind="queues"],[data-kind="queues"]){--flow-accent:var(--cf-call-queue)}
+#discoveryFlowMount :is([data-draft-kind="users"],[data-kind="users"]){--flow-accent:var(--cf-user)}
+#discoveryFlowMount :is([data-draft-kind="prompts"],[data-kind="prompts"]){--flow-accent:var(--cf-prompt)}
+#discoveryFlowMount :is([data-draft-kind="hangup"],[data-kind="hangup"]){--flow-accent:var(--cf-end-call)}
+.pbx-live-shell #flowDraftGrid #flowDraftPalette .component-card{
+ appearance:none;-webkit-appearance:none;box-shadow:none;border:1px solid #dce4ed;
+ border-left:4px solid var(--flow-accent,#94a3b8);border-radius:6px;
+ background:#fff;padding:8px 7px;min-height:38px;
+}
+.pbx-live-shell #flowDraftGrid #flowDraftPalette .component-card:hover:not(:disabled){
+ background:#f8fafc;border-color:var(--flow-accent,#94a3b8);
+}
+.pbx-live-shell #discoveryFlowMount .live-flow-node{
+ border-left-color:var(--flow-accent,#94a3b8);box-shadow:none;
+}
+.pbx-live-shell #discoveryFlowMount .live-flow-node.selected{
+ border-left-color:var(--flow-accent,#94a3b8);
+}
+/* Preserve the selected/valid/invalid connector outlines and node geometry. */
+.pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button{
+ appearance:none;-webkit-appearance:none;box-shadow:none!important;
+ font-size:12px;font-weight:600;min-height:36px;padding:8px 12px;
+ border:1px solid #dae1ea;border-radius:6px;background:#fff;color:#172d4c;
+ line-height:1.35;margin:0;cursor:pointer;
+}
+.pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button:hover:not(:disabled){
+ background:#f8fafc;border-color:#cbd5e1;
+}
+.pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button.d-primary{
+ background:#f46d35;border-color:#f46d35;color:#fff;
+}
+.pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button.d-primary:hover:not(:disabled){
+ background:#e55f28;border-color:#e55f28;color:#fff;
+}
+.pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button:focus-visible,
+.pbx-live-shell #flowDraftGrid #flowDraftPalette .component-card:focus-visible{
+ outline:2px solid #f46d35;outline-offset:2px;
+}
+.pbx-live-shell #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) button:disabled{
+ opacity:.45;cursor:default;
+}
+#discoveryFlowMount #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar){gap:10px}
+#discoveryFlowMount #flowDraftEditor :is(.flow-draft-heading,.flow-draft-toolbar) .head-actions{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+#discoveryFlowMount #flowDraftEditor #flowDraftZoomLabel{min-width:36px;text-align:center}
+
+/* Preview 4.2 — department inspector. */
+#flowDraftSettings .d-flow-hours{width:100%;border-collapse:collapse;font-size:10px;line-height:1.4}
+#flowDraftSettings .d-flow-hours :is(th,td){padding:5px 2px;text-align:left;border-bottom:1px solid #e1e7ee;white-space:nowrap}
+#flowDraftSettings .d-flow-hours th{background:#f7f9fc;color:#536176}
+#flowDraftSettings .d-flow-hours td:last-child{color:#536176}
+#flowDraftSettings label[hidden]{display:none!important}
+#flowDraftSettings .d-primary{color:#fff}
+
+/* Preview 4.2.1 — rounded connections and streamlined settings. */
+#discoveryFlowMount .flow-edge path{stroke-linejoin:round;stroke-linecap:round}
+#flowDraftLinkDialog .d-connect-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#flowDraftLinkDialog .d-connect-heading h2{margin:0}
+.pbx-live-shell #flowDraftLinkDialog .d-connect-close{display:grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;margin:0;color:#b42318;background:#fff;border:1px solid #efc7c3;border-radius:6px;box-shadow:none;font-size:22px;line-height:1}
+#flowDraftLinkDialog .d-connect-close:hover{background:#fff0ed}
+#flowDraftLinkDialog label{display:grid;gap:6px;margin:12px 0}
+.pbx-live-shell #flowDraftSettings .d-flow-delete-block{color:#b42318;border:1px solid #efc7c3;background:#fff;box-shadow:none;margin-top:6px}
+#flowDraftSettings .d-flow-delete-block:hover{background:#fff0ed}
+
+/* Preview 4.3 — Digital Receptionist consultation settings. */
+#flowDraftSettings .flow-ivr-options{display:grid;gap:7px}
+#flowDraftSettings .flow-ivr-option{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;align-items:end;gap:7px;padding:8px;background:#f8fafc;border:1px solid #e1e7ee;border-radius:6px}
+#flowDraftSettings .flow-ivr-option label{min-width:0}
+#flowDraftSettings .flow-ivr-option input,
+#flowDraftSettings .flow-ivr-option select{min-width:0;height:34px;padding:6px 8px;font-size:12px}
+.pbx-live-shell #flowDraftSettings .flow-ivr-remove{display:grid;place-items:center;width:28px;height:34px;min-height:34px;padding:0;background:#fff;color:#b42318;border:1px solid #efc7c3;border-radius:6px;box-shadow:none;font-size:19px;line-height:1}
+#flowDraftSettings .flow-ivr-remove:hover{background:#fff0ed}
+#flowDraftSettings .flow-ivr-check{display:flex;align-items:center;gap:8px;padding:7px 0}
+#flowDraftSettings .flow-ivr-check input{width:16px;height:16px;flex:0 0 auto}
+#flowDraftSettings textarea{width:100%;min-width:0;min-height:54px;resize:vertical;padding:8px;border:1px solid #d5dfeb;border-radius:6px;font:inherit;font-size:12px;line-height:1.45}
+#flowDraftSettings textarea:focus{outline:2px solid #f46d35;outline-offset:1px;border-color:#f46d35}
+#flowDraftSettings .flow-ivr-options+button{background:#fff;border:1px dashed #cbd5e1;color:#344054;box-shadow:none}
+#flowDraftSettings .flow-ivr-options+button:hover:not(:disabled){background:#f8fafc;border-color:#f46d35}
+#flowDraftSettings .flow-ivr-options+button:disabled{opacity:.45;cursor:default}
+@media(max-width:420px){#flowDraftSettings .flow-ivr-option{grid-template-columns:56px minmax(0,1fr) 28px;gap:5px}}
+
+/* Preview 4.4 — Ring Group members */
+#flowDraftSettings .flow-rg-members{display:grid;gap:6px}
+#flowDraftSettings .flow-rg-member{display:grid;grid-template-columns:20px minmax(0,1fr) repeat(3,25px);gap:4px;align-items:center;padding:6px;background:#f8fafc;border:1px solid #e1e7ee;border-radius:6px;font-size:11px}
+#flowDraftSettings .flow-rg-priority{color:#64748b;text-align:center;font-weight:600}
+#flowDraftSettings .flow-rg-user{overflow-wrap:anywhere}
+.pbx-live-shell #flowDraftSettings .flow-rg-member button{display:grid;place-items:center;min-width:0;width:25px;height:28px;min-height:28px;padding:0;margin:0;background:#fff;border:1px solid #d5dfeb;border-radius:5px;box-shadow:none;color:#344054;line-height:1;font-size:15px}
+.pbx-live-shell #flowDraftSettings .flow-rg-member button.flow-rg-remove{color:#b42318;border-color:#efc7c3}
+.pbx-live-shell #flowDraftSettings .flow-rg-member button:disabled{opacity:.35;cursor:default}
+.pbx-live-shell #flowDraftSettings .flow-rg-member button:hover:not(:disabled){background:#f0f4f8}
+
+/* Preview 4.5 — Call Queue member ordering and consultation settings. */
+#flowDraftSettings .flow-q-members{display:grid;gap:6px}
+#flowDraftSettings .flow-q-member{display:grid;grid-template-columns:20px minmax(0,1fr) repeat(3,25px);gap:4px;align-items:center;padding:6px;background:#f8fafc;border:1px solid #e1e7ee;border-radius:6px;font-size:11px}
+#flowDraftSettings .flow-q-priority{color:#64748b;text-align:center;font-weight:600}
+#flowDraftSettings .flow-q-user{overflow-wrap:anywhere}
+#flowDraftSettings .flow-q-two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#flowDraftSettings .flow-q-check{display:flex;align-items:center;gap:8px;padding:7px 0}
+#flowDraftSettings .flow-q-check input{width:16px;height:16px;flex:0 0 auto}
+#flowDraftSettings .flow-q-members-heading{display:grid;gap:6px}
+.pbx-live-shell #flowDraftSettings .flow-q-member button{display:grid;place-items:center;min-width:0;width:25px;height:28px;min-height:28px;padding:0;margin:0;background:#fff;border:1px solid #d5dfeb;border-radius:5px;box-shadow:none;color:#344054;line-height:1;font-size:15px}
+.pbx-live-shell #flowDraftSettings .flow-q-member button.flow-q-remove{color:#b42318;border-color:#efc7c3}
+.pbx-live-shell #flowDraftSettings .flow-q-member button:disabled{opacity:.35;cursor:default}
+.pbx-live-shell #flowDraftSettings .flow-q-member button:hover:not(:disabled){background:#f0f4f8}
+@media(max-width:420px){#flowDraftSettings .flow-q-two-col{grid-template-columns:1fr}}
+
+/* Preview 4.5.1 — block-local pencil and modal settings. */
+.pbx-live-shell #discoveryFlowMount .flow-draft-node{padding-right:33px}
+.pbx-live-shell #discoveryFlowMount .flow-node-edit{position:absolute;top:6px;right:6px;z-index:3;display:grid;place-items:center;width:24px;height:24px;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #d5dfeb;border-radius:5px;background:#fff;color:#334155;box-shadow:none;cursor:pointer;touch-action:manipulation}
+.pbx-live-shell #discoveryFlowMount .flow-node-edit:hover,.pbx-live-shell #discoveryFlowMount .flow-node-edit:focus-visible{color:#c75225;border-color:#f46d35;background:#fff8f4}
+#flowDraftGrid,#flowDraftGrid.has-selection{grid-template-columns:200px minmax(0,1fr)}
+#flowComponentDialog{box-sizing:border-box;width:min(760px,calc(100vw - 28px));max-height:88vh;max-height:88dvh;padding:0;overflow:hidden;box-shadow:0 12px 45px #172b4630;color:#172b46}
+#flowComponentDialog[open]{display:flex;flex-direction:column}
+#flowComponentDialog:not([open]){display:none!important}
+#flowComponentDialog::backdrop{background:#10182885}
+#flowComponentDialog .flow-component-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid #e1e7ee}
+#flowComponentDialog .flow-component-header h2{margin:3px 0 0;font-size:21px;overflow-wrap:anywhere}
+#flowComponentDialog .flow-component-type{font-size:12px;font-weight:600;color:#64748b}
+.pbx-live-shell #flowComponentClose{display:grid;place-items:center;width:32px;height:32px;min-width:32px;padding:0;margin:0;border:1px solid #efc7c3;border-radius:6px;background:#fff;color:#b42318;font-size:24px;line-height:1;box-shadow:none}
+#flowComponentNotice{margin:0;padding:9px 22px;background:#f8fafc;color:#536176;font-size:12px;min-height:18px;overflow-wrap:anywhere}
+#flowComponentNotice.live-error{color:#b91c1c;background:#fff1f2}
+#flowComponentDialog #flowDraftSettings{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border:0;padding:18px 22px;gap:12px}
+#flowComponentDialog #flowDraftSettings h4{margin:12px 0 0;padding-top:12px;border-top:1px solid #e1e7ee;font-size:15px}
+#flowComponentDialog #flowDraftSettings label{font-size:13px;gap:6px}
+#flowComponentDialog #flowDraftSettings :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;min-height:38px;font-size:14px;padding:8px 10px;border:1px solid #d5dfeb;border-radius:6px;background:#fff;color:#172b46}
+#flowComponentDialog #flowDraftSettings .section-note{font-size:12px;color:#64748b;line-height:1.5}
+#flowComponentDialog #flowDraftSettings .flow-inline-routes>div,#flowComponentDialog #flowDraftSettings .flow-draft-link{font-size:13px;padding:9px 10px}
+#flowComponentDialog #flowDraftSettings .d-flow-hours{font-size:13px}
+#flowComponentDialog #flowDraftSettings .d-flow-hours :is(th,td){padding:8px}
+#flowComponentDialog #flowDraftSettings :is(.flow-q-member,.flow-rg-member){font-size:13px;padding:8px}
+#flowComponentDialog #flowDraftSettings .flow-ivr-option{grid-template-columns:90px minmax(0,1fr) 36px}
+#flowComponentDialog #flowDraftSettings .flow-ivr-remove{width:36px;height:38px}
+#flowComponentDialog .flow-component-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid #e1e7ee;background:#fff}
+#flowComponentDialog .flow-component-history{display:flex;gap:8px}
+.pbx-live-shell #flowComponentDialog .flow-component-footer button{min-height:36px;padding:8px 16px;margin:0;border:1px solid #d5dfeb;border-radius:6px;background:#fff;color:#172b46;box-shadow:none;font-size:13px}
+.pbx-live-shell #flowComponentDialog .flow-component-footer button.d-primary{background:#f46d35;border-color:#f46d35;color:#fff}
+.pbx-live-shell #flowComponentDialog .flow-component-footer button:disabled{opacity:.4}
+@media(max-width:850px){#flowDraftGrid,#flowDraftGrid.has-selection{grid-template-columns:1fr}}
+@media(max-width:480px){#flowComponentDialog{width:calc(100vw - 16px);max-height:94dvh}#flowComponentDialog .flow-component-header,#flowComponentDialog #flowDraftSettings,#flowComponentDialog .flow-component-footer{padding:12px}#flowComponentNotice{padding:8px 12px}#flowComponentDialog #flowDraftSettings .flow-ivr-option{grid-template-columns:60px minmax(0,1fr) 36px}}
+#flowComponentDialog .flow-component-header,#flowComponentDialog .flow-component-footer,#flowComponentNotice{flex:0 0 auto}
+#flowComponentDialog #flowDraftSettings>button{align-self:flex-start;min-height:34px;padding:7px 12px;font-size:13px}
+#flowComponentDialog #flowDraftSettings .flow-q-two-col label{min-width:0}
+
+/* Preview 4.5.2 — wider, compact component settings with extension checklists. */
+#flowComponentDialog{width:min(960px,calc(100vw - 28px));max-height:76vh;max-height:76dvh}
+#flowComponentDialog .flow-component-header{padding:12px 20px}
+#flowComponentNotice{padding:6px 20px}
+#flowComponentDialog #flowDraftSettings{padding:12px 20px;gap:9px}
+#flowComponentDialog #flowDraftSettings h4{margin:5px 0 0;padding-top:8px}
+#flowComponentDialog #flowDraftSettings label{gap:4px}
+#flowComponentDialog #flowDraftSettings :is(input:not([type=checkbox]),select,textarea){min-height:34px;padding:6px 9px}
+#flowComponentDialog .flow-component-footer{padding:10px 20px}
+#flowDraftSettings .flow-compact-row{display:grid;gap:12px;align-items:end}
+#flowDraftSettings .flow-identity-row{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+#flowDraftSettings .flow-two-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#flowDraftSettings .flow-three-fields{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}
+#flowDraftSettings .flow-compact-row label{min-width:0}
+#flowDraftSettings .flow-member-list{max-height:190px;overflow:auto;overscroll-behavior:contain;flex:0 0 auto;border:1px solid #d5dfeb;border-radius:6px;background:#fff}
+#flowDraftSettings .flow-member-row{display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid #edf0f4;min-height:34px}
+#flowDraftSettings .flow-member-row:last-child{border-bottom:0}
+#flowDraftSettings .flow-member-row:has(input:checked){background:#f8fafc}
+#flowComponentDialog #flowDraftSettings .flow-member-choice{display:grid;grid-template-columns:18px 64px minmax(0,1fr);align-items:center;flex:1;min-width:0;gap:9px;cursor:pointer}
+#flowDraftSettings .flow-member-choice input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#f46d35}
+#flowDraftSettings .flow-member-ext{font-weight:600;font-variant-numeric:tabular-nums;color:#344054}
+#flowDraftSettings .flow-member-order{display:grid;grid-template-columns:22px 28px 28px;align-items:center;gap:4px;text-align:center;color:#64748b}
+.pbx-live-shell #flowDraftSettings .flow-member-order button{display:grid;place-items:center;width:28px;height:26px;min-height:26px;min-width:0;padding:0;margin:0;border:1px solid #d5dfeb;border-radius:5px;background:#fff;color:#344054;box-shadow:none;font-size:15px}
+.pbx-live-shell #flowDraftSettings .flow-member-order button:disabled{opacity:.35}
+@media(max-width:600px){#flowComponentDialog{width:calc(100vw - 16px);max-height:86dvh}#flowDraftSettings .flow-compact-row{grid-template-columns:1fr;gap:8px}#flowComponentDialog #flowDraftSettings{padding:10px 12px}#flowComponentDialog .flow-component-header,#flowComponentDialog .flow-component-footer{padding:10px 12px}#flowDraftSettings .flow-member-row{padding:5px 7px;gap:4px}}
+
+/* Preview 4.5.3 — flat controls, opt-in help and reusable paginated member tabs. */
+.pbx-live-shell :is(button,.button,.d-button,.d-primary){box-shadow:none!important}
+.pbx-live-shell :is(button,.button,.d-button,.d-primary):focus-visible{outline:2px solid #f46d35;outline-offset:2px}
+#flowComponentDialog #flowDraftSettings{display:flex;flex-direction:column}
+#flowComponentDialog #flowDraftSettings[hidden],#flowComponentDialog .flow-tab-panel[hidden]{display:none!important}
+#flowComponentDialog .flow-component-tabs{display:flex;flex:0 0 auto;gap:18px;border-bottom:1px solid #dce4ed;padding:0 0 1px}
+.pbx-live-shell #flowComponentDialog .flow-component-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#536176;font-size:13px;font-weight:600;margin:0;padding:9px 4px;min-height:36px}
+.pbx-live-shell #flowComponentDialog .flow-component-tabs button[aria-selected=true]{border-bottom-color:#f46d35;color:#c75225}
+#flowComponentDialog .flow-tab-panel{display:flex;flex-direction:column;gap:9px;min-width:0}
+#flowComponentDialog .flow-tab-panel>button{align-self:flex-start;min-height:34px;padding:7px 12px;font-size:13px}
+#flowComponentDialog .flow-member-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#flowComponentDialog #flowMemberSearch{flex:1;min-width:140px;width:auto;box-shadow:none}
+#flowComponentDialog #flowDraftSettings .flow-member-filter{display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+#flowComponentDialog .flow-member-filter input{width:16px;height:16px;margin:0;accent-color:#f46d35}
+#flowComponentDialog .flow-member-summary{display:flex;align-items:center;gap:7px;font-size:13px;color:#536176}
+#flowComponentDialog .flow-member-list{max-height:none;overflow:visible;flex:0 0 auto}
+#flowComponentDialog .flow-member-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#536176}
+#flowComponentDialog .flow-member-pagination>div{display:flex;align-items:center;gap:10px}
+.pbx-live-shell #flowComponentDialog .flow-member-pagination button{background:#fff;color:#172b46;border:1px solid #d5dfeb;border-radius:6px;margin:0;padding:6px 10px;min-height:32px;font-size:12px}
+#flowComponentDialog .flow-member-pagination button:disabled{opacity:.4}
+#flowComponentDialog #flowDraftSettings .flow-info-heading{display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:8px;border-top:1px solid #e1e7ee}
+#flowComponentDialog #flowDraftSettings .flow-info-heading h4{margin:0;padding:0;border:0}
+#flowComponentDialog .flow-info{position:relative;display:inline-block;font-size:12px;line-height:1.45;flex:0 0 auto}
+#flowComponentDialog .flow-info summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:18px;height:18px;border:1px solid #aab7c7;border-radius:50%;font-weight:700;font-size:12px;color:#536176;background:#fff}
+#flowComponentDialog .flow-info summary::-webkit-details-marker{display:none}
+#flowComponentDialog .flow-info summary:focus-visible{outline:2px solid #f46d35;outline-offset:2px}
+#flowComponentDialog .flow-info[open] summary{color:#c75225;border-color:#f46d35}
+#flowComponentDialog .flow-info-text{display:block;max-width:380px;padding:9px 11px;background:#f8fafc;border:1px solid #dce4ed;border-radius:6px;color:#344054;margin-top:6px}
+#flowComponentDialog .flow-info-heading:has(.flow-info[open]),#flowComponentDialog .flow-member-summary:has(.flow-info[open]){align-items:flex-start;flex-wrap:wrap}
+@media(max-width:600px){#flowComponentDialog .flow-member-toolbar{gap:8px}#flowComponentDialog .flow-member-pagination{justify-content:center}#flowComponentDialog .flow-member-pagination>div{gap:6px}}
+
+#flowComponentDialog #flowDraftSettings .section-note:empty{display:none}
+#flowComponentDialog .flow-action-with-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#flowComponentDialog .flow-action-with-info .d-flow-delete-block{margin-top:0}
+#flowComponentDialog .flow-info-text{max-width:min(380px,calc(100vw - 100px))}
+
+/* Preview 4.5.4 — consistent dimensions for tabbed component dialogs. */
+#flowComponentDialog[data-tabbed="true"]{
+ height:76vh;height:76dvh;
+}
+#flowComponentDialog[data-tabbed="true"] #flowDraftSettings{
+ overflow:hidden;
+}
+#flowComponentDialog[data-tabbed="true"] .flow-tab-panel{
+ flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-gutter:stable;
+}
+#flowComponentDialog[data-tabbed="true"] .flow-tab-panel>*{flex-shrink:0}
+@media(max-width:600px){
+ #flowComponentDialog[data-tabbed="true"]{height:86vh;height:86dvh}
+}
+
+/* Preview 4.8 — linked user email shown beneath the name and extension. */
+.pbx-live-shell #discoveryFlowMount .flow-draft-node:has(.flow-user-email){gap:2px;padding-top:6px;padding-bottom:6px}
+#discoveryFlowMount .flow-draft-node .flow-user-email{display:block;font-size:10px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#657387}
+
+/* End Call has no settings pencil; retain the full width for its label. */
+.pbx-live-shell #discoveryFlowMount .flow-draft-node[data-kind="hangup"]{padding-right:12px}

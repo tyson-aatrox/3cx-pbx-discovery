@@ -1,0 +1,345 @@
+*{box-sizing:border-box}body{margin:0}.d-header{border-bottom:1px solid #e1e7ee;padding-bottom:16px;margin-bottom:18px}.d-header h1{font-size:26px;margin:5px 0;color:#152543}.d-header p{margin:0}.d-warning{background:#fff4e7;border:1px solid #f4d3af;color:#74400e;padding:12px 15px;border-radius:8px;margin-bottom:18px;font-size:13px}.d-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.d-panel{background:white;border:1px solid #e1e7ee;border-radius:10px;padding:22px;min-width:0}.d-panel h2{font-size:18px;margin:0 0 12px}.d-panel p{font-size:13px}.d-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.d-actions button,.d-button,.d-primary{display:inline-block;cursor:pointer;border:1px solid #d5dfeb;background:white;color:#152543;text-decoration:none;border-radius:7px;padding:9px 13px;font:600 13px/1.3 inherit;font-family:inherit;font-size:13px;font-weight:600;box-shadow:none}.d-actions .d-primary,.d-primary{background:#f46d35;border-color:#f46d35;color:white}.d-back{color:#e2e6ee;text-decoration:none;font-size:12px}.d-field{display:grid;gap:6px;margin:15px 0}.d-field input,.d-field textarea,.d-field select{width:100%;font:inherit;padding:10px;border:1px solid #d5dfeb;border-radius:7px;background:white;color:#152543}.d-field textarea{min-height:120px;resize:vertical}.d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.d-stat{padding:14px;border:1px solid #e1e7ee;border-radius:8px}.d-stat strong{font-size:22px;display:block}.d-stat span{font-size:12px;color:#657387}.d-progress{width:100%;accent-color:#29a36a;height:15px}.d-list{padding-left:20px}.d-error{color:#b42318!important}#notice{min-height:20px;margin:0 0 12px;color:#166534}#nav a{white-space:normal}#nav .d-status{margin-left:auto;font-size:10px;color:#a2b2c5}.d-info{display:inline-block;position:relative;vertical-align:middle;margin-left:8px}.d-info summary{cursor:pointer;list-style:none;border:1px solid #cbd5e1;border-radius:50%;width:18px;height:18px;text-align:center;font-size:12px;color:#657387}.d-info p{position:absolute;width:220px;z-index:5;background:#fff;border:1px solid #e1e7ee;padding:12px;box-shadow:0 3px 12px #0002;right:0}.d-panel h2{display:flex;align-items:center}.d-meta{overflow-wrap:anywhere}@media(max-width:720px){body.pbx-live-shell{grid-template-columns:1fr}.pbx-live-rail{position:static;height:auto}.pbx-live-content{padding:18px}.pbx-live-rail .live-workflow-nav{grid-template-columns:repeat(2,1fr)}}
+
+/* Preview 1.1: explicit manual status controls, independent of navigation. */
+#nav .d-nav-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:2px}
+#nav .d-nav-row>a{display:flex;align-items:center;min-height:40px;padding:10px;color:#e2e6ee;font-size:12px;border-radius:7px;text-decoration:none}
+#nav .d-nav-row>a.active,#nav .d-nav-row>a:hover{background:#262b32;color:#fff;box-shadow:inset 3px 0 #f46d35}
+/* Status actions are icon-only, without a light tile or outline at rest. */
+#nav .d-nav-row{align-items:center;gap:0;grid-template-columns:minmax(0,1fr) 30px}
+#nav .d-status-trigger{appearance:none;display:grid;place-items:center;width:28px;height:32px;min-width:0;min-height:0;padding:0;margin:0;background:transparent;border:0;box-shadow:none;border-radius:5px;cursor:pointer;color:#8e9bad;font:600 16px/1 system-ui,sans-serif}
+#nav .d-status-trigger[data-status="complete"]{color:#82c4a3}
+#nav .d-status-trigger[data-status="in-progress"]{color:#91c5ff}
+#nav .d-status-trigger[data-status="awaiting-information"]{color:#fbbf70}
+#nav .d-status-trigger:hover,#nav .d-status-trigger[aria-expanded="true"]{background:#262b32}
+.d-status-menu-options{grid-column:1/-1;display:grid;gap:4px;background:#1e242c;border:1px solid #46505d;border-radius:7px;padding:5px;margin-bottom:4px}
+#nav .d-status-menu-options[hidden]{display:none}
+.d-status-label{font-size:12px;font-weight:600;color:#536176;margin:16px 0 7px}
+.d-status-group{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.d-status-option{font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;padding:9px 12px;border:1px solid #d5dfeb;border-radius:6px;background:white;color:#152543;cursor:pointer;text-align:left;box-shadow:none}
+.d-status-option[aria-pressed="true"]{background:#ffede5;border-color:#f46d35;color:#9a3d18}
+.d-status-menu-options .d-status-option{background:#262b32;color:#e2e6ee;border-color:#46505d;text-align:left;padding:7px 8px;font-size:11px}
+.d-status-menu-options .d-status-option[aria-pressed="true"]{background:#543323;color:#ffbc9c;border-color:#f46d35}
+.d-status-option:focus-visible,.d-status-trigger:focus-visible{outline:2px solid #f46d35;outline-offset:2px}
+
+/* Preview 2 structured consultation tables */
+.d-records{margin:18px 0 22px;border:1px solid #e1e7ee;border-radius:8px;overflow:hidden}
+.d-record-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:#f8fafc;border-bottom:1px solid #e1e7ee}
+.d-record-toolbar input{background:white;border:1px solid #d5dfeb;border-radius:6px;min-width:140px;flex:1;max-width:320px;margin-right:auto}
+.d-record-table-wrap{overflow-x:auto;min-height:60px}
+.d-record-table{border-collapse:collapse;width:100%;text-align:left;font-size:12px}
+.d-record-table th,.d-record-table td{padding:10px 12px;border-bottom:1px solid #e1e7ee;vertical-align:middle;text-align:left;white-space:nowrap}
+.d-record-table th{background:#f7f9fc;color:#536176;font-weight:600}
+.d-record-table tbody tr:hover{background:#fafbfd}
+.d-record-table .d-record-actions{width:90px;min-width:90px;text-align:center}
+.d-row-actions{display:flex;gap:6px;justify-content:center}
+.d-record-icon{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid #d5dfeb;border-radius:5px;background:white;color:#526781;cursor:pointer}
+.d-record-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.d-record-icon.d-delete{color:#c03936}
+.d-record-pager{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:12px;color:#657387;flex-wrap:wrap}
+.d-record-pager span:first-child{margin-right:auto}
+.d-record-pager button:disabled{opacity:.45;cursor:default}
+.d-empty{padding:12px;text-align:center}
+.d-record-dialog{border:1px solid #d5dfeb;border-radius:12px;padding:24px;width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto;color:#152543;background:white}
+.d-record-dialog::backdrop{background:#0b0c1066}
+.d-record-dialog h2{margin:0 0 12px;font-size:20px}
+.d-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.d-full-field{grid-column:1/-1}
+.d-record-dialog .d-field{margin:8px 0}
+.d-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.d-record-dialog .d-error{white-space:pre-wrap;font-size:13px}
+@media(max-width:650px){.d-editor-grid{grid-template-columns:1fr}.d-record-toolbar input{max-width:none}}
+
+/* Preview 2.1: match the live builder's orange primary action and inline grid. */
+.pbx-live-shell .d-primary,.pbx-live-shell .d-primary:hover,.pbx-live-shell .d-primary:focus,.pbx-live-shell .d-primary:active,.pbx-live-shell .primary,.pbx-live-shell .primary:hover{background:#f46d35;border-color:#f46d35;color:#fff}
+.d-live-users{min-width:1020px}
+.d-live-users th:first-child,.d-live-users td:first-child{width:42px;text-align:center}
+.d-live-users td:first-child input,.d-live-users th:first-child input{width:16px;height:16px;min-width:16px;accent-color:#f46d35;padding:0}
+.d-live-users td input,.d-live-users td select{background:#fff;border:1px solid #d5dfeb;border-radius:6px;width:100%;min-width:112px;padding:7px 8px;font-size:12px}
+.d-live-users td:nth-child(2) input{min-width:68px;width:76px}
+.d-live-users td:nth-child(5) input{min-width:185px}
+.d-live-users td:nth-child(6) select,.d-live-users td:nth-child(7) select{min-width:138px}
+.d-live-users td{padding:7px 8px}
+.d-record-dialog:has(.d-hours-editor){width:min(940px,calc(100% - 24px))}
+.d-record-dialog:has(.d-record-table){width:min(880px,calc(100% - 24px))}
+.d-record-dialog .d-record-table input{width:100%;min-width:100px;border:1px solid #d5dfeb;padding:8px;border-radius:6px}
+.d-hours-editor{border-top:1px solid #e1e7ee;padding-top:10px;margin-top:10px}
+.d-hours-editor h3{font-size:15px;margin:0 0 8px}
+.d-hours-table{width:100%;border-collapse:collapse;font-size:12px}
+.d-hours-table th,.d-hours-table td{text-align:left;padding:6px;border-bottom:1px solid #e1e7ee}
+.d-hours-table th{color:#536176;background:#f7f9fc}
+.d-hours-table input,.d-hours-table select{font-size:12px;padding:6px;border:1px solid #d5dfeb;border-radius:6px;min-width:90px;background:white}
+.d-hours-table input:disabled{opacity:.45;background:#f3f4f6}
+.d-hours-editor>button{margin-top:10px}
+
+/* Preview 2.2: implicit daily opening and flexible office-hour replication. */
+.d-hours-editor h3{display:flex;align-items:center;gap:7px}
+.d-hours-copy{margin-top:14px;border:1px solid #e1e7ee;border-radius:8px;padding:12px;background:#f8fafc}
+.d-hours-copy h4{font-size:14px;margin:0 0 8px}
+.d-hours-copy .d-field{max-width:240px}
+.d-hours-copy-actions,.d-hours-targets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.d-hours-targets label{display:flex;gap:5px;align-items:center;border:1px solid #d5dfeb;background:white;padding:6px 8px;border-radius:5px}
+.d-hours-targets input[type=checkbox]{width:16px;height:16px;min-width:16px;padding:0;margin:0;accent-color:#f46d35}
+.d-hours-targets label:has(input:disabled){opacity:.45}
+.d-hours-copy .d-error:empty{display:none}
+.d-hours-table td:last-child button{font-size:11px;padding:5px 7px}
+
+/* Preview 2.3: compact copy actions and single source-day selection. */
+.d-actions>[hidden]{display:none!important}
+.d-hours-copy-toolbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:8px 0}
+.d-hours-copy-toolbar button:disabled{opacity:.45;cursor:default}
+.d-hours-day{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.pbx-live-shell .d-hours-table .d-hours-day input[type=checkbox]{appearance:auto;width:16px;height:16px;min-width:16px;max-width:16px;padding:0;margin:0;accent-color:#f46d35}
+.d-hours-copy-message:empty{display:none}
+
+/* Preview 2.4: guided consultation navigation. */
+.d-step-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 0}
+.pbx-live-shell .d-step-nav button{min-width:100px}
+.pbx-live-shell .d-step-nav button:disabled{opacity:.4;cursor:default}
+
+/* Preview 2.4.2: compact user assignment fields. */
+.d-user-assignments{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;margin-top:8px}
+.d-user-assignments .d-field{min-width:0}
+.d-user-assignments select{width:100%;min-width:0;box-sizing:border-box}
+
+/* Preview 3: customer-focused number and porting management. */
+.d-tel-tabs{display:flex;gap:20px;border-bottom:1px solid #e1e7ee;margin-top:12px}
+.pbx-live-shell .d-tel-tabs button.d-tel-tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:#536176;padding:10px 2px;font-size:13px;font-weight:600}
+.pbx-live-shell .d-tel-tabs button.d-tel-tab[aria-selected=true]{color:#172b46;border-bottom-color:#f46d35}
+.d-tel-dialog{width:min(820px,calc(100% - 24px))}
+.d-tel-dialog h3{font-size:14px;margin:12px 0 8px}
+.d-tel-flags{display:flex;gap:18px;flex-wrap:wrap;padding:8px 0}
+.d-tel-check{display:flex;align-items:center;gap:7px;font-size:13px}
+.pbx-live-shell .d-tel-check input[type=checkbox]{width:16px;height:16px;min-width:16px;margin:0;padding:0;accent-color:#f46d35}
+.d-port-selection{border:1px solid #e1e7ee;border-radius:8px;margin-top:12px;overflow:hidden}
+.d-port-selection h3{margin:12px}
+.d-port-list{max-height:245px;overflow:auto;padding:4px 12px}
+.d-port-list .d-tel-check{padding:8px 0;border-bottom:1px solid #eef1f4}
+.d-port-list .d-tel-check:has(input:disabled){color:#7a8796}
+.d-port-count{display:block;padding:10px 12px;color:#536176;font-size:12px}
+.d-tel-summary{font-size:12px;color:#536176}
+.d-tel-table{min-width:800px}
+
+/* Centre record actions despite inherited generic button padding. */
+.pbx-live-shell .d-record-table .d-record-icon{
+ display:inline-grid;place-items:center;box-sizing:border-box;width:28px;height:28px;min-width:28px;min-height:28px;
+ padding:0;margin:0;line-height:1;box-shadow:none;
+}
+.pbx-live-shell .d-record-table .d-record-icon svg{display:block;width:15px;height:15px;margin:0;flex:none}
+
+/* Preview 4.2.3 — persistent Save Draft beside step navigation. */
+.d-actions[hidden]{display:none!important}
+.d-step-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}
+.pbx-live-shell .d-step-nav .d-save-draft{
+ appearance:none;-webkit-appearance:none;min-width:100px;
+ background:#fff;color:#111827;border:1px solid #d5dfeb;
+ border-radius:7px;padding:9px 13px;font:600 13px/1.3 inherit;
+ font-family:inherit;font-size:13px;font-weight:600;
+ box-shadow:none;cursor:pointer;
+}
+.pbx-live-shell .d-step-nav .d-save-draft:hover:not(:disabled){background:#f8fafc;border-color:#cbd5e1;color:#111827}
+.pbx-live-shell .d-step-nav .d-save-draft:disabled{opacity:.4;cursor:default}
+@media(max-width:480px){
+ .d-step-nav{gap:8px}
+ .d-step-actions{gap:6px}
+ .pbx-live-shell .d-step-nav button{min-width:0}
+ .pbx-live-shell .d-step-nav .d-save-draft{padding:9px 10px}
+}
+
+/* Preview 4.6.1 — customer details in two aligned rows. */
+.d-customer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+.d-customer-grid .d-field{min-width:0;max-width:none}
+.d-customer-grid .d-field input{width:100%;min-width:0}
+@media(max-width:650px){.d-customer-grid{grid-template-columns:1fr}}
+
+/* Preview 5.1: engineering handoff review. */
+.d-handoff-filters{flex-wrap:wrap;margin:12px 0}
+.d-handoff-filters select{min-width:140px;width:auto;max-width:100%}
+.d-handoff-type{font-size:12px;font-weight:600;color:#536176;white-space:nowrap}
+.d-handoff-type[data-severity=blocker]{color:#b42318}
+.d-handoff-compatibility{border:1px solid #e1e7ee;border-radius:7px;margin-bottom:16px}
+.d-handoff-compatibility>div{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:12px}
+.d-handoff-compatibility>div+div{border-top:1px solid #e1e7ee}
+.d-handoff-compatibility span{font-size:13px;color:#536176}
+
+/* Preview 5.1.1: compact Grafana-inspired light review dashboard. */
+.d-handoff-dashboard{--dash-line:#dce3ec;display:grid;gap:12px;min-width:0;color:#172b46}
+.d-handoff-dashboard h2{font-size:14px;margin:0 0 12px;font-weight:650}
+.d-handoff-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.d-handoff-metric{--metric:#2563eb;--metric-bg:#eff6ff;position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow:hidden;border:1px solid var(--dash-line);border-top:3px solid var(--metric);border-radius:7px;background:#fff;padding:14px}
+.d-handoff-dashboard [data-tone=green]{--metric:#15803d;--metric-bg:#f0fdf4}
+.d-handoff-dashboard [data-tone=red]{--metric:#b91c1c;--metric-bg:#fef2f2}
+.d-handoff-dashboard [data-tone=amber]{--metric:#a16207;--metric-bg:#fffbeb}
+.d-handoff-dashboard [data-tone=blue]{--metric:#2563eb;--metric-bg:#eff6ff}
+.d-handoff-dashboard [data-tone=teal]{--metric:#0f766e;--metric-bg:#f0fdfa}
+.d-handoff-dashboard [data-tone=violet]{--metric:#7c3aed;--metric-bg:#f5f3ff}
+.d-handoff-dashboard [data-tone=orange]{--metric:#c2410c;--metric-bg:#fff7ed}
+.d-handoff-dashboard [data-tone=muted]{--metric:#64748b;--metric-bg:#f8fafc}
+.d-handoff-metric .d-metric-label{font-size:12px;font-weight:600;color:#475569}
+.d-handoff-metric .d-metric-value{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--metric);letter-spacing:-.6px}
+.d-handoff-metric .d-metric-detail{font-size:12px;color:#64748b}
+.d-handoff-kpis .d-handoff-metric{background:var(--metric-bg);min-height:138px}
+.d-handoff-gauge{height:7px;width:100%;border-radius:4px;background:linear-gradient(to right,var(--metric) 0 var(--completion),#dce3ec var(--completion) 100%);margin-top:auto}
+.d-handoff-panel{min-width:0;border:1px solid var(--dash-line);border-radius:7px;background:#fff;padding:14px}
+.d-handoff-scope{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.d-handoff-scope .d-handoff-metric{background:var(--metric-bg);gap:5px;padding:12px}
+.d-handoff-scope .d-metric-value{font-size:27px}
+.d-handoff-dashboard [data-status=complete]{--status:#15803d;--status-bg:#dcfce7;--status-fill:#22a06b}
+.d-handoff-dashboard [data-status=in-progress]{--status:#1d4ed8;--status-bg:#dbeafe;--status-fill:#3b82f6}
+.d-handoff-dashboard [data-status=awaiting-information]{--status:#92400e;--status-bg:#fef3c7;--status-fill:#e3a008}
+.d-handoff-dashboard [data-status=not-started]{--status:#475569;--status-bg:#f1f5f9;--status-fill:#94a3b8}
+.d-handoff-section-status{display:inline-block;border-radius:4px;background:var(--status-bg);color:var(--status);font-weight:600;font-size:12px;padding:4px 7px}
+.d-handoff-count{font-weight:650;font-variant-numeric:tabular-nums;color:var(--metric)}
+.d-handoff-dashboard .d-handoff-type{display:inline-block;padding:4px 7px;border-radius:4px;background:#fef3c7;color:#92400e}
+.d-handoff-dashboard .d-handoff-type[data-severity=blocker]{background:#fee2e2;color:#b91c1c}
+.d-handoff-dashboard .d-record-table th{background:#f1f5f9;color:#475569;font-size:12px}
+.d-handoff-dashboard .d-record-table td a{color:#2563eb;text-decoration:none;font-weight:550}
+.d-handoff-dashboard .d-record-table td a:hover{text-decoration:underline}
+.d-handoff-dashboard .d-record-table tbody tr:hover{background:#f8fafc}
+.d-handoff-dashboard .d-handoff-compatibility{margin:0;background:#f8fafc}
+.d-handoff-dashboard button{box-shadow:none!important}
+@media(max-width:900px){.d-handoff-scope{grid-template-columns:repeat(2,minmax(0,1fr))}.d-handoff-metric .d-metric-value{font-size:30px}}
+@media(max-width:550px){.d-handoff-kpis{grid-template-columns:1fr}.d-handoff-kpis .d-handoff-metric{min-height:110px}.d-handoff-panel{padding:10px}}
+
+/* Preview 5.1.2: top-right project actions and dense review dashboard. */
+.d-project-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.d-project-header .d-header-title{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+.d-project-header #projectActions{flex:0 0 auto;justify-content:flex-end;align-items:center;margin:0;gap:6px}
+.d-project-header #projectActions[hidden]{display:none!important}
+.d-project-header #projectActions button{padding:7px 11px;min-height:32px;box-shadow:none!important;white-space:nowrap}
+.d-project-header-active{padding-bottom:10px;margin-bottom:10px}
+.d-project-header-active h1{font-size:24px;margin:3px 0}
+.d-project-header-active+.d-warning{padding:8px 12px;margin-bottom:8px;font-size:12px}
+.d-project-header-active~#notice{margin:0 0 8px;min-height:0}
+.d-project-header-active~#notice:empty{display:none}
+.d-panel.d-review-content{padding:10px;border-radius:8px}
+.d-review-content .d-handoff-dashboard{gap:8px}
+.d-review-content .d-handoff-dashboard h2{margin:0 0 8px}
+.d-review-content .d-handoff-kpis{gap:8px}
+.d-review-content .d-handoff-kpis .d-handoff-metric{min-height:106px;padding:10px 12px;gap:4px}
+.d-review-content .d-handoff-kpis .d-metric-value{font-size:30px}
+.d-review-content .d-handoff-gauge{height:5px;margin-top:4px}
+.d-review-content .d-handoff-panel{padding:10px}
+.d-review-content .d-handoff-scope{gap:8px}
+.d-review-content .d-handoff-scope .d-handoff-metric{padding:8px 10px;gap:3px}
+.d-review-content .d-handoff-scope .d-metric-value{font-size:24px}
+.d-review-content .d-record-table th,.d-review-content .d-record-table td{padding:6px 9px}
+.d-review-content .d-handoff-section-status,.d-review-content .d-handoff-type{padding:3px 6px}
+.d-review-content .d-handoff-filters{margin:6px 0 8px;gap:6px}
+.d-review-content .d-handoff-filters input,.d-review-content .d-handoff-filters select{min-height:32px;padding:6px 9px}
+.d-review-content .d-record-pager{padding:6px 0 0;margin-top:4px}
+.d-review-content .d-handoff-compatibility>div{padding:8px 10px}
+@media(max-width:550px){.d-project-header #projectActions{flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap}.d-review-content .d-handoff-kpis .d-handoff-metric{min-height:92px}.d-panel.d-review-content{padding:6px}}
+
+/* Preview 5.1.3 — modern analytics-inspired dashboard, scoped to review. */
+.d-panel.d-review-content{background:#f3f5f8;border-color:#e4e9ef}
+.d-review-content .d-handoff-dashboard{--dash-line:#e4e9ef;gap:10px}
+.d-review-content .d-handoff-dashboard>h2{margin:2px 0 0;font-size:15px}
+.d-review-content .d-handoff-kpis,.d-review-content .d-handoff-scope{gap:10px}
+.d-review-content .d-handoff-metric{background:#fff;border:1px solid var(--dash-line);border-radius:9px}
+.d-review-content .d-handoff-kpis .d-handoff-metric{padding:12px 14px;min-height:108px;gap:5px;padding-right:83px}
+.d-review-content .d-handoff-metric .d-metric-label{color:#475569;line-height:1.3}
+.d-review-content .d-handoff-kpis .d-metric-value{font-size:32px;letter-spacing:-.8px}
+.d-review-content .d-handoff-metric .d-metric-detail{font-size:11px;line-height:1.3}
+.d-review-content .d-metric-icon{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--metric-bg);color:var(--metric)}
+.d-review-content .d-metric-icon svg{width:18px;height:18px}
+.d-review-content .d-handoff-gauge{position:absolute;right:12px;top:50%;width:60px;height:60px;margin:0;transform:translateY(-50%);border-radius:50%;background:conic-gradient(var(--metric) var(--completion),#e8edf3 0)}
+.d-review-content .d-handoff-gauge::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+.d-review-content .d-handoff-kpis .d-handoff-metric:has(.d-handoff-gauge)>.d-metric-icon{display:none}
+.d-review-content .d-handoff-panel{padding:12px;border-radius:9px;background:white}
+.d-review-content .d-handoff-scope .d-handoff-metric{border:0;background:var(--metric-bg);padding:9px 38px 9px 10px;min-height:68px;gap:4px}
+.d-review-content .d-handoff-scope .d-metric-value{font-size:24px}
+.d-review-content .d-handoff-scope .d-metric-icon{background:#ffffffb0;width:26px;height:26px;right:8px;top:9px;border-radius:7px}
+.d-review-content .d-handoff-scope .d-metric-icon svg{width:15px;height:15px}
+.d-handoff-analytics{display:grid;grid-template-columns:1fr;gap:10px}
+@media(max-width:1100px){.d-handoff-analytics{grid-template-columns:1fr}.d-review-content .d-handoff-kpis .d-handoff-metric{padding-right:52px}.d-review-content .d-handoff-gauge{width:36px;height:36px;right:8px}.d-review-content .d-handoff-gauge::after{inset:5px}}
+@media(max-width:550px){.d-review-content .d-handoff-kpis .d-handoff-metric{padding-right:65px;min-height:94px}}
+.d-review-content .d-handoff-dashboard [data-status=complete]{--status-fill:#20a779}
+.d-review-content .d-handoff-dashboard [data-status=in-progress]{--status-fill:#438de0}
+.d-review-content .d-handoff-dashboard [data-status=awaiting-information]{--status-fill:#efac31}
+.d-review-content .d-handoff-dashboard [data-status=not-started]{--status-fill:#cbd5e1}
+
+/* Preview 5.1.4: Overview analytics and a focused handover screen. */
+.d-handover-summary{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:11px 13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin:10px 0 14px}
+.d-handover-summary strong{font-size:14px;color:#172b46}.d-handover-summary span{font-size:12px;color:#536176}.d-handover-summary a{margin-left:auto;color:#2563eb;font-size:12px}
+.d-handover-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.d-handover-card{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #dce3ec;border-radius:9px;padding:16px;min-width:0;background:#fff}
+.d-handover-card h2{font-size:17px;margin:0 0 4px}.d-handover-card p{font-size:13px;color:#536176;margin:0 0 8px}.d-handover-card ul{font-size:13px;line-height:1.8;padding-left:18px;margin:5px 0 14px}.d-handover-card button{margin-top:auto;box-shadow:none!important;color:#fff}
+.d-handover-transfer{margin-top:14px;padding:12px;border:1px solid #e2e8f0;border-radius:8px}.d-handover-transfer h2{font-size:14px;margin:0 0 4px}.d-handover-transfer p{font-size:12px;color:#536176;margin:0}
+dialog.d-handover-preview{width:min(1060px,calc(100vw - 28px));height:88vh;height:88dvh;max-height:88vh;padding:0;overflow:hidden;border:1px solid #dce3ec;border-radius:10px}
+dialog.d-handover-preview[open]{display:flex;flex-direction:column}.d-handover-preview-header,.d-handover-preview-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;flex-shrink:0}.d-handover-preview-header{border-bottom:1px solid #e2e8f0}.d-handover-preview-header h2{font-size:16px;margin:0}.d-handover-preview iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}.d-handover-preview-footer{border-top:1px solid #e2e8f0}.d-handover-preview-footer span{font-size:12px;color:#536176}.d-handover-preview-footer button{flex-shrink:0}
+@media(max-width:650px){.d-handover-cards{grid-template-columns:1fr}.d-handover-preview-footer{flex-wrap:wrap}}
+
+/* Preview 5.1.6 — DID bulk selection and editing. */
+.d-tel-select-cell{width:42px;min-width:42px;text-align:center!important;padding-left:8px!important;padding-right:8px!important}
+.d-tel-select-cell .d-tel-check{justify-content:center;gap:0;white-space:nowrap}
+.d-tel-select-cell .d-tel-check input{margin:0}
+.d-bulk-selected{font-size:12px;font-weight:600;color:#536176;white-space:nowrap}
+.d-bulk-port-field{border:1px solid #e1e7ee;border-radius:8px;padding:10px 14px;margin-top:12px;background:#f8fafc}
+.d-bulk-port-field[hidden]{display:none}
+.d-bulk-port-field .d-field{margin:4px 0}
+.d-bulk-port-help,.d-bulk-edit-note{font-size:12px;color:#64748b;margin:6px 0 0}
+.d-bulk-edit-note{margin-top:14px}
+.d-tel-table .d-tel-select-cell input:focus-visible{outline:2px solid #f46d35;outline-offset:2px}
+
+.d-bulk-selection{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #e1e7ee;background:#fff}
+.d-bulk-selection:empty{display:none}
+.d-bulk-selection .d-bulk-selected{margin-right:auto}
+.d-bulk-selection button{box-shadow:none}
+.d-tel-select-cell .d-tel-check{font-size:0}
+
+
+/* Preview 5.1.7 — split Save / Save and set status control. */
+.d-save-split{position:relative;display:flex;align-items:stretch}
+.pbx-live-shell .d-step-nav .d-save-split #save{border-radius:7px 0 0 7px;border-right:0}
+.pbx-live-shell .d-step-nav .d-save-menu-toggle{appearance:none;-webkit-appearance:none;width:36px;min-width:36px;padding:8px 9px;border:1px solid #d5dfeb;border-radius:0 7px 7px 0;background:#fff;color:#111827;font-family:inherit;font-size:16px;font-weight:600;line-height:1;box-shadow:none;cursor:pointer}
+.pbx-live-shell .d-step-nav .d-save-menu-toggle:hover:not(:disabled){background:#f8fafc;color:#111827}
+.pbx-live-shell .d-step-nav .d-save-menu-toggle:disabled{opacity:.4;cursor:default}
+.d-save-menu{position:absolute;z-index:30;left:0;bottom:calc(100% + 7px);width:230px;padding:7px;background:#fff;border:1px solid #dce3ec;border-radius:9px;box-shadow:0 8px 24px #172b461a}
+.d-save-menu[hidden]{display:none!important}
+.d-save-menu-heading{padding:8px 10px 7px;color:#64748b;font-size:10px;font-weight:700;letter-spacing:.08em}
+.d-save-menu button{display:block;width:100%;border:0;border-radius:6px;padding:9px 10px;text-align:left;background:#fff;color:#24364c;font-family:inherit;font-size:13px;font-weight:500;line-height:1.3;box-shadow:none;cursor:pointer}
+.d-save-menu button:hover:not(:disabled),.d-save-menu button:focus-visible{background:#f1f5f9;color:#152543;outline:none}
+.d-save-menu button:disabled{opacity:.45;cursor:default}
+.d-handset-bulk-users{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.d-record-dialog .d-field[hidden]{display:none!important}
+.d-handset-bulk-users .d-field{min-width:0}
+@media(max-width:650px){.d-handset-bulk-users{grid-template-columns:1fr}}
+
+.d-record-pager .d-delete{color:#b42318;border-color:#efcaca;background:#fff}
+.d-record-pager .d-delete:hover:not(:disabled){color:#991b1b;background:#fff7f7;border-color:#e7aaaa}
+.d-record-pager .d-delete:disabled{opacity:.45;cursor:default}
+
+
+/* Preview 5.1.8 — brighter, consistent dashboard status palette. */
+.d-handoff-dashboard [data-tone=green]{--metric:#00843d;--metric-bg:#e8fbf1;--metric-fill:#00b86b}
+.d-handoff-dashboard [data-tone=red]{--metric:#dc2626;--metric-bg:#fff0f0;--metric-fill:#ef4444}
+.d-handoff-dashboard [data-tone=amber]{--metric:#c2410c;--metric-bg:#fff4e5;--metric-fill:#f59e0b}
+.d-review-content .d-handoff-gauge{background:conic-gradient(var(--metric-fill,var(--metric)) var(--completion),#e8edf3 0)}
+.d-review-content .d-handoff-dashboard [data-status=complete]{--status:#00843d;--status-bg:#dcfce7;--status-fill:#00b86b}
+.d-review-content .d-handoff-dashboard [data-status=awaiting-information]{--status:#a14908;--status-bg:#fff0d5;--status-fill:#f59e0b}
+.d-handoff-dashboard .d-handoff-type{background:#fff0d5;color:#a14908}
+.d-handoff-dashboard .d-handoff-type[data-severity=blocker]{background:#fee2e2;color:#dc2626}
+.d-warning{display:flex;align-items:center;gap:10px;background:#fff4d6;border:1px solid #f59e0b;border-left:4px solid #f59e0b;color:#854d0e;font-weight:500}
+.d-warning::before{content:"";display:block;flex:0 0 18px;width:18px;height:18px;background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20L12 3Z'/%3E%3Cpath d='M12 9v4m0 3h.01'/%3E%3C/svg%3E")}
+
+/* Preview 5.1.9 — compact icon-led readiness notification. */
+
+/* Preview 5.1.13 — brand colours for progress and engineering review. */
+.d-handoff-dashboard [data-tone=orange]{--metric:#F46D35;--metric-fill:#F46D35;--metric-bg:#fff0e8}
+.d-handoff-dashboard .d-handoff-type[data-severity=review]{background:#fff0e8;color:#F46D35}
+.d-findings-legend [data-severity=review]{--finding-fill:#F46D35}
+.d-findings-section-bar[data-severity=review]{background:#F46D35}
+
+
+/* Preview 5.1.23 — handover print/PDF and email actions. */
+.d-handover-preview-footer{align-items:center}
+.d-handover-preview-footer>span{flex:1;min-width:180px;line-height:1.45}
+.d-handover-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.d-handover-actions button{white-space:nowrap;box-shadow:none!important}
+.d-handover-email-dialog{width:min(680px,calc(100% - 24px))}
+.d-handover-email-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.d-handover-email-header h2{margin:0;font-size:18px}
+.d-handover-email-note{font-size:12px;line-height:1.5;color:var(--discovery-muted);background:var(--discovery-subtle);border-left:3px solid #F46D35;padding:9px 11px;margin:14px 0}
+.d-handover-email-fields .d-field{margin:9px 0}
+.d-handover-email-fields textarea{min-height:170px}
+@media(max-width:760px){.d-handover-preview-footer{align-items:stretch}.d-handover-actions{width:100%;justify-content:flex-start}}

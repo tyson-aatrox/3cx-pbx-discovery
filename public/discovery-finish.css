@@ -1,0 +1,443 @@
+/* Discovery Stage 1: neutral surfaces, semantic status colours only.
+   Loaded after both themes so the same tokens drive the two appearances. */
+:root{
+ --discovery-workspace:#f6f7f9;
+ --discovery-surface:#fff;
+ --discovery-subtle:#f8fafc;
+ --discovery-line:#e2e5ea;
+ --discovery-text:#182230;
+ --discovery-muted:#596579;
+ --discovery-green:#00843d;
+ --discovery-red:#dc2626;
+ --discovery-amber:#b45309;
+ --discovery-blue:#2563eb;
+ --discovery-track:#e6e9ee;
+}
+html[data-pbx-theme=dark]{
+ --discovery-workspace:#111827;
+ --discovery-surface:#1f2937;
+ --discovery-subtle:#253040;
+ --discovery-line:#3b4657;
+ --discovery-text:#f1f5f9;
+ --discovery-muted:#bac7d8;
+ --discovery-green:#48df96;
+ --discovery-red:#ff7078;
+ --discovery-amber:#ffb45b;
+ --discovery-blue:#79b5ff;
+ --discovery-track:#374151;
+}
+html[data-pbx-theme] body.pbx-live-shell{background:var(--discovery-workspace);color:var(--discovery-text)}
+html[data-pbx-theme] .d-panel.d-review-content{background:transparent;border-color:transparent;padding:0}
+html[data-pbx-theme] .d-review-content .d-handoff-dashboard{--dash-line:var(--discovery-line);gap:10px}
+html[data-pbx-theme] .d-review-content :is(.d-handoff-metric,.d-handoff-panel){background:var(--discovery-surface);border:1px solid var(--discovery-line);box-shadow:none}
+html[data-pbx-theme] .d-review-content .d-handoff-scope .d-handoff-metric{background:var(--discovery-subtle);border:1px solid var(--discovery-line);border-radius:7px}
+html[data-pbx-theme] .d-review-content .d-handoff-scope .d-metric-value{color:var(--discovery-text)}
+html[data-pbx-theme] .d-review-content .d-handoff-scope .d-metric-icon{background:transparent;color:var(--discovery-muted)}
+html[data-pbx-theme] .d-review-content .d-metric-icon{background:transparent;color:var(--metric)}
+html[data-pbx-theme] .d-review-content .d-metric-label,html[data-pbx-theme] .d-review-content .d-metric-detail{color:var(--discovery-muted)}
+html[data-pbx-theme] .d-handoff-dashboard [data-tone=green]{--metric:var(--discovery-green);--metric-fill:#00b86b}
+html[data-pbx-theme] .d-handoff-dashboard [data-tone=red]{--metric:var(--discovery-red);--metric-fill:#ef4444}
+html[data-pbx-theme] .d-handoff-dashboard [data-tone=amber]{--metric:var(--discovery-amber);--metric-fill:#f59e0b}
+html[data-pbx-theme] .d-handoff-dashboard [data-tone=blue]{--metric:var(--discovery-blue)}
+html[data-pbx-theme] .d-review-content .d-handoff-gauge{background:conic-gradient(var(--metric-fill,var(--metric)) var(--completion),var(--discovery-track) 0)}
+html[data-pbx-theme] .d-review-content .d-handoff-section-status{background:transparent;border:0;padding:3px 0}
+html[data-pbx-theme] .d-review-content .d-handoff-dashboard .d-handoff-type[data-severity=blocker]{background:transparent;color:var(--discovery-red)}
+html[data-pbx-theme] .d-review-content .d-handoff-dashboard .d-record-table th{background:var(--discovery-subtle);color:var(--discovery-muted)}
+html[data-pbx-theme] .d-review-content .d-handoff-compatibility{background:var(--discovery-subtle)}
+html[data-pbx-theme] .d-review-content .d-handoff-dashboard [data-status=not-started]{--status-fill:#cbd5e1}
+html[data-pbx-theme] #notice:empty{display:none;min-height:0;margin:0}
+html[data-pbx-theme] .d-header{margin-bottom:10px;padding-bottom:10px}
+html[data-pbx-theme] :is(button,.d-button,.d-primary){box-shadow:none!important}
+
+
+/* Preview 5.1.12 — consolidated, expandable findings by section. */
+.d-findings-legend{display:flex;justify-content:flex-end;gap:14px;margin:-2px 0 8px}
+.d-findings-legend>span{display:flex;gap:6px;align-items:center;color:var(--discovery-muted);font-size:11px}
+.d-findings-legend i{width:8px;height:8px;border-radius:2px;background:var(--finding-fill)}
+.d-findings-legend [data-severity=blocker]{--finding-fill:var(--discovery-red)}
+.d-findings-legend [data-severity=review]{--finding-fill:var(--discovery-amber)}
+.d-findings-sections{display:grid;gap:7px}
+.d-findings-section{border:1px solid var(--discovery-line);border-radius:7px;background:var(--discovery-surface);overflow:hidden}
+.d-findings-section-summary{display:grid;grid-template-columns:minmax(125px,1.1fr) auto minmax(145px,1fr) minmax(70px,.75fr) 18px;align-items:center;gap:12px;padding:11px 12px;cursor:pointer;list-style:none;min-height:48px}
+.d-findings-section-summary::-webkit-details-marker{display:none}
+.d-findings-section-summary::marker{content:""}
+.d-findings-section-summary:hover{background:var(--discovery-subtle)}
+.d-findings-section-name{font-size:13px;font-weight:650;color:var(--discovery-text);min-width:0}
+.d-findings-section-summary .d-handoff-section-status{white-space:nowrap}
+.d-findings-section-counts{font-size:11px;color:var(--discovery-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.d-findings-section-track{height:7px;display:flex;overflow:hidden;border-radius:4px;background:var(--discovery-track);gap:2px}
+.d-findings-section-bar{display:block;flex:0 0 var(--bar-width);min-width:0;border-radius:3px}
+.d-findings-section-bar[data-severity=blocker]{background:var(--discovery-red)}
+.d-findings-section-bar[data-severity=review]{background:var(--discovery-amber)}
+.d-findings-section-chevron{color:var(--discovery-muted);font-size:18px;line-height:1;text-align:center;transition:transform .15s ease}
+.d-findings-section[open] .d-findings-section-chevron{transform:rotate(180deg)}
+.d-findings-section-content{padding:3px 14px 12px;border-top:1px solid var(--discovery-line);background:var(--discovery-subtle)}
+.d-findings-item{padding:10px 0;border-bottom:1px solid var(--discovery-line)}
+.d-findings-item:last-of-type{border-bottom:0}
+.d-findings-item-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.d-findings-item-heading strong{font-size:12px;color:var(--discovery-text)}
+.d-findings-item p{margin:5px 0 0 2px;font-size:12px;line-height:1.5;color:var(--discovery-muted)}
+.d-findings-empty{font-size:12px;color:var(--discovery-muted);margin:9px 0}
+.d-findings-open-section{display:inline-block;margin-top:9px;font-size:12px;font-weight:600;color:var(--pbx-accent,#F46D35);text-decoration:none}
+.d-findings-open-section:hover{text-decoration:underline}
+.d-review-content .d-findings-section-summary{grid-template-columns:minmax(120px,1.1fr) auto minmax(140px,1fr) minmax(65px,.7fr) 16px;gap:9px;padding:9px 10px}
+.d-review-content .d-findings-section-content{padding:2px 12px 10px}
+.d-review-content .d-findings-item{padding:8px 0}
+@media(max-width:850px){
+ .d-findings-section-summary,.d-review-content .d-findings-section-summary{grid-template-columns:minmax(0,1fr) auto 16px;gap:7px}
+ .d-findings-section-summary .d-handoff-section-status{grid-column:2;grid-row:1}
+ .d-findings-section-counts{grid-column:1;grid-row:2}
+ .d-findings-section-track{grid-column:2;grid-row:2;min-width:70px}
+ .d-findings-section-chevron{grid-column:3;grid-row:1 / span 2}
+}
+@media(max-width:480px){
+ .d-findings-section-summary,.d-review-content .d-findings-section-summary{grid-template-columns:minmax(0,1fr) auto 14px}
+ .d-findings-section-counts{font-size:10px}
+ .d-findings-legend{justify-content:flex-start}
+}
+
+/* Preview 5.1.13 — Aatrox orange remains consistent in light and dark mode. */
+html[data-pbx-theme] .d-handoff-dashboard [data-tone=orange]{--metric:#F46D35;--metric-fill:#F46D35}
+html[data-pbx-theme] .d-review-content .d-handoff-dashboard .d-handoff-type[data-severity=review]{background:transparent;color:#F46D35}
+html[data-pbx-theme] .d-review-content .d-findings-legend [data-severity=review]{--finding-fill:#F46D35}
+html[data-pbx-theme] .d-review-content .d-findings-section-bar[data-severity=review]{background:#F46D35}
+
+/* Preview 5.1.14 — required field indicators, independent of validation. */
+:root{--discovery-required:#dc2626}
+html[data-pbx-theme=dark]{--discovery-required:#ff7078}
+.d-field:has(> :is(input,select,textarea):required:not(:disabled):not([readonly]))>span:first-child::after,
+label:has(> :is(input,select,textarea)[data-required-field]:not([readonly]):not(:disabled))>span:first-child::after,
+.d-field:has(> select[data-required-field=record]:disabled)>span:first-child::after,
+[data-required-label]::after{content:" *";color:var(--discovery-required);font-weight:700;white-space:nowrap}
+.d-required-note{font-size:11px;color:var(--discovery-muted)}
+.d-hours-table td:has(> input[data-required-field=paired]){position:relative;padding-right:14px}
+.d-hours-table td:has(> input[data-required-field=paired])::after{content:"*";position:absolute;right:4px;top:6px;color:var(--discovery-required);font-weight:700}
+
+
+/* Preview 5.1.17 — denser findings and restored Project Scope colour tiles. */
+
+/* Findings: severity and field share the same typographic hierarchy.
+   The description remains secondary and on its own line. */
+.d-review-content .d-findings-section-summary{padding:8px 10px;min-height:42px}
+.d-review-content .d-findings-section-content{padding:2px 10px 8px}
+.d-review-content .d-findings-item{padding:6px 0}
+.d-review-content .d-findings-item-heading{gap:8px}
+.d-review-content .d-findings-item-heading strong,
+.d-review-content .d-findings-item-heading .d-handoff-type{
+ font-size:12px;
+ font-weight:650;
+ line-height:1.35;
+}
+.d-review-content .d-findings-item-heading .d-handoff-type{
+ display:inline-block;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+}
+html[data-pbx-theme] .d-review-content .d-findings-item-heading .d-handoff-type[data-severity=blocker]{
+ color:var(--discovery-red);
+ background:transparent;
+}
+html[data-pbx-theme] .d-review-content .d-findings-item-heading .d-handoff-type[data-severity=review]{
+ color:#F46D35;
+ background:transparent;
+}
+html[data-pbx-theme] .d-review-content .d-findings-item-heading strong{
+ color:var(--discovery-text);
+}
+.d-review-content .d-findings-item p{
+ margin:3px 0 0;
+ font-size:12px;
+ line-height:1.5;
+ color:var(--discovery-muted);
+}
+.d-review-content .d-findings-open-section{margin-top:6px}
+.d-review-content .d-findings-sections{gap:6px}
+
+/* Restore the soft category colours used by the earlier Project Scope design. */
+html[data-pbx-theme] .d-review-content .d-handoff-scope .d-handoff-metric{
+ background:var(--metric-bg);
+ border:0;
+ border-radius:8px;
+}
+html[data-pbx-theme] .d-review-content .d-handoff-scope .d-metric-value{
+ color:var(--metric);
+}
+html[data-pbx-theme] .d-review-content .d-handoff-scope .d-metric-icon{
+ background:#ffffffb8;
+ color:var(--metric);
+}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope [data-tone=blue]{
+ --metric:#79b5ff;
+ --metric-bg:#172f50;
+}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope [data-tone=teal]{
+ --metric:#5eead4;
+ --metric-bg:#123b37;
+}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope [data-tone=violet]{
+ --metric:#c4b5fd;
+ --metric-bg:#30224d;
+}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope [data-tone=orange]{
+ --metric:#ff9b70;
+ --metric-bg:#44291f;
+}
+html[data-pbx-theme=dark] .d-review-content .d-handoff-scope .d-metric-icon{
+ background:#ffffff12;
+}
+
+
+/* Preview 5.1.17 — centred Project Scope tiles, stronger colour and inline findings. */
+
+/* Keep each scope tile balanced: labels and values share a centred axis.
+   Icons remain in the top-right corner and do not compete with the text. */
+.d-review-content .d-handoff-scope .d-handoff-metric{
+ align-items:center;
+ text-align:center;
+ padding:11px 10px;
+}
+.d-review-content .d-handoff-scope .d-metric-label,
+.d-review-content .d-handoff-scope .d-metric-value{
+ width:100%;
+ text-align:center;
+}
+.d-review-content .d-handoff-scope .d-metric-icon{
+ top:8px;
+ right:8px;
+}
+
+/* Give the light-theme category fills a little more saturation and contrast. */
+html[data-pbx-theme=light] .d-review-content .d-handoff-scope [data-tone=blue]{
+ --metric-bg:#e3eeff;
+}
+html[data-pbx-theme=light] .d-review-content .d-handoff-scope [data-tone=teal]{
+ --metric-bg:#d9f3ec;
+}
+html[data-pbx-theme=light] .d-review-content .d-handoff-scope [data-tone=violet]{
+ --metric-bg:#ede5ff;
+}
+html[data-pbx-theme=light] .d-review-content .d-handoff-scope [data-tone=orange]{
+ --metric-bg:#ffe5d6;
+}
+
+/* Severity, finding title and descriptive text now read as one inline row.
+   Flex wrapping is retained for narrow screens to prevent horizontal overflow. */
+.d-review-content .d-findings-item-heading{
+ align-items:baseline;
+ gap:8px;
+}
+.d-review-content .d-findings-description{
+ flex:1 1 300px;
+ min-width:0;
+ font-size:12px;
+ line-height:1.4;
+ font-weight:400;
+ color:var(--discovery-muted);
+}
+
+
+/* Preview 5.1.17 — align finding descriptions to the right on wider screens. */
+.d-review-content .d-findings-description{
+ flex:0 1 48%;
+ margin-left:auto;
+ text-align:right;
+}
+@media(max-width:700px){
+ .d-review-content .d-findings-description{
+  flex:1 1 100%;
+  margin-left:0;
+  text-align:left;
+ }
+}
+
+/* Preview 5.1.18 — align findings under the section-header middle column. */
+.d-review-content .d-findings-item-heading{
+ display:grid;
+ grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;
+ align-items:baseline;
+ gap:10px;
+}
+.d-review-content .d-findings-label{
+ display:flex;
+ align-items:baseline;
+ flex-wrap:wrap;
+ gap:8px;
+ min-width:0;
+}
+.d-review-content .d-findings-description{
+ flex:initial;
+ min-width:0;
+ margin:0;
+ text-align:left;
+ align-self:baseline;
+}
+.d-review-content .d-findings-override-button{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ white-space:nowrap;
+ padding:4px 8px;
+ border:1px solid var(--discovery-line);
+ border-radius:5px;
+ background:var(--discovery-surface);
+ color:var(--discovery-text);
+ font-family:inherit;
+ font-size:11px;
+ font-weight:600;
+ line-height:1.3;
+ font-family:inherit;
+ cursor:pointer;
+ box-shadow:none;
+}
+.d-review-content .d-findings-override-button:hover{
+ border-color:#F46D35;
+ color:#F46D35;
+}
+.d-review-content .d-findings-override-button:focus-visible{
+ outline:2px solid #F46D35;
+ outline-offset:2px;
+}
+.d-review-content .d-findings-override-status{
+ display:inline-block;
+ padding:2px 6px;
+ border-radius:4px;
+ background:#e5f6ee;
+ color:#087443;
+ font-size:10px;
+ font-weight:650;
+ line-height:1.3;
+}
+html[data-pbx-theme=dark] .d-review-content .d-findings-override-status{
+ background:#123b30;
+ color:#72ddb0;
+}
+.d-review-content .d-findings-override-note{
+ margin:5px 0 0 calc(38% + 10px);
+ font-size:11px;
+ line-height:1.45;
+ color:var(--discovery-muted);
+}
+.d-findings-override-dialog{
+ width:min(540px,calc(100% - 24px));
+}
+.d-findings-override-dialog .d-findings-override-context{
+ margin:0 0 12px;
+ font-size:12px;
+ line-height:1.5;
+ color:var(--discovery-muted);
+}
+.d-findings-override-dialog .d-field textarea{
+ min-height:100px;
+}
+@media(max-width:850px){
+ .d-review-content .d-findings-item-heading{
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:7px;
+ }
+ .d-review-content .d-findings-label{grid-column:1;grid-row:1}
+ .d-review-content .d-findings-description{
+  grid-column:1/-1;
+  grid-row:2;
+  text-align:left;
+ }
+ .d-review-content .d-findings-override-button{grid-column:2;grid-row:1}
+ .d-review-content .d-findings-override-note{margin-left:0}
+}
+
+html[data-pbx-theme=dark] .d-findings-override-dialog .d-field textarea{
+ background:var(--pbx-raised);
+ border-color:var(--pbx-line);
+ color:var(--pbx-text);
+}
+html[data-pbx-theme=dark] .d-review-content .d-findings-override-button{
+ background:var(--pbx-surface);
+ border-color:var(--pbx-line);
+ color:var(--pbx-text);
+}
+
+/* Preview 5.1.19 — surface phone-number blockers in the DID and port tables. */
+.d-tel-review-bar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+ padding:9px 12px;
+ border-bottom:1px solid var(--discovery-line);
+ background:var(--discovery-subtle);
+}
+.d-tel-review-summary{
+ color:var(--discovery-text);
+ font-size:12px;
+ font-weight:600;
+ font-variant-numeric:tabular-nums;
+}
+.d-tel-review-summary-clear{color:var(--discovery-muted);font-weight:500}
+.d-tel-review-bar button{box-shadow:none;white-space:nowrap}
+.d-tel-review-cell{
+ min-width:245px;
+ max-width:380px;
+ white-space:normal!important;
+}
+.d-tel-findings{display:grid;gap:7px;min-width:225px}
+.d-tel-finding{
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:start;
+ gap:7px;
+}
+.d-tel-finding-status{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:3px 6px;
+ border-radius:4px;
+ font-size:10px;
+ font-weight:700;
+ line-height:1.2;
+ white-space:nowrap;
+}
+.d-tel-finding-status[data-status=blocker]{background:#fee2e2;color:#b42318}
+.d-tel-finding-status[data-status=accepted]{background:#e5f6ee;color:#087443}
+.d-tel-finding-detail{display:grid;gap:3px;min-width:0}
+.d-tel-finding-message{font-size:11px;line-height:1.4;color:var(--discovery-text);white-space:normal}
+.d-tel-finding-reason{font-size:10px;line-height:1.4;color:var(--discovery-muted);white-space:normal}
+.d-tel-finding-action{
+ appearance:none;
+ border:1px solid var(--discovery-line);
+ border-radius:5px;
+ background:var(--discovery-surface);
+ color:var(--discovery-text);
+ padding:4px 7px;
+ font-family:inherit;
+ font-size:10px;
+ font-weight:650;
+ line-height:1.2;
+ cursor:pointer;
+ white-space:nowrap;
+ box-shadow:none;
+}
+.d-tel-finding-action:hover{border-color:#f46d35;color:#c45122}
+.d-tel-review-empty{color:var(--discovery-muted)}
+.d-findings-override-list{
+ margin:0 0 12px;
+ padding:9px 12px 9px 28px;
+ border:1px solid var(--discovery-line);
+ border-radius:7px;
+ background:var(--discovery-subtle);
+ color:var(--discovery-text);
+ font-size:12px;
+ line-height:1.5;
+}
+.d-findings-override-list li+li{margin-top:4px}
+html[data-pbx-theme=dark] .d-tel-finding-status[data-status=blocker]{background:#4b242b;color:#ff9ca2}
+html[data-pbx-theme=dark] .d-tel-finding-status[data-status=accepted]{background:#123b30;color:#72ddb0}
+html[data-pbx-theme=dark] .d-tel-finding-action{background:var(--discovery-surface);border-color:var(--discovery-line);color:var(--discovery-text)}
+html[data-pbx-theme=dark] .d-findings-override-list{background:var(--discovery-subtle);border-color:var(--discovery-line)}
+@media(max-width:720px){
+ .d-tel-review-cell{min-width:220px}
+ .d-tel-finding{grid-template-columns:auto minmax(0,1fr)}
+ .d-tel-finding-action{grid-column:2;justify-self:start}
+}
