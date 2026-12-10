@@ -39,3 +39,7 @@ Verified Yealink DSS preview layouts currently cover T53W, T54W, T46U and T73W. 
 ## Preview 5.1.30: BLF editor refinement
 
 The BLF template editor now uses flat, consistent button styling and a compact page selector. The selected handset layout remains the source of truth for key count and pagination. Key type and type-specific settings share a compact responsive row; Custom Speed Dial uses three aligned fields. Empty keys no longer display redundant "Not required" text. BLF and Speed Dial previews show the user's name with the extension beneath it, while Shared Park and Change Status show their configured destination separately. The dialog uses tighter spacing and a smaller maximum width/height without changing the schema 19 data contract.
+
+## Preview 5.1.31: BLF editor typography and key removal
+
+Restored one point of type size across the BLF editor controls, fields, labels, pagination and key descriptions. Explicit grid placement keeps key numbers, names and destinations aligned and prevents the Unassigned label from truncating. Added a distinct Remove key action alongside Clear key: clearing leaves the selected physical position empty; removing shifts later assignments forward and leaves the final physical position empty, preserving fixed handset capacity. Logical softclient/unverified key lists shrink on removal and retain one empty entry when the last key is removed. Pagination remains unchanged.

@@ -92,6 +92,15 @@ export function migrateBLF(blf){
 export function assignBLF(blf,userId,templateId){
  return {...blf,assignments:[...blf.assignments.filter(a=>a.userId!==userId),...(templateId?[{userId,templateId}]:[])]};
 }
+// Remove a configured key and shift following assignments forward. Fixed
+// handset layouts retain their physical capacity by leaving the final slot empty.
+export function removeKey(template,index){
+ if(!Number.isInteger(index)||index<0||index>=template.keys.length)throw Error('Select a valid key to remove.');
+ const keys=[...template.keys];
+ keys.splice(index,1);
+ if(layouts[template.make+'|'+template.model]||!keys.length)keys.push(emptyKey());
+ return {...template,keys};
+}
 export function keyDisplay(key,records){
  const user=records.users.find(u=>u.id===key.userId),name=user?[user.firstName,user.lastName].filter(Boolean).join(' ')||user.extension||'User': '';
  switch(key.type){

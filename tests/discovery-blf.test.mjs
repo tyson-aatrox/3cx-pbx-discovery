@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProject,parseProject,validateProject,persistDraft} from '../public/project-model.js';
 import {blankRecord} from '../public/discovery-records.js';
-import {blankTemplate,blankBLF,assignBLF,compatibility,createKey,validateBLF,migrateBLF,layouts,keyDisplay,keyDestination} from '../public/discovery-blf.js';
+import {blankTemplate,blankBLF,assignBLF,compatibility,createKey,validateBLF,migrateBLF,layouts,keyDisplay,keyDestination,removeKey} from '../public/discovery-blf.js';
 import {engineeringReview} from '../public/engineering-handoff.js';
 import {buildHandover} from '../public/discovery-handover.js';
 import {readFileSync} from 'node:fs';
@@ -109,10 +109,44 @@ test('BLF editor preview follows the selected handset and only exposes type-spec
 
 test('BLF editor uses flat, consistent buttons and compact responsive field groups',()=>{
  const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
- const blfCss=css.slice(css.indexOf('/* Preview 5.1.30'));
+ const blfCss=css.slice(css.indexOf('/* Preview 5.1.31'));
  assert.match(blfCss,/\.d-blf-dialog button\s*\{[^}]*appearance:none[^}]*box-shadow:none!important/s);
  assert.match(blfCss,/\.d-blf-page\s*\{[^}]*border-radius:5px/s);
  assert.match(blfCss,/\.d-blf-key-config\s*\{[^}]*grid-template-columns:minmax\(130px,\.65fr\)/s);
  assert.match(blfCss,/\.d-blf-key-config-three\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/s);
  assert.match(blfCss,/\.d-blf-dialog\s*\{[^}]*max-height:min\(88vh,780px\)/s);
+});
+
+test('removing a physical handset key shifts later keys forward and preserves all 40 positions',()=>{
+ const {u,v}=fixture(),t=blankTemplate('Reception','Yealink','T73W');
+ t.keys[0]={type:'BLF',userId:v.id};
+ t.keys[1]={type:'Speed Dial',userId:u.id};
+ t.keys[39]={type:'Shared Park',slot:'SP1'};
+ const result=removeKey(t,0);
+ assert.equal(result.keys.length,40);
+ assert.deepEqual(result.keys[0],{type:'Speed Dial',userId:u.id});
+ assert.deepEqual(result.keys[38],{type:'Shared Park',slot:'SP1'});
+ assert.deepEqual(result.keys[39],{type:'None'});
+ assert.deepEqual(t.keys[0],{type:'BLF',userId:v.id});
+});
+test('removing a logical BLF key reduces the list but retains one empty entry',()=>{
+ const {u,v}=fixture(),t=blankTemplate('Remote','Softclient','');
+ t.keys=[{type:'BLF',userId:v.id},{type:'Speed Dial',userId:u.id},{type:'None'}];
+ const result=removeKey(t,0);
+ assert.equal(result.keys.length,2);
+ assert.deepEqual(result.keys[0],{type:'Speed Dial',userId:u.id});
+ assert.deepEqual(removeKey({...t,keys:[t.keys[0]]},0).keys,[{type:'None'}]);
+ assert.throws(()=>removeKey(t,9),/valid key/);
+});
+test('BLF editor exposes separate clear and remove actions and restores typography by one point',()=>{
+ const ui=readFileSync(new URL('../public/discovery-blf-ui.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
+ assert.match(ui,/button\('Remove key'/);
+ assert.match(ui,/d-blf-workspace/);
+ assert.match(ui,/removeKey\(t,selected\)/);
+ assert.match(ui,/button\('Clear key'/);
+ const blfCss=css.slice(css.indexOf('/* Preview 5.1.31'));
+ assert.match(blfCss,/font-size:13px;font-weight:600;line-height:1\.25/);
+ assert.match(blfCss,/\.d-blf-key-label\.solo\{grid-column:2;grid-row:1 \/ span 2/);
+ assert.match(blfCss,/\.d-blf-workspace \.d-record-table\{font-size:13px\}/);
 });

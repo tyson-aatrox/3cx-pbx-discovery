@@ -1,5 +1,5 @@
 import {supportedHandsets} from './handset-model.js';
-import {layouts,keyTypes,blankTemplate,emptyKey,createKey,assignBLF,compatibility,keyDisplay,keyDestination} from './discovery-blf.js';
+import {layouts,keyTypes,blankTemplate,emptyKey,createKey,assignBLF,compatibility,keyDisplay,keyDestination,removeKey} from './discovery-blf.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(label,action,cls='d-button')=>{const b=el('button',label,cls);b.type='button';b.onclick=action;return b};
 const field=(label,input,cls='')=>{const w=el('label',undefined,'d-field'+(cls?' '+cls:''));w.append(el('span',label),input);return w};
@@ -20,11 +20,12 @@ export function renderBLFAssignments(container,records,blf,commit,notify,onlyHan
 }
 export function renderBLF(container,project,commit,notify){
  const {records,blf}=project.requirements;
- const toolbar=el('div',undefined,'d-record-toolbar');toolbar.append(el('strong','BLF templates'),button('Create BLF template',()=>create(),'d-primary'));container.append(toolbar);
+ const workspace=el('div',undefined,'d-blf-workspace');container.append(workspace);
+ const toolbar=el('div',undefined,'d-record-toolbar');toolbar.append(el('strong','BLF templates'),button('Create BLF template',()=>create(),'d-primary'));workspace.append(toolbar);
  const list=el('div',undefined,'d-records');
  if(!blf.templates.length)list.append(el('p','No BLF templates. Handsets and users remain unassigned by default.','d-empty'));
  for(const t of blf.templates){const row=el('div',undefined,'d-blf-template-row');const details=el('div');details.append(el('strong',t.name),el('p',(t.make==='Softclient'?'Softclient Only':t.make+' '+t.model)+' · '+t.keys.filter(k=>k.type!=='None').length+' configured · '+blf.assignments.filter(a=>a.templateId===t.id).length+' users'));row.append(details,button('Edit',()=>edit(t)),button('Duplicate',()=>edit({...structuredClone(t),id:crypto.randomUUID(),name:t.name+' copy'})),button('Delete',()=>{if(blf.assignments.some(a=>a.templateId===t.id)){notify('Unassign this template before deleting it.',true);return}if(confirm('Delete '+t.name+'?'))try{commit({...blf,templates:blf.templates.filter(x=>x.id!==t.id)})}catch(e){notify(e.message,true)}}));list.append(row)}
- container.append(list,el('h2','Template assignments'),el('p','Assignments belong to users and are shared by all of their handsets.'));renderBLFAssignments(container,records,blf,commit,notify);
+ workspace.append(list,el('h2','Template assignments'),el('p','Assignments belong to users and are shared by all of their handsets.'));renderBLFAssignments(workspace,records,blf,commit,notify);
  function create(){
   const d=modal('Create BLF template'),name=el('input');name.maxLength=200;
   const ordered=[...new Set(records.handsets.map(h=>h.make+'|'+h.model))].filter(x=>{const [m,n]=x.split('|');return supportedHandsets[m]?.includes(n)});
@@ -76,7 +77,11 @@ export function renderBLF(container,project,commit,notify){
     const status=select([['','Select status'],...['Available','Away','Do Not Disturb','Lunch','Business Trip'].map(x=>[x,x])],k.status);status.onchange=()=>{k.status=status.value;draw()};config.append(field('Presence status',status));
    }else if(k.type==='Line')config.append(el('p','Uses the handset line. No additional settings are required.','d-blf-key-note'));
    else if(k.type==='Agent Login/Logout')config.append(el('p','Provides the 3CX agent login/logout action.','d-blf-key-note'));
-   const controls=el('div',undefined,'d-blf-key-controls');controls.append(button('Clear key',()=>{t.keys[selected]=emptyKey();draw()}));for(const delta of [-1,1]){const b=button(delta<0?'Move earlier':'Move later',()=>{const other=selected+delta;[t.keys[selected],t.keys[other]]=[t.keys[other],t.keys[selected]];selected=other;page=Math.floor(selected/perPage);draw()});b.disabled=selected+delta<0||selected+delta>=t.keys.length;controls.append(b)}editor.append(controls);
+   const controls=el('div',undefined,'d-blf-key-controls'),clear=button('Clear key',()=>{t.keys[selected]=emptyKey();draw()});
+   clear.disabled=k.type==='None';controls.append(clear);
+   const remove=button('Remove key',()=>{t.keys=removeKey(t,selected).keys;selected=Math.min(selected,t.keys.length-1);page=Math.floor(selected/perPage);draw()},'d-blf-remove-key');
+   remove.disabled=k.type==='None';remove.title='Remove this key and shift following assignments forward one position.';controls.append(remove);
+   for(const delta of [-1,1]){const b=button(delta<0?'Move earlier':'Move later',()=>{const other=selected+delta;[t.keys[selected],t.keys[other]]=[t.keys[other],t.keys[selected]];selected=other;page=Math.floor(selected/perPage);draw()});b.disabled=selected+delta<0||selected+delta>=t.keys.length;controls.append(b)}editor.append(controls);
   }
   draw();const actions=el('div',undefined,'d-dialog-actions d-blf-dialog-actions');actions.append(button('Cancel',()=>d.close()),button('Save template',()=>applySafely(error,()=>{t.name=name.value.trim();commit({...blf,templates:[...blf.templates.filter(x=>x.id!==t.id),t]});d.close()}),'d-primary'));d.append(actions);d.showModal();
  }
