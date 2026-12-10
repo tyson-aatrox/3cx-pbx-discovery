@@ -2,7 +2,7 @@ import {supportedHandsets} from './handset-model.js';
 import {layouts,keyTypes,blankTemplate,emptyKey,createKey,assignBLF,compatibility,keyDisplay,keyDestination} from './discovery-blf.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(label,action,cls='d-button')=>{const b=el('button',label,cls);b.type='button';b.onclick=action;return b};
-const field=(label,input)=>{const w=el('label',undefined,'d-field');w.append(el('span',label),input);return w};
+const field=(label,input,cls='')=>{const w=el('label',undefined,'d-field'+(cls?' '+cls:''));w.append(el('span',label),input);return w};
 const userName=u=>[u.firstName,u.lastName].filter(Boolean).join(' ')+(u.extension?' · '+u.extension:'');
 function select(options,value){const s=el('select');for(const [v,label] of options){const o=el('option',label);o.value=v;s.append(o)}s.value=value;return s}
 function modal(title){const d=el('dialog',undefined,'d-record-dialog d-blf-dialog');d.append(el('h2',title));document.body.append(d);d.addEventListener('close',()=>d.remove());return d}
@@ -35,46 +35,49 @@ export function renderBLF(container,project,commit,notify){
  function edit(source){
   const t=structuredClone(source),d=modal('BLF template'),name=el('input');name.value=t.name;name.maxLength=200;
   const layout=layouts[t.make+'|'+t.model],soft=t.make==='Softclient',perPage=layout?.perPage||12,capacity=layout?.capacity||null;
-  const modelDescription=soft?'Softclient Only · logical BLF keys':layout?(t.make+' '+t.model+' · '+layout.capacity+' programmable positions · '+layout.perPage+' per page'):(t.make+' '+t.model+' · logical BLF preview');
+  const modelDescription=soft?'Softclient Only · logical BLF keys':layout?(t.make+' '+t.model+' · '+layout.capacity+' programmable positions'):(t.make+' '+t.model+' · logical BLF preview');
   const visual=el('section',undefined,'d-blf-keybank'),editor=el('section',undefined,'d-blf-key-editor'),error=el('p','','d-error');let selected=0,page=0;
-  d.append(field('Template name',name),el('p',modelDescription,'d-blf-model-description'),visual,editor,error);
+  d.append(field('Template name',name,'d-blf-name-field'),el('p',modelDescription,'d-blf-model-description'),visual,editor,error);
   if(!layout&&!soft)d.append(el('p','This model does not yet have a verified physical key layout. The logical preview is available; confirm its capacity during engineering.','d-blf-unverified'));
   function draw(){
    visual.replaceChildren();editor.replaceChildren();
    const slots=capacity||t.keys.length,pages=layout?.pages||Math.max(1,Math.ceil(t.keys.length/perPage));page=Math.min(page,pages-1);
-   const heading=el('div',undefined,'d-blf-bank-heading');heading.append(el('strong','BLF key layout'),el('span',(layout?layout.perPage+' keys per page':perPage+' logical keys per page')+' · Page '+(page+1)+' of '+pages));visual.append(heading);
-   if(pages>1){const bar=el('div',undefined,'d-blf-pages');for(let i=0;i<pages;i++)bar.append(button('Page '+(i+1),()=>{page=i;selected=Math.min(i*perPage,t.keys.length-1);draw()},'d-blf-page'+(i===page?' active':'')));visual.append(bar)}
+   const heading=el('div',undefined,'d-blf-bank-heading');heading.append(el('strong','Programmable keys'),el('span',perPage+' per page'));visual.append(heading);
+   if(pages>1){const nav=el('div',undefined,'d-blf-page-nav'),label=el('span','Page','d-blf-page-label'),bar=el('div',undefined,'d-blf-pages');for(let i=0;i<pages;i++){const tab=button(String(i+1),()=>{page=i;selected=Math.min(i*perPage,t.keys.length-1);draw()},'d-blf-page'+(i===page?' active':''));tab.setAttribute('aria-label','Page '+(i+1));if(i===page)tab.setAttribute('aria-current','page');bar.append(tab)}nav.append(label,bar);visual.append(nav)}
    const grid=el('div',undefined,'d-blf-keygrid');const start=page*perPage,end=Math.min(slots,(page+1)*perPage);
    for(let i=start;i<end;i++){
     const k=t.keys[i]||emptyKey(),label=keyDisplay(k,records),b=button('',()=>{selected=i;draw()},'d-blf-key'+(i===selected?' selected':''));
-    b.append(el('span',String(i+1).padStart(2,'0'),'d-blf-key-number'),el('strong',label,'d-blf-key-label'),el('span',keyDestination(k,records),'d-blf-key-destination'));
+    const destination=keyDestination(k,records);
+    b.append(el('span',String(i+1).padStart(2,'0'),'d-blf-key-number'),el('strong',label,'d-blf-key-label'+(destination?'':' solo')));
+    if(destination)b.append(el('span',destination,'d-blf-key-destination'));
     grid.append(b);
    }
    visual.append(grid);
    if(!capacity&&t.keys.length<100)visual.append(button('Add BLF key',()=>{t.keys.push(emptyKey());selected=t.keys.length-1;page=Math.floor(selected/perPage);draw()},'d-button'));
    if(selected>=t.keys.length)return;
-   const k=t.keys[selected],type=select(keyTypes.map(x=>[x,x]),k.type);
-   const refreshPreview=()=>{const active=visual.querySelector('.d-blf-key.selected');if(active){active.querySelector('.d-blf-key-label').textContent=keyDisplay(k,records);active.querySelector('.d-blf-key-destination').textContent=keyDestination(k,records)}};
-   editor.append(el('h3','Key '+(selected+1)),field('Type',type));
+   const k=t.keys[selected],type=select(keyTypes.map(x=>[x,x]),k.type),config=el('div',undefined,'d-blf-key-config');
+   const refreshPreview=()=>{const active=visual.querySelector('.d-blf-key.selected');if(active){const label=active.querySelector('.d-blf-key-label'),dest=keyDestination(k,records);label.textContent=keyDisplay(k,records);label.classList.toggle('solo',!dest);let sub=active.querySelector('.d-blf-key-destination');if(dest&&!sub){sub=el('span',dest,'d-blf-key-destination');active.append(sub)}else if(dest&&sub)sub.textContent=dest;else if(sub)sub.remove()}};
+   editor.append(el('h3','Key '+String(selected+1).padStart(2,'0')),config);
+   config.append(field('Type',type,'d-blf-type-field'));
    type.onchange=()=>{t.keys[selected]=createKey(type.value);draw()};
    if(k.type==='BLF'||k.type==='Speed Dial'){
     const destination=select([['','Select user'],...records.users.map(u=>[u.id,userName(u)])],k.userId);
     destination.onchange=()=>{k.userId=destination.value;draw()};
-    editor.append(field(k.type==='BLF'?'User to monitor':'Speed dial destination',destination));
+    config.append(field(k.type==='BLF'?'User to monitor':'Speed dial destination',destination));
    }else if(k.type==='Custom Speed Dial'){
     const number=el('input'),first=el('input'),last=el('input');number.value=k.number;first.value=k.firstName;last.value=k.lastName;
     number.placeholder='Number';first.placeholder='First name';last.placeholder='Last name';
     number.oninput=()=>{k.number=number.value;refreshPreview()};first.oninput=()=>{k.firstName=first.value;refreshPreview()};last.oninput=()=>{k.lastName=last.value;refreshPreview()};
-    editor.append(field('Number',number),field('First name',first),field('Last name',last));
+    config.classList.add('d-blf-key-config-three');
+    config.append(field('Number',number),field('First name',first),field('Last name',last));
    }else if(k.type==='Shared Park'){
-    const slot=el('input');slot.value=k.slot;slot.placeholder='e.g. SP1';slot.maxLength=20;slot.oninput=()=>{k.slot=slot.value.toUpperCase();refreshPreview()};editor.append(field('Shared park slot',slot));
+    const slot=el('input');slot.value=k.slot;slot.placeholder='e.g. SP1';slot.maxLength=20;slot.oninput=()=>{k.slot=slot.value.toUpperCase();refreshPreview()};config.append(field('Shared park slot',slot));
    }else if(k.type==='Change Status'){
-    const status=select([['','Select status'],...['Available','Away','Do Not Disturb','Lunch','Business Trip'].map(x=>[x,x])],k.status);status.onchange=()=>{k.status=status.value;draw()};editor.append(field('Presence status',status));
-   }else if(k.type==='Line')editor.append(el('p','This key uses the handset line. No additional settings are required.'));
-   else if(k.type==='Agent Login/Logout')editor.append(el('p','The handset key provides the 3CX agent login/logout action. No custom label is available.'));
-   else editor.append(el('p','This key is currently unassigned.'));
+    const status=select([['','Select status'],...['Available','Away','Do Not Disturb','Lunch','Business Trip'].map(x=>[x,x])],k.status);status.onchange=()=>{k.status=status.value;draw()};config.append(field('Presence status',status));
+   }else if(k.type==='Line')config.append(el('p','Uses the handset line. No additional settings are required.','d-blf-key-note'));
+   else if(k.type==='Agent Login/Logout')config.append(el('p','Provides the 3CX agent login/logout action.','d-blf-key-note'));
    const controls=el('div',undefined,'d-blf-key-controls');controls.append(button('Clear key',()=>{t.keys[selected]=emptyKey();draw()}));for(const delta of [-1,1]){const b=button(delta<0?'Move earlier':'Move later',()=>{const other=selected+delta;[t.keys[selected],t.keys[other]]=[t.keys[other],t.keys[selected]];selected=other;page=Math.floor(selected/perPage);draw()});b.disabled=selected+delta<0||selected+delta>=t.keys.length;controls.append(b)}editor.append(controls);
   }
-  draw();const actions=el('div',undefined,'d-dialog-actions');actions.append(button('Cancel',()=>d.close()),button('Save template',()=>applySafely(error,()=>{t.name=name.value.trim();commit({...blf,templates:[...blf.templates.filter(x=>x.id!==t.id),t]});d.close()}),'d-primary'));d.append(actions);d.showModal();
+  draw();const actions=el('div',undefined,'d-dialog-actions d-blf-dialog-actions');actions.append(button('Cancel',()=>d.close()),button('Save template',()=>applySafely(error,()=>{t.name=name.value.trim();commit({...blf,templates:[...blf.templates.filter(x=>x.id!==t.id),t]});d.close()}),'d-primary'));d.append(actions);d.showModal();
  }
 }

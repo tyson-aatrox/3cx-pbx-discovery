@@ -9,10 +9,10 @@ const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
 
 test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
- assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.29</title>'));
+ assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.30</title>'));
  assert.ok(html.includes('PBX DISCOVERY'));
  assert.ok(!html.includes('Operating modes'));
- assert.ok(html.includes('discovery.js?v=5.1.29'));
+ assert.ok(html.includes('discovery.js?v=5.1.30'));
 });
 
 test('AWS preview server exposes only health and static GET/HEAD handling, with no PBX write endpoints',()=>{

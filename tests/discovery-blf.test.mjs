@@ -52,7 +52,12 @@ test('key types expose only their supported settings and derive display text',()
  t.keys=keys;p.requirements.blf.templates.push(t);
  assert.deepEqual(validateProject(p),[]);
  assert.equal(keyDisplay(keys[2],p.requirements.records),'Sam Jones');
- assert.equal(keyDestination(keys[2],p.requirements.records),'102 · Sam Jones');
+ assert.equal(keyDestination(keys[2],p.requirements.records),'102');
+ assert.equal(keyDestination(keys[0],p.requirements.records),'');
+ assert.equal(keyDestination(keys[1],p.requirements.records),'');
+ assert.equal(keyDestination(keys[6],p.requirements.records),'');
+ assert.equal(keyDestination(keys[5],p.requirements.records),'SP1');
+ assert.equal(keyDisplay(keys[7],p.requirements.records),'Change Status');
  assert.equal(keyDisplay(keys[4],p.requirements.records),'Jane Doe');
  assert.equal(keyDestination(keys[4],p.requirements.records),'1234');
  assert.deepEqual(validateBLF({templates:[{...t,keys:[{type:'Custom Speed Dial',number:'1234',firstName:'',lastName:''}]}],assignments:[]},p.requirements.records),[]);
@@ -97,4 +102,17 @@ test('BLF editor preview follows the selected handset and only exposes type-spec
  assert.match(ui,/Shared park slot/);
  assert.match(ui,/Presence status/);
  assert.match(ui,/d-blf-keybank/);
+ assert.match(ui,/d-blf-page-nav/);
+ assert.match(ui,/d-blf-key-config-three/);
+ assert.match(ui,/d-blf-key-label.*solo/);
+});
+
+test('BLF editor uses flat, consistent buttons and compact responsive field groups',()=>{
+ const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
+ const blfCss=css.slice(css.indexOf('/* Preview 5.1.30'));
+ assert.match(blfCss,/\.d-blf-dialog button\s*\{[^}]*appearance:none[^}]*box-shadow:none!important/s);
+ assert.match(blfCss,/\.d-blf-page\s*\{[^}]*border-radius:5px/s);
+ assert.match(blfCss,/\.d-blf-key-config\s*\{[^}]*grid-template-columns:minmax\(130px,\.65fr\)/s);
+ assert.match(blfCss,/\.d-blf-key-config-three\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/s);
+ assert.match(blfCss,/\.d-blf-dialog\s*\{[^}]*max-height:min\(88vh,780px\)/s);
 });

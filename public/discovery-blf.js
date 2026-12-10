@@ -100,18 +100,18 @@ export function keyDisplay(key,records){
   case 'BLF':return name||'Select user';
   case 'Speed Dial':return name||'Select destination';
   case 'Custom Speed Dial':return [key.firstName,key.lastName].filter(Boolean).join(' ')||key.number||'Custom Speed Dial';
-  case 'Shared Park':return 'Shared Park '+key.slot;
+  case 'Shared Park':return 'Shared Park';
   case 'Agent Login/Logout':return 'Agent Login/Logout';
-  case 'Change Status':return 'Change Status · '+key.status;
+  case 'Change Status':return 'Change Status';
   default:return 'Unassigned';
  }
 }
 export function keyDestination(key,records){
- if(['BLF','Speed Dial'].includes(key.type)){const u=records.users.find(u=>u.id===key.userId);return u?[u.extension,userName(u)].filter(Boolean).join(' · '):'Not assigned'}
+ if(['BLF','Speed Dial'].includes(key.type)){const u=records.users.find(u=>u.id===key.userId);return u?.extension||''}
  if(key.type==='Custom Speed Dial')return key.number;
  if(key.type==='Shared Park')return key.slot;
  if(key.type==='Change Status')return key.status;
- return 'Not required';
+ return '';
 }
 function userName(u){return [u.firstName,u.lastName].filter(Boolean).join(' ')}
 export function compatibility(template,handset){

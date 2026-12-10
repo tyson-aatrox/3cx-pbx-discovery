@@ -393,3 +393,56 @@ html[data-pbx-theme="dark"] .d-onboarding-import-warnings{background:var(--disco
 .d-blf-key-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .d-blf-unverified{font-size:12px;color:var(--discovery-muted,#64748b);margin-top:8px}
 @media(max-width:640px){.d-blf-keygrid{grid-template-columns:1fr}.d-blf-bank-heading{align-items:flex-start;flex-direction:column}}
+
+/* Preview 5.1.30 — quieter, compact BLF template editor. */
+.d-blf-dialog{width:min(840px,calc(100% - 32px));max-height:min(88vh,780px);padding:20px 22px}
+.d-blf-dialog h2{margin-bottom:10px}
+.d-blf-dialog button{
+ appearance:none;-webkit-appearance:none;box-shadow:none!important;
+ font-family:inherit;font-size:12px;font-weight:600;line-height:1.25;
+ border-radius:6px;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease;
+}
+.d-blf-dialog button:focus-visible{outline:2px solid #F46D35;outline-offset:2px}
+.d-blf-dialog .d-field{gap:5px;margin:0;min-width:0}
+.d-blf-dialog .d-field>span{font-size:11px;font-weight:600;color:var(--discovery-muted)}
+.d-blf-dialog .d-field input,.d-blf-dialog .d-field select{min-width:0;min-height:36px;padding:8px 10px;font-size:12px}
+.d-blf-dialog .d-blf-name-field{margin-bottom:8px}
+.d-blf-dialog .d-blf-name-field input{min-height:38px}
+.d-blf-model-description{margin:0 0 10px;font-size:11px;font-weight:500;color:var(--discovery-muted)}
+.d-blf-keybank{padding:11px;border-radius:8px}
+.d-blf-bank-heading{margin-bottom:8px}
+.d-blf-bank-heading strong{font-size:13px}
+.d-blf-bank-heading span{font-size:11px}
+.d-blf-page-nav{display:flex;align-items:center;gap:8px;margin:0 0 9px}
+.d-blf-page-label{font-size:11px;color:var(--discovery-muted)}
+.d-blf-pages{display:flex;gap:2px;flex-wrap:wrap;margin:0}
+.d-blf-dialog .d-blf-page{display:grid;place-items:center;min-width:27px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--discovery-muted)}
+.d-blf-dialog .d-blf-page:hover{background:var(--discovery-surface);border-color:var(--discovery-line);color:var(--discovery-text)}
+.d-blf-dialog .d-blf-page.active{background:var(--discovery-surface);border-color:var(--discovery-line);color:#F46D35}
+.d-blf-keygrid{gap:6px;margin-top:0}
+.pbx-live-shell .d-blf-key{min-height:44px;padding:7px 9px;border-radius:6px;box-shadow:none!important;background:var(--discovery-surface);color:var(--discovery-text)}
+.pbx-live-shell .d-blf-key.selected{padding:7px 9px;border:1.5px solid #F46D35;background:var(--discovery-surface);color:var(--discovery-text)}
+.d-blf-key-number{font-size:10px}
+.d-blf-key-label{font-size:12px;line-height:1.25}
+.d-blf-key-label.solo{grid-row:1 / span 2;align-self:center}
+.d-blf-key-destination{font-size:10px;line-height:1.2}
+.d-blf-key-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:11px;padding-top:10px}
+.d-blf-key-editor h3{margin:0;font-size:12px}
+.d-blf-key-config{display:grid;grid-template-columns:minmax(130px,.65fr) minmax(0,1.35fr);gap:8px 12px;align-items:end}
+.d-blf-key-config-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.d-blf-key-note{grid-column:1/-1;margin:0;font-size:11px;color:var(--discovery-muted)}
+.d-blf-key-controls{gap:6px;margin-top:1px}
+.d-blf-dialog .d-blf-key-controls button{padding:6px 9px;background:transparent;border-color:var(--discovery-line);color:var(--discovery-muted)}
+.d-blf-dialog .d-blf-key-controls button:hover:not(:disabled){background:var(--discovery-subtle);color:var(--discovery-text)}
+.d-blf-dialog .d-blf-key-controls button:disabled{opacity:.4;cursor:default}
+.d-blf-dialog-actions{gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--discovery-line)}
+.d-blf-dialog-actions button{padding:8px 12px}
+.d-blf-dialog .d-blf-dialog-actions .d-primary{background:#F46D35;border-color:#F46D35;color:#fff}
+.d-blf-dialog .d-blf-dialog-actions .d-primary:hover{background:#e85f28;border-color:#e85f28}
+.d-blf-unverified{font-size:11px;margin-top:7px}
+@media(max-width:640px){
+ .d-blf-dialog{padding:16px}
+ .d-blf-keygrid{grid-template-columns:1fr}
+ .d-blf-key-config,.d-blf-key-config-three{grid-template-columns:1fr}
+ .d-blf-bank-heading{align-items:center;flex-direction:row}
+}

@@ -35,3 +35,7 @@ BLF template keys are now discriminated by key type. Supported types are None, L
 Schema 18 BLF keys migrate to schema 19. Existing custom speed-dial labels are retained in the first-name field because schema 18 did not capture first and last name separately. Queue Login and Queue Logout migrate to the combined Agent Login/Logout key type.
 
 Verified Yealink DSS preview layouts currently cover T53W, T54W, T46U and T73W. T73W uses eight keys per page across five pages (40 total). Other supported handset models display a generic logical key layout and remain marked unverified until model-specific capacity is confirmed. This consultation data is not a PBX provisioning payload; both PBX Builders must implement and test schema 19 mapping before deployment use.
+
+## Preview 5.1.30: BLF editor refinement
+
+The BLF template editor now uses flat, consistent button styling and a compact page selector. The selected handset layout remains the source of truth for key count and pagination. Key type and type-specific settings share a compact responsive row; Custom Speed Dial uses three aligned fields. Empty keys no longer display redundant "Not required" text. BLF and Speed Dial previews show the user's name with the extension beneath it, while Shared Park and Change Status show their configured destination separately. The dialog uses tighter spacing and a smaller maximum width/height without changing the schema 19 data contract.
