@@ -55,6 +55,7 @@ test('key types expose only their supported settings and derive display text',()
  assert.equal(keyDestination(keys[2],p.requirements.records),'102 · Sam Jones');
  assert.equal(keyDisplay(keys[4],p.requirements.records),'Jane Doe');
  assert.equal(keyDestination(keys[4],p.requirements.records),'1234');
+ assert.deepEqual(validateBLF({templates:[{...t,keys:[{type:'Custom Speed Dial',number:'1234',firstName:'',lastName:''}]}],assignments:[]},p.requirements.records),[]);
  for(const k of keys)assert.ok(!Object.hasOwn(k,'label'));
 });
 test('invalid key fields, duplicate names, duplicate assignments and dangling references are rejected',()=>{
@@ -62,7 +63,7 @@ test('invalid key fields, duplicate names, duplicate assignments and dangling re
  p.requirements.blf.assignments.push({userId:u.id,templateId:t.id});assert.ok(validateProject(p).length);p.requirements.blf.assignments.pop();
  p.requirements.blf.templates.push(blankTemplate('reception','Yealink','T53W'));assert.ok(validateProject(p).length);p.requirements.blf.templates.pop();
  t.keys[0]={type:'BLF',userId:'missing'};assert.ok(validateProject(p).length);t.keys[0]={type:'BLF',userId:v.id};
- t.keys[1]={type:'Custom Speed Dial',number:'1234',firstName:'',lastName:''};assert.ok(validateProject(p).length);t.keys[1]={type:'Custom Speed Dial',number:'1234',firstName:'Service',lastName:''};
+ t.keys[1]={type:'Custom Speed Dial',number:'',firstName:'',lastName:''};assert.ok(validateProject(p).length);t.keys[1]={type:'Custom Speed Dial',number:'1234',firstName:'Service',lastName:''};
 });
 test('capacity conflict is reported without removing configured keys',()=>{
  const {p,u,t,h}=fixture();t.keys[26]={type:'Shared Park',slot:'SP1'};h.model='T53W';p.requirements.blf.templates.push(t);p.requirements.blf=assignBLF(p.requirements.blf,u.id,t.id);

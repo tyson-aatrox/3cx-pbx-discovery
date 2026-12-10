@@ -370,15 +370,9 @@ html[data-pbx-theme="dark"] .d-onboarding-import-warnings{background:var(--disco
 .d-blf-template-row{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--discovery-line,#e1e7ee)}
 .d-blf-template-row>div{flex:1}.d-blf-template-row p{margin:4px 0;color:var(--discovery-muted,#64748b)}
 .d-blf-pages{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.d-blf-phone{display:grid;grid-template-columns:75px 1fr;gap:14px;background:#30343b;border:1px solid #181b20;border-radius:20px;padding:20px;color:#f1f5f9}
-.d-blf-receiver{grid-row:span 2;background:linear-gradient(90deg,#181b20,#555b63,#22262c);border-radius:35px;min-height:220px}
-.d-blf-screen{min-width:0;background:#132b3d;border:2px solid #697580;border-radius:8px;padding:12px;color:#fff}
 .d-blf-keygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
 .pbx-live-shell .d-blf-key{background:#24465b;color:#fff;border:1px solid #557183;text-align:left;min-width:0;overflow-wrap:anywhere}
 .pbx-live-shell .d-blf-key.selected{border-color:#f46d35;background:#75452e}
-.d-blf-soft .d-blf-screen{background:var(--discovery-surface,#fff);color:var(--discovery-text,#182230);border-color:var(--discovery-line,#e1e7ee)}
-.d-blf-dialpad{display:grid;grid-template-columns:repeat(3,44px);gap:5px;justify-content:center}
-.d-blf-dialpad span{text-align:center;padding:5px;background:#494f57;border-radius:4px;color:white}
 
 /* BLF key-bank editor: focused on the programmable positions, not the handset body */
 .d-blf-dialog{width:min(900px,calc(100% - 24px))}

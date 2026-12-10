@@ -35,7 +35,7 @@ function validateKey(k,users){
  switch(k.type){
   case 'None':case 'Line':case 'Agent Login/Logout':return exact(k,['type']);
   case 'BLF':case 'Speed Dial':return exact(k,['type','userId'])&&uuid(k.userId)&&users.has(k.userId);
-  case 'Custom Speed Dial':return exact(k,['type','number','firstName','lastName'])&&str(k.number,100)&&/^[+*#0-9(). \-]{1,100}$/.test(k.number)&&k.number.trim().length>0&&str(k.firstName,100)&&str(k.lastName,100)&&(k.firstName.trim()||k.lastName.trim());
+  case 'Custom Speed Dial':return exact(k,['type','number','firstName','lastName'])&&str(k.number,100)&&/^[+*#0-9(). \-]{1,100}$/.test(k.number)&&k.number.trim().length>0&&str(k.firstName,100)&&str(k.lastName,100);
   case 'Shared Park':return exact(k,['type','slot'])&&str(k.slot,20)&&/^SP\d+$/i.test(k.slot);
   case 'Change Status':return exact(k,['type','status'])&&['Available','Away','Do Not Disturb','Lunch','Business Trip'].includes(k.status);
   default:return false;
@@ -61,6 +61,7 @@ export function validateLegacyBLF(blf,records){
   if(!exact(t,['id','name','make','model','keys'])||!uuid(t.id)||!str(t.name,200)||!t.name.trim()||!str(t.make,100)||!str(t.model,100)||!Array.isArray(t.keys)||!t.keys.length||t.keys.length>100){errors.push('Invalid BLF template');continue}
   if(ids.has(t.id)||names.has(t.name.trim().toLowerCase()))errors.push('Duplicate BLF template');ids.add(t.id);names.add(t.name.trim().toLowerCase());
   if(!(t.make==='Softclient'&&t.model==='')&&!supportedHandsets[t.make]?.includes(t.model))errors.push('Unsupported handset model');
+  const layout=layouts[t.make+'|'+t.model];if(layout&&t.keys.length>layout.capacity)errors.push('Legacy template exceeds model capacity');
   for(const k of t.keys){
    if(!exact(k,['type','label','target'])||!['None','Line','BLF','Speed Dial','Custom Speed Dial','Shared Parking','Queue Login','Queue Logout','Change Status'].includes(k.type)||!str(k.label,200)||!str(k.target,200)){errors.push('Invalid legacy BLF key');continue}
    if(k.type==='None'&&(k.label||k.target))errors.push('Invalid legacy empty key');
