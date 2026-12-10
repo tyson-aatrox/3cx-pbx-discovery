@@ -39,8 +39,8 @@ test('Referenced users and departments cannot disappear from saved Ring Groups',
 });
 test('v9 migration retains legacy Ring Group blocks and all existing routes',()=>{
  const {r,t,f}=fixture(),p=createProject(id(9));f.doc.nodes[0].row={};const h=createDraftHistory(f.doc),end=h.add('hangup',300,300);h.connect(f.entryId,end,'No answer');f.doc=h.doc;
- p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];p.schemaVersion=9;delete p.review;delete p.requirements.customer.contactNumber;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.callFlows,[f]);
+ p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];p.schemaVersion=9;delete p.requirements.blf;delete p.review;delete p.requirements.customer.contactNumber;
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,18);assert.deepEqual(q.requirements.callFlows,[f]);
 });
 test('Incomplete Ring Groups can be saved with handoff warnings',()=>{
  const {r,t,f}=fixture(),p=createProject(id(9));p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];

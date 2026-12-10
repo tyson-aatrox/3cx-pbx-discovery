@@ -62,6 +62,10 @@ export function buildHandover(project,audience){
  for(const p of ports){
   portContent+='<h3>'+e(p.name)+'</h3>'+fields([['Numbers',p.didIds.map(did).join(', ')],['Preferred date',p.preferredDate||'To be confirmed'],['Method',p.method==='unknown'?'To be confirmed':p.method],...(internal?[['Port type',PORT_TYPE_LABELS[p.type]],['Provider',p.provider],['Account number',p.accountNumber],['Account holder',p.accountHolder],['Service address',p.serviceAddress],['Dependencies',p.dependencies]]:[])]);
  }
+ if(r.blf.templates.length){
+  const content=r.blf.templates.map(t=>section(t.name,para((t.make==='Softclient'?'Softclient Only':t.make+' '+t.model)+' · Assigned to: '+(r.blf.assignments.filter(a=>a.templateId===t.id).map(a=>user(a.userId)).join(', ')||'None'))+table(['Key','Type','Label','Destination'],t.keys.map((k,i)=>[i+1,k.type,k.label,['BLF','Speed Dial'].includes(k.type)?user(k.target):k.target])))).join('');
+  parts.push(section('BLF templates',content));
+ }
  parts.push(section('Porting requirements',portContent||para('No ports documented.')));
  let flows='';
  for(const [index,f] of callFlows.entries()){

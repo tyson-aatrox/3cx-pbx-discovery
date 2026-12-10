@@ -1,5 +1,6 @@
+import {compatibility} from './discovery-blf.js';
 // Derived review only. This does not translate or authorise deployment.
-import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=4.12.0';
+import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=4.13.0';
 import {userName,effectiveSite} from './discovery-records.js?v=2.3.0';
 import {PALETTE_KINDS,refreshReferences,discoveryGraph} from './discovery-flow-model.js?v=4.9.0';
 export function engineeringReview(project){
@@ -47,6 +48,10 @@ export function engineeringReview(project){
  for(const h of records.handsets){
   if([h.make,h.model].some(v=>/^(tbd|unknown|not specified)$/i.test(v.trim())))add('review','handsets',h.make+' '+h.model,'Confirm make and model before provisioning.');
   if(!h.userId)add('review','handsets',h.make+' '+h.model,'Confirm allocation or spare stock (quantity '+h.quantity+').');
+ }
+ for(const assignment of project.requirements.blf.assignments){
+  const template=project.requirements.blf.templates.find(t=>t.id===assignment.templateId),u=records.users.find(u=>u.id===assignment.userId);
+  for(const h of records.handsets.filter(h=>h.userId===u.id)){const problem=compatibility(template,h);if(problem)add(problem.includes('exceed')?'blocker':'review','handsets',userName(u)+' · '+h.make+' '+h.model,problem+' for BLF template '+template.name+'.')}
  }
  const ported=new Set(ports.flatMap(p=>p.didIds)),routed=new Set(callFlows.flatMap(f=>f.didIds));
  for(const d of dids){

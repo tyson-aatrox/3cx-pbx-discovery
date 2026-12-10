@@ -1,10 +1,11 @@
+import {renderBLF,renderBLFAssignments} from './discovery-blf-ui.js?v=1.0.0';
 import {createOnboardingUserReview} from './customer-onboarding-review.js?v=1.0.0';
-import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.12';
-import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.3.1';
+import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.13';
+import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.3.2';
 import {createDiscoveryFlowWorkspace} from './discovery-flow-workspace.js?v=4.9.4';
 import {renderTelephony,resetTelephonyViews} from './discovery-telephony-ui.js?v=3.4.2';
 import {renderRecords,resetRecordViews} from './discovery-record-ui.js?v=2.5.4';
-import {createProject,validateProject,parseProject,persistDraft,WORKFLOW_SECTIONS,WORKFLOW_PAGES,STATUSES,adjacentPage,withSectionStatus,withFindingOverride,withoutFindingOverride} from './project-model.js?v=4.12.0';
+import {createProject,validateProject,parseProject,persistDraft,WORKFLOW_SECTIONS,WORKFLOW_PAGES,STATUSES,adjacentPage,withSectionStatus,withFindingOverride,withoutFindingOverride} from './project-model.js?v=4.13.0';
 import {parseCustomerOnboardingWorkbook,mapCustomerOnboardingData} from './customer-onboarding-import.js?v=1.0.0';
 const KEY='aatrox.discovery.preview1.draft';
 const labels={customer:'Customer details',sites:'Sites',departments:'Departments',users:'Users',handsets:'Handsets',numbers:'Phone numbers',hours:'Operating hours',callFlows:'Call flows',services:'Additional services',actions:'Outstanding actions'};
@@ -50,7 +51,7 @@ function mark(section=page){
  $('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Unsaved changes';
 }
 function navigate(direction){
- const target=adjacentPage(page,direction);if(!target)return;
+ const target=page==='blf'?(direction===-1?'handsets':'numbers'):adjacentPage(page,direction);if(!target)return;
  if(direction===1){if(!save({updateStatus:false}))return}
  else if(dirty&&!save({updateStatus:false,current:null}))return;
  location.hash=target;window.scrollTo(0,0);
@@ -181,7 +182,7 @@ function renderNav(){
    if(opening){options.hidden=false;trigger.setAttribute('aria-expanded','true')}
   });
   row.addEventListener('keydown',event=>{if(event.key==='Escape'&&!options.hidden){close();trigger.focus();event.preventDefault()}});
-  row.append(a,trigger,options);n.append(row);
+  row.append(a,trigger,options);n.append(row);if(key==='handsets'){const sub=el('a','BLF Keys','d-nav-subpage');sub.href='#blf';if(page==='blf'){sub.classList.add('active');sub.setAttribute('aria-current','page')}n.append(sub)}
  }
 }
 function renderEngineeringReview(c){
@@ -424,11 +425,14 @@ function openCustomerWorkbookPreview(data){
  actions.append(cancel,apply);dialog.append(error,actions);document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 }
-function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').disabled=editing||!adjacentPage(page,-1);$('next').disabled=editing||!adjacentPage(page,1);$('save').disabled=editing;$('saveMenuToggle').disabled=editing||!WORKFLOW_SECTIONS.includes(page);for(const option of $('saveMenu').querySelectorAll('[data-save-status]'))option.disabled=editing||!WORKFLOW_SECTIONS.includes(page);$('discoveryFlowMount').hidden=page!=='callFlows';const showProjectActions=page==='overview'||page==='review';$('projectActions').hidden=!showProjectActions;$('projectActions').parentElement.classList.toggle('d-project-header-active',showProjectActions);for(const id of ['new','import','export','downloadCustomerWorkbook','importCustomerWorkbook'])$(id).hidden=!showProjectActions;$('heading').textContent=page==='overview'?'Overview':page==='review'?'Review & export':labels[page];$('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Revision '+project.revision+(dirty?' · Unsaved changes':'');const c=$('content');c.classList.toggle('d-review-content',page==='overview');c.replaceChildren();
+function commitBLF(blf){const candidate={...project,requirements:{...project.requirements,blf}};persistProject(candidate,{updateStatus:false,current:null,edited:[...editedSections,'handsets'],changed:true,message:'BLF requirements saved.'})}
+function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').disabled=editing||page!=='blf'&&!adjacentPage(page,-1);$('next').disabled=editing||page!=='blf'&&!adjacentPage(page,1);$('save').disabled=editing;$('saveMenuToggle').disabled=editing||!WORKFLOW_SECTIONS.includes(page);for(const option of $('saveMenu').querySelectorAll('[data-save-status]'))option.disabled=editing||!WORKFLOW_SECTIONS.includes(page);$('discoveryFlowMount').hidden=page!=='callFlows';const showProjectActions=page==='overview'||page==='review';$('projectActions').hidden=!showProjectActions;$('projectActions').parentElement.classList.toggle('d-project-header-active',showProjectActions);for(const id of ['new','import','export','downloadCustomerWorkbook','importCustomerWorkbook'])$(id).hidden=!showProjectActions;$('heading').textContent=page==='overview'?'Overview':page==='review'?'Review & export':page==='blf'?'BLF Keys':labels[page];$('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Revision '+project.revision+(dirty?' · Unsaved changes':'');const c=$('content');c.classList.toggle('d-review-content',page==='overview');c.replaceChildren();
  if(page==='overview'){
   renderEngineeringReview(c);
  }else if(page==='review'){
   renderHandoverReview(c);
+ }else if(page==='blf'){
+  renderBLF(c,project,commitBLF,notice);
  }else{
   const record=project.requirements.sections[page];c.append(info(labels[page],'Capture consultation requirements. Use the sidebar status icon to update completion. Configuration translation and deployment are not enabled.'));
   if(page==='customer'){
@@ -443,6 +447,7 @@ function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').dis
    c.append(grid,el('p','* Required for engineering handover. You can save an incomplete draft.','d-required-note'));
   }
   if(Object.hasOwn(project.requirements.records,page))renderRecords(c,project.requirements.records,page,(records,redraw=true)=>{const candidate={...project,requirements:{...project.requirements,records}};parseProject(JSON.stringify(candidate));project=candidate;mark();if(redraw)render();notice('Records updated. Save draft to retain changes.')},notice);
+  if(page==='handsets'){c.append(el('h2','BLF template assignments'));renderBLFAssignments(c,project.requirements.records,project.requirements.blf,commitBLF,notice,true)}
   if(page==='callFlows')flowWorkspace.render();
   if(page==='numbers')renderTelephony(c,project.requirements.telephony,project.requirements.records,telephony=>{const candidate={...project,requirements:{...project.requirements,telephony}};parseProject(JSON.stringify(candidate));project=candidate;mark();render();notice('Phone number requirements updated. Save draft to retain changes.')},notice,{findings:engineeringReview(project).findings,onOverride:openFindingOverride,onRevoke:revokeFindingOverride,onOverrideAll:openBulkFindingOverride});
   if(page!=='departments'&&page!=='callFlows'){
@@ -450,7 +455,7 @@ function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').dis
   }
  }
 }
-function hash(){const value=location.hash.slice(1),target=value==='hours'?'departments':WORKFLOW_PAGES.includes(value)?value:'overview';if(target!==page&&flowWorkspace.isOpen()&&!flowWorkspace.leave()){location.hash=page;return}page=target;render()}
+function hash(){const value=location.hash.slice(1),target=value==='hours'?'departments':(value==='blf'||WORKFLOW_PAGES.includes(value))?value:'overview';if(target!==page&&flowWorkspace.isOpen()&&!flowWorkspace.leave()){location.hash=page;return}page=target;render()}
 window.addEventListener('hashchange',hash);window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 $('save').addEventListener('click',()=>save({updateStatus:false}));
 const saveMenu=$('saveMenu'),saveMenuToggle=$('saveMenuToggle');

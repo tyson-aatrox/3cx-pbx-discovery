@@ -5,7 +5,7 @@ Discovery is the consultation source of truth. PBX Builder is a separate deploym
 ## Current envelope
 
 - Format identifier: `aatrox.pbx-project`
-- Current schema version: 16
+- Current schema version: 18
 - Project identity and revision: `projectId`, `revision`, `createdAt`, `updatedAt`
 - Consultation content: `requirements` (customer, sections, records, telephony and call flows)
 - Deployment mapping area: `configuration`
@@ -23,3 +23,7 @@ Discovery is the consultation source of truth. PBX Builder is a separate deploym
 7. Keep round-trip and import regression fixtures synthetic and run them in both Offline and Live workflows.
 
 Any future schema change must be versioned and covered by migration tests in Discovery and import compatibility tests in PBX Builder.
+
+## Schema 18: BLF consultation
+
+The requirements.blf object contains templates and user-owned assignments. No assignment means no requested BLF change; a blank assigned template is explicit. Template keys are logical ordered positions, not validated provisioning indexes. Templates may be previewed against different handset models. Before consuming schema 18, both builders must implement and test the schema migration and target mapping; never silently discard BLF requirements.
