@@ -5,6 +5,7 @@ import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES} from './discovery-flo
 import {blockTypes,slot} from './live-flow-draft-model.js?v=discovery4.8.0';
 import {userName,effectiveSite} from './discovery-records.js?v=2.5.0';
 import {DAYS} from './discovery-hours.js?v=2.3.0';
+import {keyDisplay,keyDestination} from './discovery-blf.js';
 import {PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.2.0';
 const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const val=v=>v==null||v===''?'Not specified':typeof v==='boolean'?(v?'Yes':'No'):String(v);
@@ -63,7 +64,7 @@ export function buildHandover(project,audience){
   portContent+='<h3>'+e(p.name)+'</h3>'+fields([['Numbers',p.didIds.map(did).join(', ')],['Preferred date',p.preferredDate||'To be confirmed'],['Method',p.method==='unknown'?'To be confirmed':p.method],...(internal?[['Port type',PORT_TYPE_LABELS[p.type]],['Provider',p.provider],['Account number',p.accountNumber],['Account holder',p.accountHolder],['Service address',p.serviceAddress],['Dependencies',p.dependencies]]:[])]);
  }
  if(r.blf.templates.length){
-  const content=r.blf.templates.map(t=>section(t.name,para((t.make==='Softclient'?'Softclient Only':t.make+' '+t.model)+' · Assigned to: '+(r.blf.assignments.filter(a=>a.templateId===t.id).map(a=>user(a.userId)).join(', ')||'None'))+table(['Key','Type','Label','Destination'],t.keys.map((k,i)=>[i+1,k.type,k.label,['BLF','Speed Dial'].includes(k.type)?user(k.target):k.target])))).join('');
+  const content=r.blf.templates.map(t=>section(t.name,para((t.make==='Softclient'?'Softclient Only':t.make+' '+t.model)+' · Assigned to: '+(r.blf.assignments.filter(a=>a.templateId===t.id).map(a=>user(a.userId)).join(', ')||'None'))+table(['Key','Type','Display','Destination'],t.keys.map((k,i)=>[i+1,k.type,keyDisplay(k,records),keyDestination(k,records)])))).join('');
   parts.push(section('BLF templates',content));
  }
  parts.push(section('Porting requirements',portContent||para('No ports documented.')));

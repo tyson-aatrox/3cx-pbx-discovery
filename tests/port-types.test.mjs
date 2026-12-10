@@ -31,7 +31,7 @@ test('v4 migration preserves port information, IDs, selected numbers and legacy 
  const p=createProject(id(99));p.schemaVersion=4;delete p.requirements.blf;delete p.review;delete p.requirements.customer.contactNumber;delete p.requirements.callFlows;const did={...blankDid(id(1)),number:'+61 8 5550 0100',requirement:'port',purpose:'Historical purpose'};
  const port={...blankPort(id(2)),name:'Existing port',provider:'Example provider',accountNumber:'EXAMPLE',didIds:[did.id],method:'staged'};delete port.type;
  p.requirements.telephony={dids:[did],portingGroups:[port]};p.revision=8;p.requirements.sections.numbers.status='complete';
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,18);assert.equal(q.revision,8);assert.equal(q.requirements.sections.numbers.status,'complete');
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,19);assert.equal(q.revision,8);assert.equal(q.requirements.sections.numbers.status,'complete');
  assert.deepEqual(q.requirements.telephony.ports,[{...port,type:'unknown'}]);assert.deepEqual(q.requirements.telephony.dids,[{...did,number:'0855500100'}]);assert.ok(!Object.hasOwn(q.requirements.telephony,'portingGroups'));
 });
 test('new schema rejects unnormalised stored number and missing port type',()=>{

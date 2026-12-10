@@ -96,7 +96,7 @@ test('Schema v10 migration retains legacy Call Queue nodes and their routes',()=
  const {r,t,f}=fixture(),h=createDraftHistory(f.doc),end=h.add('hangup',300,300);h.connect(f.entryId,end,'No answer / overflow');
  f.doc=h.doc;f.doc.nodes[0].row={};
  const p=createProject(id(99));p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];p.schemaVersion=10;delete p.requirements.blf;delete p.review;delete p.requirements.customer.contactNumber;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,18);assert.deepEqual(q.requirements.callFlows,[f]);
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,19);assert.deepEqual(q.requirements.callFlows,[f]);
 });
 test('Schema v11 rejects malformed queue settings but permits a legacy empty queue row',()=>{
  const {r,t,f,data,g}=fixture(),doc=configureCallQueue(f.doc,f.entryId,data,g),p=createProject(id(99));

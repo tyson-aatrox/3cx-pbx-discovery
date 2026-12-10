@@ -379,3 +379,23 @@ html[data-pbx-theme="dark"] .d-onboarding-import-warnings{background:var(--disco
 .d-blf-soft .d-blf-screen{background:var(--discovery-surface,#fff);color:var(--discovery-text,#182230);border-color:var(--discovery-line,#e1e7ee)}
 .d-blf-dialpad{display:grid;grid-template-columns:repeat(3,44px);gap:5px;justify-content:center}
 .d-blf-dialpad span{text-align:center;padding:5px;background:#494f57;border-radius:4px;color:white}
+
+/* BLF key-bank editor: focused on the programmable positions, not the handset body */
+.d-blf-dialog{width:min(900px,calc(100% - 24px))}
+.d-blf-model-description{margin:4px 0 12px;color:var(--discovery-muted,#64748b);font-weight:600}
+.d-blf-keybank{border:1px solid var(--discovery-line,#dce3ec);border-radius:10px;padding:14px;background:var(--discovery-subtle,#f8fafc)}
+.d-blf-bank-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.d-blf-bank-heading span{font-size:12px;color:var(--discovery-muted,#64748b)}
+.d-blf-pages{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.d-blf-page.active{border-color:#F46D35;color:#F46D35;background:var(--discovery-surface,#fff)}
+.d-blf-keygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pbx-live-shell .d-blf-key{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 8px;text-align:left;align-items:center;min-width:0;padding:10px 12px;border:1px solid var(--discovery-line,#dce3ec);border-radius:7px;background:var(--discovery-surface,#fff);color:var(--discovery-text,#182230)}
+.pbx-live-shell .d-blf-key.selected{border:2px solid #F46D35;padding:9px 11px;background:var(--discovery-surface,#fff)}
+.d-blf-key-number{grid-row:span 2;font-size:12px;font-weight:700;color:var(--discovery-muted,#64748b)}
+.d-blf-key-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-blf-key-destination{font-size:11px;color:var(--discovery-muted,#64748b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-blf-key-editor{margin-top:14px;padding-top:12px;border-top:1px solid var(--discovery-line,#dce3ec)}
+.d-blf-key-editor h3{margin:0 0 12px}
+.d-blf-key-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.d-blf-unverified{font-size:12px;color:var(--discovery-muted,#64748b);margin-top:8px}
+@media(max-width:640px){.d-blf-keygrid{grid-template-columns:1fr}.d-blf-bank-heading{align-items:flex-start;flex-direction:column}}

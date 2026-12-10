@@ -1,5 +1,5 @@
 import {supportedHandsets} from './handset-model.js';
-import {layouts,keyTypes,blankTemplate,emptyKey,assignBLF,compatibility} from './discovery-blf.js';
+import {layouts,keyTypes,blankTemplate,emptyKey,createKey,assignBLF,compatibility,keyDisplay,keyDestination} from './discovery-blf.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(label,action,cls='d-button')=>{const b=el('button',label,cls);b.type='button';b.onclick=action;return b};
 const field=(label,input)=>{const w=el('label',undefined,'d-field');w.append(el('span',label),input);return w};
@@ -34,24 +34,47 @@ export function renderBLF(container,project,commit,notify){
  }
  function edit(source){
   const t=structuredClone(source),d=modal('BLF template'),name=el('input');name.value=t.name;name.maxLength=200;
-  const view=select([['Softclient|','Softclient Only'],...Object.keys(layouts).map(x=>[x,x.replace('|',' ')])],layouts[t.make+'|'+t.model]?t.make+'|'+t.model:'Softclient|');
-  const visual=el('div'),editor=el('div'),error=el('p','','d-error');let selected=0,page=0;
-  d.append(field('Template name',name),el('p',t.make==='Softclient'?'Softclient Only':t.make+' '+t.model),field('Preview layout',view),visual,editor,error);
-  const sourceLayout=layouts[t.make+'|'+t.model];if(!sourceLayout&&t.make!=='Softclient')d.append(el('p','Physical key layout not verified. Logical key order only; confirm provisioning capacity during engineering.'));
+  const layout=layouts[t.make+'|'+t.model],soft=t.make==='Softclient',perPage=layout?.perPage||12,capacity=layout?.capacity||null;
+  const modelDescription=soft?'Softclient Only · logical BLF keys':layout?(t.make+' '+t.model+' · '+layout.capacity+' programmable positions · '+layout.perPage+' per page'):(t.make+' '+t.model+' · logical BLF preview');
+  const visual=el('section',undefined,'d-blf-keybank'),editor=el('section',undefined,'d-blf-key-editor'),error=el('p','','d-error');let selected=0,page=0;
+  d.append(field('Template name',name),el('p',modelDescription,'d-blf-model-description'),visual,editor,error);
+  if(!layout&&!soft)d.append(el('p','This model does not yet have a verified physical key layout. The logical preview is available; confirm its capacity during engineering.','d-blf-unverified'));
   function draw(){
-   visual.replaceChildren();editor.replaceChildren();const layout=layouts[view.value],per=layout?.perPage||12,max=layout?.capacity||t.keys.length,pages=Math.max(1,Math.ceil(max/per));page=Math.min(page,pages-1);
-   const bar=el('div',undefined,'d-blf-pages');for(let i=0;i<pages;i++)bar.append(button('Page '+(i+1),()=>{page=i;selected=i*per;draw()}));visual.append(bar);
-   const phone=el('div',undefined,layout?'d-blf-phone':'d-blf-soft'),screen=el('div',undefined,'d-blf-screen');if(layout)phone.append(el('div','', 'd-blf-receiver'));
-   const grid=el('div',undefined,'d-blf-keygrid');for(let i=page*per;i<Math.min(max,(page+1)*per);i++){const k=t.keys[i]||emptyKey(),b=button((i+1)+' · '+(k.label||(k.type==='None'?'Unassigned':k.type)),()=>{selected=i;draw()},'d-blf-key'+(i===selected?' selected':''));b.disabled=i>=t.keys.length;grid.append(b)}
-   if(layout)grid.append(button('Next page',()=>{page=(page+1)%pages;selected=page*per;draw()},'d-blf-key'));
-   screen.append(el('strong',layout?view.value.replace('|',' '):t.make==='Softclient'?'Softclient':'Logical key preview'),grid);phone.append(screen);if(layout){const pad=el('div',undefined,'d-blf-dialpad');for(const x of ['1','2','3','4','5','6','7','8','9','*','0','#'])pad.append(el('span',x));phone.append(pad)}visual.append(phone);
-   const excess=t.keys.slice(max).filter(k=>k.type!=='None').length;if(excess)visual.append(el('p',excess+' configured keys exceed this layout.','d-error'));
-   if(!sourceLayout&&t.keys.length<100)visual.append(button('Add key',()=>{t.keys.push(emptyKey());view.value='Softclient|';selected=t.keys.length-1;page=Math.floor(selected/12);draw()}));
-   if(selected>=t.keys.length)return;const k=t.keys[selected],type=select(keyTypes.map(x=>[x,x]),k.type),label=el('input');label.maxLength=200;label.value=k.label;
-   editor.append(el('h3','Key '+(selected+1)),field('Type',type));type.onchange=()=>{t.keys[selected]={type:type.value,label:'',target:''};draw()};
-   if(k.type!=='None'){label.oninput=()=>{k.label=label.value;const active=visual.querySelector('.d-blf-key.selected');if(active)active.textContent=(selected+1)+' · '+(k.label||k.type)};editor.append(field('Label',label));if(!['Line','Queue Login','Queue Logout'].includes(k.type)){const dest=k.type==='Change Status'?select([['','Select profile'],...['Available','Away','Do Not Disturb','Lunch','Business Trip'].map(x=>[x,x])],k.target):['BLF','Speed Dial'].includes(k.type)?select([['','Select user'],...records.users.map(u=>[u.id,userName(u)])],k.target):el('input');dest.value=k.target;dest.oninput=()=>k.target=dest.value;editor.append(field('Destination',dest))}}
-   const controls=el('div',undefined,'d-blf-pages');controls.append(button('Clear key',()=>{t.keys[selected]=emptyKey();draw()}));for(const delta of [-1,1]){const b=button(delta<0?'Move earlier':'Move later',()=>{const other=selected+delta;[t.keys[selected],t.keys[other]]=[t.keys[other],t.keys[selected]];selected=other;page=Math.floor(selected/per);draw()});b.disabled=selected+delta<0||selected+delta>=t.keys.length;controls.append(b)}editor.append(controls);
+   visual.replaceChildren();editor.replaceChildren();
+   const slots=capacity||t.keys.length,pages=layout?.pages||Math.max(1,Math.ceil(t.keys.length/perPage));page=Math.min(page,pages-1);
+   const heading=el('div',undefined,'d-blf-bank-heading');heading.append(el('strong','BLF key layout'),el('span',(layout?layout.perPage+' keys per page':perPage+' logical keys per page')+' · Page '+(page+1)+' of '+pages));visual.append(heading);
+   if(pages>1){const bar=el('div',undefined,'d-blf-pages');for(let i=0;i<pages;i++)bar.append(button('Page '+(i+1),()=>{page=i;selected=Math.min(i*perPage,t.keys.length-1);draw()},'d-blf-page'+(i===page?' active':'')));visual.append(bar)}
+   const grid=el('div',undefined,'d-blf-keygrid');const start=page*perPage,end=Math.min(slots,(page+1)*perPage);
+   for(let i=start;i<end;i++){
+    const k=t.keys[i]||emptyKey(),label=keyDisplay(k,records),b=button('',()=>{selected=i;draw()},'d-blf-key'+(i===selected?' selected':''));
+    b.append(el('span',String(i+1).padStart(2,'0'),'d-blf-key-number'),el('strong',label,'d-blf-key-label'),el('span',keyDestination(k,records),'d-blf-key-destination'));
+    grid.append(b);
+   }
+   visual.append(grid);
+   if(!capacity&&t.keys.length<100)visual.append(button('Add BLF key',()=>{t.keys.push(emptyKey());selected=t.keys.length-1;page=Math.floor(selected/perPage);draw()},'d-button'));
+   if(selected>=t.keys.length)return;
+   const k=t.keys[selected],type=select(keyTypes.map(x=>[x,x]),k.type);
+   const refreshPreview=()=>{const active=visual.querySelector('.d-blf-key.selected');if(active){active.querySelector('.d-blf-key-label').textContent=keyDisplay(k,records);active.querySelector('.d-blf-key-destination').textContent=keyDestination(k,records)}};
+   editor.append(el('h3','Key '+(selected+1)),field('Type',type));
+   type.onchange=()=>{t.keys[selected]=createKey(type.value);draw()};
+   if(k.type==='BLF'||k.type==='Speed Dial'){
+    const destination=select([['','Select user'],...records.users.map(u=>[u.id,userName(u)])],k.userId);
+    destination.onchange=()=>{k.userId=destination.value;draw()};
+    editor.append(field(k.type==='BLF'?'User to monitor':'Speed dial destination',destination));
+   }else if(k.type==='Custom Speed Dial'){
+    const number=el('input'),first=el('input'),last=el('input');number.value=k.number;first.value=k.firstName;last.value=k.lastName;
+    number.placeholder='Number';first.placeholder='First name';last.placeholder='Last name';
+    number.oninput=()=>{k.number=number.value;refreshPreview()};first.oninput=()=>{k.firstName=first.value;refreshPreview()};last.oninput=()=>{k.lastName=last.value;refreshPreview()};
+    editor.append(field('Number',number),field('First name',first),field('Last name',last));
+   }else if(k.type==='Shared Park'){
+    const slot=el('input');slot.value=k.slot;slot.placeholder='e.g. SP1';slot.maxLength=20;slot.oninput=()=>{k.slot=slot.value.toUpperCase();refreshPreview()};editor.append(field('Shared park slot',slot));
+   }else if(k.type==='Change Status'){
+    const status=select([['','Select status'],...['Available','Away','Do Not Disturb','Lunch','Business Trip'].map(x=>[x,x])],k.status);status.onchange=()=>{k.status=status.value;draw()};editor.append(field('Presence status',status));
+   }else if(k.type==='Line')editor.append(el('p','This key uses the handset line. No additional settings are required.'));
+   else if(k.type==='Agent Login/Logout')editor.append(el('p','The handset key provides the 3CX agent login/logout action. No custom label is available.'));
+   else editor.append(el('p','This key is currently unassigned.'));
+   const controls=el('div',undefined,'d-blf-key-controls');controls.append(button('Clear key',()=>{t.keys[selected]=emptyKey();draw()}));for(const delta of [-1,1]){const b=button(delta<0?'Move earlier':'Move later',()=>{const other=selected+delta;[t.keys[selected],t.keys[other]]=[t.keys[other],t.keys[selected]];selected=other;page=Math.floor(selected/perPage);draw()});b.disabled=selected+delta<0||selected+delta>=t.keys.length;controls.append(b)}editor.append(controls);
   }
-  view.onchange=()=>{page=0;selected=0;draw()};draw();const actions=el('div',undefined,'d-dialog-actions');actions.append(button('Cancel',()=>d.close()),button('Save template',()=>applySafely(error,()=>{t.name=name.value.trim();commit({...blf,templates:[...blf.templates.filter(x=>x.id!==t.id),t]});d.close()}),'d-primary'));d.append(actions);d.showModal();
+  draw();const actions=el('div',undefined,'d-dialog-actions');actions.append(button('Cancel',()=>d.close()),button('Save template',()=>applySafely(error,()=>{t.name=name.value.trim();commit({...blf,templates:[...blf.templates.filter(x=>x.id!==t.id),t]});d.close()}),'d-primary'));d.append(actions);d.showModal();
  }
 }
