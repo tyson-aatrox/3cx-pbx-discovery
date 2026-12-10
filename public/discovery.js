@@ -1,3 +1,4 @@
+import {createOnboardingUserReview} from './customer-onboarding-review.js?v=1.0.0';
 import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.12';
 import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.3.1';
 import {createDiscoveryFlowWorkspace} from './discovery-flow-workspace.js?v=4.9.4';
@@ -391,6 +392,8 @@ function openCustomerWorkbookPreview(data){
   const item=el('div',undefined,'d-onboarding-import-count');item.append(el('strong',String(value)),el('span',label));counts.append(item);
  }
  dialog.append(counts);
+ const userReview=createOnboardingUserReview(data.users,selectedCount=>{counts.children[2].firstChild.textContent=String(selectedCount)});
+ dialog.append(userReview.element);
  if(data.warnings.length){
   const warnings=el('div',undefined,'d-onboarding-import-warnings');warnings.append(el('strong','To confirm during consultation'));
   const list=el('ul');for(const warning of data.warnings)list.append(el('li',warning));warnings.append(list);dialog.append(warnings);
@@ -401,7 +404,7 @@ function openCustomerWorkbookPreview(data){
  const apply=el('button','Create discovery project','d-primary');apply.type='button';
  apply.onclick=()=>{
   try{
-   const mapped=mapCustomerOnboardingData(data),incoming=createProject();
+   const mapped=mapCustomerOnboardingData(userReview.selectedData(data)),incoming=createProject();
    if(!mapped.customer.name&&!mapped.customer.contact&&!mapped.customer.contactEmail&&!mapped.counts.sites&&!mapped.counts.departments&&!mapped.counts.users)throw Error('The workbook is blank. Enter customer details or at least one site, department or user before importing.');
    incoming.requirements.customer=mapped.customer;
    incoming.requirements.records=mapped.records;
@@ -421,7 +424,7 @@ function openCustomerWorkbookPreview(data){
  actions.append(cancel,apply);dialog.append(error,actions);document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 }
-function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').disabled=editing||!adjacentPage(page,-1);$('next').disabled=editing||!adjacentPage(page,1);$('save').disabled=editing;$('saveMenuToggle').disabled=editing||!WORKFLOW_SECTIONS.includes(page);for(const option of $('saveMenu').querySelectorAll('[data-save-status]'))option.disabled=editing||!WORKFLOW_SECTIONS.includes(page);$('discoveryFlowMount').hidden=page!=='callFlows';const showProjectActions=page==='overview'||page==='review';$('projectActions').hidden=!showProjectActions;$('projectActions').parentElement.classList.toggle('d-project-header-active',showProjectActions);for(const id of ['new','import','export','importCustomerWorkbook'])$(id).hidden=!showProjectActions;$('heading').textContent=page==='overview'?'Overview':page==='review'?'Review & export':labels[page];$('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Revision '+project.revision+(dirty?' · Unsaved changes':'');const c=$('content');c.classList.toggle('d-review-content',page==='overview');c.replaceChildren();
+function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').disabled=editing||!adjacentPage(page,-1);$('next').disabled=editing||!adjacentPage(page,1);$('save').disabled=editing;$('saveMenuToggle').disabled=editing||!WORKFLOW_SECTIONS.includes(page);for(const option of $('saveMenu').querySelectorAll('[data-save-status]'))option.disabled=editing||!WORKFLOW_SECTIONS.includes(page);$('discoveryFlowMount').hidden=page!=='callFlows';const showProjectActions=page==='overview'||page==='review';$('projectActions').hidden=!showProjectActions;$('projectActions').parentElement.classList.toggle('d-project-header-active',showProjectActions);for(const id of ['new','import','export','downloadCustomerWorkbook','importCustomerWorkbook'])$(id).hidden=!showProjectActions;$('heading').textContent=page==='overview'?'Overview':page==='review'?'Review & export':labels[page];$('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Revision '+project.revision+(dirty?' · Unsaved changes':'');const c=$('content');c.classList.toggle('d-review-content',page==='overview');c.replaceChildren();
  if(page==='overview'){
   renderEngineeringReview(c);
  }else if(page==='review'){
@@ -463,6 +466,7 @@ $('new').addEventListener('click',()=>{if(!confirm('Start a new draft? This repl
 $('export').addEventListener('click',()=>{if(dirty&&!save({updateStatus:false}))return;const errors=validateProject(project);if(errors.length){notice(errors.join('; '),true);return}const url=URL.createObjectURL(new Blob([JSON.stringify(project)],{type:'application/json'}));const a=el('a');a.href=url;a.download='pbx-project-'+project.projectId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Discovery draft exported. Not deployment-ready.')});
 $('import').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',async()=>{const file=$('file').files[0];$('file').value='';if(!file)return;try{if(file.size>2097152)throw Error('File exceeds 2 MiB');const incoming=parseProject(await file.text());if(!confirm('Replace the current browser draft with this imported project?'))return;localStorage.setItem(KEY,JSON.stringify(incoming));project=incoming;resetRecordViews();resetTelephonyViews();flowWorkspace.reset();editedSections.clear();dirty=false;location.hash='overview';hash();notice('Project imported successfully. No PBX changes made.')}catch(e){notice('Import rejected: '+e.message,true)}});
+$('downloadCustomerWorkbook').addEventListener('click',()=>{const a=el('a');a.href='./Aatrox-Customer-Onboarding-v1.3.xlsx';a.download='Aatrox-Customer-Onboarding-v1.3.xlsx';a.click()});
 $('importCustomerWorkbook').addEventListener('click',()=>$('customerWorkbookFile').click());
 $('customerWorkbookFile').addEventListener('change',async()=>{
  const file=$('customerWorkbookFile').files[0];$('customerWorkbookFile').value='';if(!file)return;

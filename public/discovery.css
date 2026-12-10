@@ -353,3 +353,13 @@ dialog.d-handover-preview[open]{display:flex;flex-direction:column}.d-handover-p
 .d-onboarding-import-warnings{border:1px solid #f1d2ad;background:#fff8ef;border-radius:8px;padding:12px;margin:14px 0;color:#74400e;font-size:13px}
 .d-onboarding-import-warnings ul{margin:8px 0 0;padding-left:20px}
 .d-onboarding-import-note{font-size:12px;color:#64748b;border-top:1px solid #e1e7ee;padding-top:12px}
+
+/* Customer onboarding review */
+.d-onboarding-import-dialog{width:min(1000px,calc(100% - 24px))}
+.d-onboarding-users{margin:12px 0}
+.d-onboarding-users .d-record-table input[type=checkbox]{width:16px;height:16px;min-width:16px;accent-color:#f46d35;padding:0}
+.d-onboarding-users .d-record-table th:first-child,.d-onboarding-users .d-record-table td:first-child{width:42px;text-align:center}
+html[data-pbx-theme] .d-onboarding-import-count{background:var(--discovery-subtle);border-color:var(--discovery-line)}
+html[data-pbx-theme] .d-onboarding-import-count strong{color:var(--discovery-text)}
+html[data-pbx-theme] .d-onboarding-import-count span,html[data-pbx-theme] .d-onboarding-import-note{color:var(--discovery-muted)}
+html[data-pbx-theme="dark"] .d-onboarding-import-warnings{background:var(--discovery-subtle);color:var(--discovery-amber);border-color:var(--discovery-line)}
