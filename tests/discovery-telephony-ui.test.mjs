@@ -31,5 +31,5 @@ test('Preview cache versions are aligned across entry pages and the bulk-edit UI
  assert.ok(html.includes('discovery.css?v=5.1.26'));assert.ok(html.includes('discovery.js?v=5.1.26'));
  assert.ok(index.includes('discovery.css?v=5.1.26'));
  assert.ok(ui.includes("discovery-telephony.js?v=3.2.0"));
- assert.ok(js.includes("discovery-telephony-ui.js?v=3.4.2"));assert.ok(js.includes("engineering-handoff.js?v=5.3.1"));assert.ok(js.includes("discovery-handover.js?v=5.1.11"));
+ assert.ok(js.includes("discovery-telephony-ui.js?v=3.4.2"));assert.ok(js.includes("engineering-handoff.js?v=5.3.1"));assert.ok(js.includes("discovery-handover.js?v=5.1.12"));
 });
