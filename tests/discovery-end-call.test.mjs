@@ -42,7 +42,7 @@ test('Full draft save and reimport retains named End Call and requires no schema
  const doc=configureEndCall(h.doc,end,'Goodbye');
  p.requirements.callFlows=putFlow([],r,t,{...f,doc});
  let stored;const next=persistDraft(p,v=>stored=v,{dirty:true,current:'callFlows',updateStatus:true});
- assert.equal(next.schemaVersion,16);assert.deepEqual(parseProject(stored),next);
+ assert.equal(next.schemaVersion,17);assert.deepEqual(parseProject(stored),next);
  assert.deepEqual(handoffReport(next).issues,[]);
  const invalid=structuredClone(next);invalid.requirements.callFlows[0].doc.edges.push({from:end,to:f.entryId,label:'After prompt',kind:'route',imported:false});
  assert.ok(validateProject(invalid).length);

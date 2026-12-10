@@ -51,8 +51,10 @@ function validateVersion(p,version){
   const {customer,sections}=p.requirements;
   if(version>=2){const recordErrors=validateRecords(p.requirements.records,version);errors.push(...recordErrors);if(version>=4&&!recordErrors.length){const telErrors=validateTelephony(p.requirements.telephony,p.requirements.records,version);errors.push(...telErrors);if(version>=6&&!telErrors.length)errors.push(...validateFlows(p.requirements.callFlows,p.requirements.records,p.requirements.telephony,version))}}
   const customerFields=version>=17?['name','reference','contact','contactNumber','contactEmail']:version>=13?['name','reference','contact','contactNumber']:['name','reference','contact'];
-  if(!exact(customer,customerFields)||!Object.values(customer).every(v=>text(v,200)))errors.push('Invalid customer details');
-  else if(customer.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.contactEmail))errors.push('Invalid customer contact email');
+  const customerCandidate=version<17&&customer?.contactEmail===''?Object.fromEntries(Object.entries(customer).filter(([key])=>key!=='contactEmail')):customer;
+  const validCustomer=exact(customerCandidate,customerFields)||(version>=17&&exact(customerCandidate,customerFields.filter(key=>key!=='contactEmail')));
+  if(!validCustomer||!Object.values(customerCandidate).every(v=>text(v,200)))errors.push('Invalid customer details');
+  else if(customerCandidate.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerCandidate.contactEmail))errors.push('Invalid customer contact email');
   if(!exact(sections,SECTIONS))errors.push('Invalid consultation sections');
   else for(const s of SECTIONS){const a=sections[s];if(!exact(a,['status','notes'])||!STATUSES.includes(a.status)||!text(a.notes))errors.push('Invalid section: '+s);}
  }

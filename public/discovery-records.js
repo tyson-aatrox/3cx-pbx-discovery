@@ -22,13 +22,14 @@ export function validateRecords(records,version=17){
  const errors=[],ids=new Set(),extensions=new Set();
  for(const type of RECORD_TYPES)for(const [i,r] of records[type].entries()){
   const label=type+' '+(i+1);
+  const record=version<17&&type==='users'&&r?.mobile===''?Object.fromEntries(Object.entries(r).filter(([key])=>key!=='mobile')):r;
   const fields=version===2&&type==='departments'?RECORD_FIELDS[type].filter(k=>k!=='officeHours'):version<17&&type==='users'?RECORD_FIELDS[type].filter(k=>k!=='mobile'):RECORD_FIELDS[type];
-  if(!exact(r,['id',...fields])||!uuid(r.id)){errors.push(label+': invalid record');continue}
-  if(ids.has(r.id.toLowerCase()))errors.push(label+': duplicate record ID');ids.add(r.id.toLowerCase());
+  if(!exact(record,['id',...fields])||!uuid(record.id)){errors.push(label+': invalid record');continue}
+  if(ids.has(record.id.toLowerCase()))errors.push(label+': duplicate record ID');ids.add(record.id.toLowerCase());
   for(const k of fields){
-   if(k==='officeHours'){errors.push(...validateHours(r[k]).map(e=>label+': '+e))}
-   else if(k==='quantity'){if(!Number.isSafeInteger(r[k])||r[k]<1||r[k]>1000)errors.push(label+': quantity must be 1–1000')}
-   else if(!text(r[k],k==='notes'?2000:200))errors.push(label+': invalid '+k);
+   if(k==='officeHours'){errors.push(...validateHours(record[k]).map(e=>label+': '+e))}
+   else if(k==='quantity'){if(!Number.isSafeInteger(record[k])||record[k]<1||record[k]>1000)errors.push(label+': quantity must be 1–1000')}
+   else if(!text(record[k],k==='notes'?2000:200))errors.push(label+': invalid '+k);
   }
  }
  if(errors.length)return errors;
