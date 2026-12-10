@@ -3,7 +3,7 @@ import {renderHandoverDiagram} from './discovery-handover-diagram.js?v=5.1.5';
 import {engineeringReview} from './engineering-handoff.js?v=5.3.0';
 import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES} from './discovery-flow-model.js?v=4.9.0';
 import {blockTypes,slot} from './live-flow-draft-model.js?v=discovery4.8.0';
-import {userName,effectiveSite} from './discovery-records.js?v=2.4.0';
+import {userName,effectiveSite} from './discovery-records.js?v=2.5.0';
 import {DAYS} from './discovery-hours.js?v=2.3.0';
 import {PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.2.0';
 const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -45,7 +45,7 @@ export function buildHandover(project,audience){
  parts.push('<header><div class="brand">AATROX COMMUNICATIONS</div><h1>'+e(title)+'</h1><p class="company">'+e(customer.name||'Company not specified')+'</p><p class="meta">Project ticket: '+e(val(customer.reference))+' · Discovery revision '+e(project.revision)+'</p><p class="state">'+(internal?'INTERNAL ENGINEERING DOCUMENT':'FOR CUSTOMER REVIEW')+' · DISCOVERY REQUIREMENTS</p></header>');
  parts.push('<div class="notice">'+e(internal?'Engineering requirements only. Validate against the target PBX and applicable edition before deployment. Deployment is not authorised by this document.':'This document describes the proposed phone system based on discovery. It is for review and confirmation, not evidence that the system has been deployed or accepted.')+'</div>');
  if(internal)parts.push(section('Project identity',fields([['Project ID',project.projectId],['Schema version',project.schemaVersion],['Last saved (UTC)',project.updatedAt],['Engineering handoff',report.ready?(report.overrides?'Ready for engineering review with accepted exceptions':'Ready for engineering review'):'Requires attention'],['Handoff blockers',report.blockers],['Accepted blocker overrides',report.overrides],['Engineering review items',report.reviewItems],['Deployment permitted','No']])));
- parts.push(section('Customer and scope',fields([['Company',customer.name],['Project ticket',customer.reference],['Site contact',customer.contact],['Site contact number',customer.contactNumber],['Sites',report.summary.sites],['Departments',report.summary.departments],['Users',report.summary.users],['Handsets',report.summary.handsets],['Phone numbers',report.summary.dids],['Ports',report.summary.ports],['Call flows',report.summary.flows]])));
+ parts.push(section('Customer and scope',fields([['Company',customer.name],['Project ticket',customer.reference],['Site contact',customer.contact],['Site contact number',customer.contactNumber],['Site contact email',customer.contactEmail],['Sites',report.summary.sites],['Departments',report.summary.departments],['Users',report.summary.users],['Handsets',report.summary.handsets],['Phone numbers',report.summary.dids],['Ports',report.summary.ports],['Call flows',report.summary.flows]])));
  parts.push(section('Consultation status',table(['Section','Status'],report.sections.map(s=>[sectionLabels[s.key],status[s.status]]))));
  parts.push(section('Sites',table(internal?['Site','Address','Contact','Notes']:['Site','Address'],records.sites.map(s=>internal?[s.name,s.address,s.contact,s.notes]:[s.name,s.address]))));
  let departments='';
@@ -55,7 +55,7 @@ export function buildHandover(project,audience){
   if(internal&&d.notes)departments+=para(d.notes);
  }
  parts.push(section('Departments and operating hours',departments||para('No departments documented.')));
- parts.push(section('Users and extensions',table(internal?['User','Extension','Email','Department','Site','Notes']:['User','Extension','Department','Site'],records.users.map(u=>{const shared=[userName(u),u.extension||'To be allocated'];return internal?[...shared,u.email,dept(u.departmentId),site(effectiveSite(records,u)),u.notes]:[...shared,dept(u.departmentId),site(effectiveSite(records,u))]}))));
+ parts.push(section('Users and extensions',table(internal?['User','Extension','Email','Mobile','Department','Site','Notes']:['User','Extension','Department','Site'],records.users.map(u=>{const shared=[userName(u),u.extension||'To be allocated'];return internal?[...shared,u.email,u.mobile,dept(u.departmentId),site(effectiveSite(records,u)),u.notes]:[...shared,dept(u.departmentId),site(effectiveSite(records,u))]}))));
  parts.push(section('Handsets',table(internal?['Make','Model','Qty','Assigned user','Notes']:['Make','Model','Qty','Assigned user'],records.handsets.map(h=>[h.make,h.model,h.quantity,user(h.userId),...(internal?[h.notes]:[])]))));
  parts.push(section('Phone numbers',table(internal?['Number','Requirement','Main','Outbound caller ID','Call flow','Documented destination','Department','Site','Purpose']:['Number','Requirement','Main','Outbound caller ID','Call flow'],dids.map(d=>[d.number||'To be allocated',reqLabel[d.requirement],d.main,d.outboundCallerId,mapped.get(d.id)||'To be confirmed',...(internal?[d.destination,dept(d.departmentId),site(d.siteId),d.purpose]:[])]))));
  let portContent='';

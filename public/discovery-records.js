@@ -3,7 +3,7 @@ export const RECORD_TYPES=['sites','departments','users','handsets'];
 export const RECORD_FIELDS={
  sites:['name','address','contact','notes'],
  departments:['name','siteId','notes','officeHours'],
- users:['firstName','lastName','email','extension','siteId','departmentId','notes'],
+ users:['firstName','lastName','email','mobile','extension','siteId','departmentId','notes'],
  handsets:['make','model','quantity','siteId','userId','notes']
 };
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
@@ -17,12 +17,12 @@ export function blankRecord(type,id=crypto.randomUUID()){
 }
 export function userName(u){return [u.firstName,u.lastName].filter(Boolean).join(' ')||u.extension||'Unnamed user'}
 export function effectiveSite(records,user){return user.siteId||records.departments.find(d=>d.id===user.departmentId)?.siteId||''}
-export function validateRecords(records,version=3){
+export function validateRecords(records,version=17){
  if(!exact(records,RECORD_TYPES)||!RECORD_TYPES.every(k=>Array.isArray(records[k])&&records[k].length<=1000))return ['Invalid record collections (maximum 1000 per section)'];
  const errors=[],ids=new Set(),extensions=new Set();
  for(const type of RECORD_TYPES)for(const [i,r] of records[type].entries()){
   const label=type+' '+(i+1);
-  const fields=version===2&&type==='departments'?RECORD_FIELDS[type].filter(k=>k!=='officeHours'):RECORD_FIELDS[type];
+  const fields=version===2&&type==='departments'?RECORD_FIELDS[type].filter(k=>k!=='officeHours'):version<17&&type==='users'?RECORD_FIELDS[type].filter(k=>k!=='mobile'):RECORD_FIELDS[type];
   if(!exact(r,['id',...fields])||!uuid(r.id)){errors.push(label+': invalid record');continue}
   if(ids.has(r.id.toLowerCase()))errors.push(label+': duplicate record ID');ids.add(r.id.toLowerCase());
   for(const k of fields){
@@ -124,7 +124,7 @@ export function parseCsv(raw){
  if(quoted)throw Error('Unclosed CSV quote');if(field||row.length||ended)pushRow();
  if(rows.length<2||rows.length>251)throw Error('CSV requires a heading row and 1–250 users');
  const norm=s=>s.trim().toLowerCase().replace(/[ _-]/g,'');
- const aliases={firstname:'firstName',lastname:'lastName',email:'email',emailaddress:'email',extension:'extension',preferredextension:'extension'};
+ const aliases={firstname:'firstName',lastname:'lastName',email:'email',emailaddress:'email',mobile:'mobile',mobilenumber:'mobile',mobilephone:'mobile',extension:'extension',preferredextension:'extension'};
  const keys=rows.shift().map(h=>aliases[norm(h)]);
  if(keys.some(k=>!k)||new Set(keys).size!==keys.length||!keys.includes('firstName')||!keys.includes('lastName'))throw Error('CSV headings must be First name, Last name, Email and Extension (last two optional)');
  return rows.map((values,i)=>{if(values.length!==keys.length)throw Error('CSV row '+(i+2)+': incorrect column count');return Object.fromEntries(keys.map((k,j)=>[k,values[j].trim()]))});

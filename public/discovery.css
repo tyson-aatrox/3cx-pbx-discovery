@@ -51,13 +51,13 @@
 
 /* Preview 2.1: match the live builder's orange primary action and inline grid. */
 .pbx-live-shell .d-primary,.pbx-live-shell .d-primary:hover,.pbx-live-shell .d-primary:focus,.pbx-live-shell .d-primary:active,.pbx-live-shell .primary,.pbx-live-shell .primary:hover{background:#f46d35;border-color:#f46d35;color:#fff}
-.d-live-users{min-width:1020px}
+.d-live-users{min-width:1180px}
 .d-live-users th:first-child,.d-live-users td:first-child{width:42px;text-align:center}
 .d-live-users td:first-child input,.d-live-users th:first-child input{width:16px;height:16px;min-width:16px;accent-color:#f46d35;padding:0}
 .d-live-users td input,.d-live-users td select{background:#fff;border:1px solid #d5dfeb;border-radius:6px;width:100%;min-width:112px;padding:7px 8px;font-size:12px}
 .d-live-users td:nth-child(2) input{min-width:68px;width:76px}
 .d-live-users td:nth-child(5) input{min-width:185px}
-.d-live-users td:nth-child(6) select,.d-live-users td:nth-child(7) select{min-width:138px}
+.d-live-users td:nth-child(7) select,.d-live-users td:nth-child(8) select{min-width:138px}
 .d-live-users td{padding:7px 8px}
 .d-record-dialog:has(.d-hours-editor){width:min(940px,calc(100% - 24px))}
 .d-record-dialog:has(.d-record-table){width:min(880px,calc(100% - 24px))}
@@ -343,3 +343,13 @@ dialog.d-handover-preview[open]{display:flex;flex-direction:column}.d-handover-p
 .d-handover-email-fields .d-field{margin:9px 0}
 .d-handover-email-fields textarea{min-height:170px}
 @media(max-width:760px){.d-handover-preview-footer{align-items:stretch}.d-handover-actions{width:100%;justify-content:flex-start}}
+
+/* Customer onboarding workbook import preview. */
+.d-onboarding-import-dialog{width:min(720px,calc(100% - 24px))}
+.d-onboarding-import-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:16px 0}
+.d-onboarding-import-count{border:1px solid #e1e7ee;border-radius:8px;padding:12px;background:#f8fafc}
+.d-onboarding-import-count strong{display:block;font-size:22px;color:#172b46}
+.d-onboarding-import-count span{font-size:12px;color:#64748b}
+.d-onboarding-import-warnings{border:1px solid #f1d2ad;background:#fff8ef;border-radius:8px;padding:12px;margin:14px 0;color:#74400e;font-size:13px}
+.d-onboarding-import-warnings ul{margin:8px 0 0;padding-left:20px}
+.d-onboarding-import-note{font-size:12px;color:#64748b;border-top:1px solid #e1e7ee;padding-top:12px}

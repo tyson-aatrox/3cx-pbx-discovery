@@ -1,9 +1,10 @@
-import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.11';
+import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.12';
 import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.3.0';
 import {createDiscoveryFlowWorkspace} from './discovery-flow-workspace.js?v=4.9.4';
 import {renderTelephony,resetTelephonyViews} from './discovery-telephony-ui.js?v=3.4.2';
-import {renderRecords,resetRecordViews} from './discovery-record-ui.js?v=2.5.3';
-import {createProject,validateProject,parseProject,persistDraft,WORKFLOW_SECTIONS,WORKFLOW_PAGES,STATUSES,adjacentPage,withSectionStatus,withFindingOverride,withoutFindingOverride} from './project-model.js?v=4.11.0';
+import {renderRecords,resetRecordViews} from './discovery-record-ui.js?v=2.5.4';
+import {createProject,validateProject,parseProject,persistDraft,WORKFLOW_SECTIONS,WORKFLOW_PAGES,STATUSES,adjacentPage,withSectionStatus,withFindingOverride,withoutFindingOverride} from './project-model.js?v=4.12.0';
+import {parseCustomerOnboardingWorkbook,mapCustomerOnboardingData} from './customer-onboarding-import.js?v=1.0.0';
 const KEY='aatrox.discovery.preview1.draft';
 const labels={customer:'Customer details',sites:'Sites',departments:'Departments',users:'Users',handsets:'Handsets',numbers:'Phone numbers',hours:'Operating hours',callFlows:'Call flows',services:'Additional services',actions:'Outstanding actions'};
 const statusLabels={'not-started':'Not started','in-progress':'In progress','awaiting-information':'Awaiting information','complete':'Complete'};
@@ -380,7 +381,47 @@ function renderHandoverReview(c){
  transfer.append(info('Project file','Drafts are stored in this browser only, not centrally. Use synthetic data only; do not enter credentials or real customer information in this development preview. Export the original discovery JSON for backup and future deployment import.'),el('p','Export the machine-readable project using Export at the top of this page. Deployment remains disabled.'));
  c.append(transfer);
 }
-function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').disabled=editing||!adjacentPage(page,-1);$('next').disabled=editing||!adjacentPage(page,1);$('save').disabled=editing;$('saveMenuToggle').disabled=editing||!WORKFLOW_SECTIONS.includes(page);for(const option of $('saveMenu').querySelectorAll('[data-save-status]'))option.disabled=editing||!WORKFLOW_SECTIONS.includes(page);$('discoveryFlowMount').hidden=page!=='callFlows';const showProjectActions=page==='overview'||page==='review';$('projectActions').hidden=!showProjectActions;$('projectActions').parentElement.classList.toggle('d-project-header-active',showProjectActions);for(const id of ['new','import','export'])$(id).hidden=!showProjectActions;$('heading').textContent=page==='overview'?'Overview':page==='review'?'Review & export':labels[page];$('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Revision '+project.revision+(dirty?' · Unsaved changes':'');const c=$('content');c.classList.toggle('d-review-content',page==='overview');c.replaceChildren();
+function openCustomerWorkbookPreview(data){
+ const dialog=el('dialog',undefined,'d-record-dialog d-onboarding-import-dialog');
+ const error=el('p','','d-error');error.setAttribute('role','alert');
+ dialog.append(el('h2','Import customer workbook'));
+ dialog.append(el('p','The workbook has been read successfully. Review the information below before creating the Discovery project.'));
+ const counts=el('div',undefined,'d-onboarding-import-counts');
+ for(const [label,value] of [['Sites',data.counts.sites],['Departments',data.counts.departments],['Users',data.counts.users],['Departments with hours',data.counts.schedules]]){
+  const item=el('div',undefined,'d-onboarding-import-count');item.append(el('strong',String(value)),el('span',label));counts.append(item);
+ }
+ dialog.append(counts);
+ if(data.warnings.length){
+  const warnings=el('div',undefined,'d-onboarding-import-warnings');warnings.append(el('strong','To confirm during consultation'));
+  const list=el('ul');for(const warning of data.warnings)list.append(el('li',warning));warnings.append(list);dialog.append(warnings);
+ }
+ dialog.append(el('p','This creates a new Discovery project and replaces the current browser draft. Export the current draft first if you need to keep it. Call flows, routing, time zones and other technical configuration remain part of consultation.','d-onboarding-import-note'));
+ const actions=el('div',undefined,'d-dialog-actions');
+ const cancel=el('button','Cancel','d-button');cancel.type='button';cancel.onclick=()=>dialog.close();
+ const apply=el('button','Create discovery project','d-primary');apply.type='button';
+ apply.onclick=()=>{
+  try{
+   const mapped=mapCustomerOnboardingData(data),incoming=createProject();
+   if(!mapped.customer.name&&!mapped.customer.contact&&!mapped.customer.contactEmail&&!mapped.counts.sites&&!mapped.counts.departments&&!mapped.counts.users)throw Error('The workbook is blank. Enter customer details or at least one site, department or user before importing.');
+   incoming.requirements.customer=mapped.customer;
+   incoming.requirements.records=mapped.records;
+   const sections=incoming.requirements.sections;
+   if(mapped.customer.name||mapped.customer.contact||mapped.customer.contactEmail)sections.customer.status='in-progress';
+   if(mapped.records.sites.length)sections.sites.status='in-progress';
+   if(mapped.records.departments.length)sections.departments.status='in-progress';
+   if(mapped.records.users.length)sections.users.status='in-progress';
+   if(mapped.counts.schedules)sections.hours.status='in-progress';
+   if(mapped.warnings.length)sections.departments.notes=mapped.warnings.join('\n');
+   const validation=validateProject(incoming);if(validation.length)throw Error(validation.join('; '));
+   localStorage.setItem(KEY,JSON.stringify(incoming));
+   project=incoming;dirty=false;editedSections.clear();resetRecordViews();resetTelephonyViews();flowWorkspace.reset();
+   dialog.close();location.hash='overview';hash();notice('Customer workbook imported into a new Discovery project. No PBX changes made.');
+  }catch(e){error.textContent='Import could not be completed: '+e.message}
+ };
+ actions.append(cancel,apply);dialog.append(error,actions);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
+}
+function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').disabled=editing||!adjacentPage(page,-1);$('next').disabled=editing||!adjacentPage(page,1);$('save').disabled=editing;$('saveMenuToggle').disabled=editing||!WORKFLOW_SECTIONS.includes(page);for(const option of $('saveMenu').querySelectorAll('[data-save-status]'))option.disabled=editing||!WORKFLOW_SECTIONS.includes(page);$('discoveryFlowMount').hidden=page!=='callFlows';const showProjectActions=page==='overview'||page==='review';$('projectActions').hidden=!showProjectActions;$('projectActions').parentElement.classList.toggle('d-project-header-active',showProjectActions);for(const id of ['new','import','export','importCustomerWorkbook'])$(id).hidden=!showProjectActions;$('heading').textContent=page==='overview'?'Overview':page==='review'?'Review & export':labels[page];$('subtitle').textContent=(project.requirements.customer.name||'Untitled project')+' · Revision '+project.revision+(dirty?' · Unsaved changes':'');const c=$('content');c.classList.toggle('d-review-content',page==='overview');c.replaceChildren();
  if(page==='overview'){
   renderEngineeringReview(c);
  }else if(page==='review'){
@@ -389,8 +430,8 @@ function render(){renderNav();const editing=flowWorkspace.isOpen();$('back').dis
   const record=project.requirements.sections[page];c.append(info(labels[page],'Capture consultation requirements. Use the sidebar status icon to update completion. Configuration translation and deployment are not enabled.'));
   if(page==='customer'){
    const grid=el('div',undefined,'d-customer-grid');
-   for(const [k,label] of [['name','Company Name'],['reference','Project Ticket #'],['contact','Site Contact Name'],['contactNumber','Site Contact Number']]){
-    const input=el('input');input.id='customer-'+k;input.type=k==='contactNumber'?'tel':'text';input.maxLength=200;
+   for(const [k,label] of [['name','Company Name'],['reference','Project Ticket #'],['contact','Site Contact Name'],['contactNumber','Site Contact Number'],['contactEmail','Site Contact Email']]){
+    const input=el('input');input.id='customer-'+k;input.type=k==='contactNumber'?'tel':k==='contactEmail'?'email':'text';input.maxLength=200;
     input.value=project.requirements.customer[k];
     if(['name','reference'].includes(k))input.dataset.requiredField='handover';
     input.addEventListener('input',()=>{project.requirements.customer[k]=input.value;mark()});
@@ -422,4 +463,14 @@ $('new').addEventListener('click',()=>{if(!confirm('Start a new draft? This repl
 $('export').addEventListener('click',()=>{if(dirty&&!save({updateStatus:false}))return;const errors=validateProject(project);if(errors.length){notice(errors.join('; '),true);return}const url=URL.createObjectURL(new Blob([JSON.stringify(project)],{type:'application/json'}));const a=el('a');a.href=url;a.download='pbx-project-'+project.projectId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Discovery draft exported. Not deployment-ready.')});
 $('import').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',async()=>{const file=$('file').files[0];$('file').value='';if(!file)return;try{if(file.size>2097152)throw Error('File exceeds 2 MiB');const incoming=parseProject(await file.text());if(!confirm('Replace the current browser draft with this imported project?'))return;localStorage.setItem(KEY,JSON.stringify(incoming));project=incoming;resetRecordViews();resetTelephonyViews();flowWorkspace.reset();editedSections.clear();dirty=false;location.hash='overview';hash();notice('Project imported successfully. No PBX changes made.')}catch(e){notice('Import rejected: '+e.message,true)}});
+$('importCustomerWorkbook').addEventListener('click',()=>$('customerWorkbookFile').click());
+$('customerWorkbookFile').addEventListener('change',async()=>{
+ const file=$('customerWorkbookFile').files[0];$('customerWorkbookFile').value='';if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw Error('Workbook must be smaller than 5 MB.');
+  const data=await parseCustomerOnboardingWorkbook(await file.arrayBuffer());
+  if(!data.customer.name&&!data.customer.contact&&!data.customer.contactEmail&&!data.counts.sites&&!data.counts.departments&&!data.counts.users)throw Error('The workbook is blank. Enter customer details or at least one site, department or user before importing.');
+  openCustomerWorkbookPreview(data);
+ }catch(e){notice('Customer workbook import rejected: '+e.message,true)}
+});
 hash();

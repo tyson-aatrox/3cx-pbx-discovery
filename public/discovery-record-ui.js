@@ -1,11 +1,11 @@
 import {hoursEditor} from './discovery-hours-ui.js?v=2.3.1';
 import {hoursSummary} from './discovery-hours.js?v=2.3.0';
-import {RECORD_TYPES,RECORD_FIELDS,blankRecord,upsertRecord,deleteRecord,bulkUsers,bulkDeleteUsers,copySitesToDepartments,userName,addHandsets,updateUsers,importUsersCsv} from './discovery-records.js?v=2.4.0';
+import {RECORD_TYPES,RECORD_FIELDS,blankRecord,upsertRecord,deleteRecord,bulkUsers,bulkDeleteUsers,copySitesToDepartments,userName,addHandsets,updateUsers,importUsersCsv} from './discovery-records.js?v=2.5.0';
 import {supportedHandsets} from './handset-model.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
-const labels={officeHours:'Office hours',name:'Name',address:'Address',contact:'Site contact',notes:'Notes',siteId:'Site',departmentId:'Department',firstName:'First name',lastName:'Last name',email:'Email',extension:'Preferred extension',make:'Make',model:'Model',quantity:'Quantity',userId:'Assigned user'};
+const labels={officeHours:'Office hours',name:'Name',address:'Address',contact:'Site contact',notes:'Notes',siteId:'Site',departmentId:'Department',firstName:'First name',lastName:'Last name',email:'Email',mobile:'Mobile',extension:'Preferred extension',make:'Make',model:'Model',quantity:'Quantity',userId:'Assigned user'};
 const singular={sites:'site',departments:'department',users:'user',handsets:'handset'};
-const columns={sites:['name','address','contact'],departments:['name','siteId','officeHours'],users:['extension','firstName','lastName','email','siteId','departmentId'],handsets:['make','model','quantity','userId']};
+const columns={sites:['name','address','contact'],departments:['name','siteId','officeHours'],users:['extension','firstName','lastName','email','mobile','siteId','departmentId'],handsets:['make','model','quantity','userId']};
 const refs={siteId:'sites',departmentId:'departments',userId:'users'};
 const nameOf=(type,r)=>type==='users'?userName(r):r.name;
 const viewState=Object.fromEntries(RECORD_TYPES.map(k=>[k,{query:'',page:0}]));
@@ -75,7 +75,7 @@ function edit(records,type,row,commit){
    let input;
    if(refs[key])input=selectRef(records,key,draft[key]);
    else if(key==='notes'){input=el('textarea');input.maxLength=2000;input.value=draft[key]}
-   else{input=el('input');input.value=draft[key];input.maxLength=200;if(key==='email')input.type='email';if(key==='quantity'){input.type='number';input.min=1;input.max=1000;input.step=1;input.required=true}}
+   else{input=el('input');input.value=draft[key];input.maxLength=200;if(key==='email')input.type='email';if(key==='mobile')input.type='tel';if(key==='quantity'){input.type='number';input.min=1;input.max=1000;input.step=1;input.required=true}}
    if(type==='handsets'&&key==='userId'){input.required=true;input.setAttribute('aria-required','true')}
    if(key==='name'&&['sites','departments'].includes(type))input.dataset.requiredField='record';
    if(type==='users'&&['firstName','lastName'].includes(key))input.dataset.requiredField='one-name';
@@ -96,8 +96,8 @@ function bulk(records,commit){
 }
 function csvImport(records,commit){
  openDialog('Import users from CSV',form=>{
-  form.append(el('p','CSV headings: First name, Last name, Email, Extension. Email and Extension are optional. Maximum 250 rows.'));
-  const sample=button('Download CSV template',()=>{const u=URL.createObjectURL(new Blob(['First name,Last name,Email,Extension\r\n'],{type:'text/csv'}));const a=el('a');a.href=u;a.download='discovery-users-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});form.append(sample);
+  form.append(el('p','CSV headings: First name, Last name, Email, Mobile, Extension. Email, Mobile and Extension are optional. Maximum 250 rows.'));
+  const sample=button('Download CSV template',()=>{const u=URL.createObjectURL(new Blob(['First name,Last name,Email,Mobile,Extension\r\n'],{type:'text/csv'}));const a=el('a');a.href=u;a.download='discovery-users-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});form.append(sample);
   const file=el('input');file.type='file';file.accept='.csv,text/csv';file.required=true;
   const site=selectRef(records,'siteId',''),dept=selectRef(records,'departmentId','');
   let raw=null,readError='',generation=0;
@@ -109,8 +109,8 @@ function csvImport(records,commit){
 function addUsers(records,count,commit){
  openDialog('Add '+(count===1?'user':count+' users'),form=>{
   const grid=el('div',undefined,'d-record-table-wrap'),table=el('table',undefined,'d-record-table'),head=el('tr');
-  for(const key of ['extension','firstName','lastName','email']){const th=el('th',labels[key]);if(['firstName','lastName'].includes(key))th.dataset.requiredLabel='one-name';head.append(th)}const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody'),rows=[];
-  for(let n=0;n<count;n++){const tr=el('tr'),inputs={};for(const key of ['extension','firstName','lastName','email']){const td=el('td'),input=el('input');input.maxLength=200;input.setAttribute('aria-label','User '+(n+1)+' '+labels[key]);if(key==='email')input.type='email';td.append(input);tr.append(td);inputs[key]=input}body.append(tr);rows.push(inputs)}
+  for(const key of ['extension','firstName','lastName','email','mobile']){const th=el('th',labels[key]);if(['firstName','lastName'].includes(key))th.dataset.requiredLabel='one-name';head.append(th)}const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody'),rows=[];
+  for(let n=0;n<count;n++){const tr=el('tr'),inputs={};for(const key of ['extension','firstName','lastName','email','mobile']){const td=el('td'),input=el('input');input.maxLength=200;input.setAttribute('aria-label','User '+(n+1)+' '+labels[key]);if(key==='email')input.type='email';if(key==='mobile')input.type='tel';td.append(input);tr.append(td);inputs[key]=input}body.append(tr);rows.push(inputs)}
   table.append(body);grid.append(table);const site=selectRef(records,'siteId',''),dept=selectRef(records,'departmentId','');const assignments=el('div',undefined,'d-user-assignments');assignments.append(wrap('Site',site),wrap('Department',dept));form.append(grid,el('p','* At least one of First name or Last name is required for each user entered.','d-required-note'),assignments);
   return ()=>{let next=records;for(const inputs of rows){const data=Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value.trim()]));if(!Object.values(data).some(Boolean))continue;next=upsertRecord(next,'users',{...blankRecord('users'),...data,siteId:site.value,departmentId:dept.value})}if(next===records)throw Error('Enter at least one user');return next};
  },commit);
@@ -151,7 +151,7 @@ export function renderRecords(container,records,type,commit,notify){
      const td=el('td');
      if(type==='users'){
       const input=refs[key]?selectRef(records,key,row[key]):el('input');
-      if(!refs[key]){input.value=row[key];input.maxLength=200;if(key==='email')input.type='email'}
+      if(!refs[key]){input.value=row[key];input.maxLength=200;if(key==='email')input.type='email';if(key==='mobile')input.type='tel'}
       input.setAttribute('aria-label',userName(row)+' '+labels[key]);
       input.addEventListener('change',()=>{const current=records.users.find(u=>u.id===row.id);try{const next=upsertRecord(records,'users',{...current,[key]:input.value.trim()});commit(next,false);records=next;input.value=next.users.find(u=>u.id===row.id)[key]}catch(e){input.value=current[key];notify('Change rejected: '+e.message,true)}});
       td.append(input);

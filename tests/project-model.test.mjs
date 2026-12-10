@@ -13,31 +13,39 @@ test('reject invalid revision and timestamp',()=>{const p=make();p.revision=0;as
 
 test('customer contact number preserves formatting and ticket reference across save and import',()=>{
  const p=make();
- p.requirements.customer={name:'Example Company',reference:'PRJ-00123',contact:'Site Contact',contactNumber:'+61 8 5550 0100'};
+ p.requirements.customer={name:'Example Company',reference:'PRJ-00123',contact:'Site Contact',contactNumber:'+61 8 5550 0100',contactEmail:'site@example.com'};
  const q=parseProject(JSON.stringify(revise(p,'2026-12-04T02:01:00.000Z')));
  assert.deepEqual(q.requirements.customer,p.requirements.customer);
- assert.equal(q.schemaVersion,16);
+ assert.equal(q.schemaVersion,17);
 });
 test('v12 customer fields migrate without changing existing details, flows or revision',()=>{
  const p=make();p.schemaVersion=12;delete p.review;
  p.requirements.customer={name:'Existing Company',reference:'00042',contact:'Existing Contact'};
  const q=parseProject(JSON.stringify(p));
- assert.deepEqual(q.requirements.customer,{...p.requirements.customer,contactNumber:''});
- assert.equal(q.schemaVersion,16);assert.equal(q.revision,p.revision);
+ assert.deepEqual(q.requirements.customer,{...p.requirements.customer,contactNumber:'',contactEmail:''});
+ assert.equal(q.schemaVersion,17);assert.equal(q.revision,p.revision);
  assert.deepEqual(q.requirements.callFlows,p.requirements.callFlows);
 });
-test('v13 rejects malformed contact number and unknown customer keys',()=>{
+test('v17 rejects malformed contact details and unknown customer keys',()=>{
  const p=make();p.requirements.customer.contactNumber=1234;assert.throws(()=>parseProject(JSON.stringify(p)));
  p.requirements.customer.contactNumber='x'.repeat(201);assert.throws(()=>parseProject(JSON.stringify(p)));
+ p.requirements.customer.contactNumber='';p.requirements.customer.contactEmail='not-an-email';assert.throws(()=>parseProject(JSON.stringify(p)));
  delete p.requirements.customer.contactNumber;assert.throws(()=>parseProject(JSON.stringify(p)));
 });
 
-test('v15 projects migrate to v16 with an empty blocker-override collection',()=>{
- const p=make();p.schemaVersion=15;delete p.review;
+test('v15 projects migrate to v17 with an empty blocker-override collection',()=>{
+ const p=make();p.schemaVersion=15;delete p.review;delete p.requirements.customer.contactEmail;
  const q=parseProject(JSON.stringify(p));
- assert.equal(q.schemaVersion,16);assert.deepEqual(q.review,{overrides:[]});
+ assert.equal(q.schemaVersion,17);assert.deepEqual(q.review,{overrides:[]});
  assert.equal(q.projectId,p.projectId);assert.equal(q.revision,p.revision);
 });
+test('v16 projects migrate to v17 while preserving review data and adding optional contact and mobile fields',()=>{
+ const p=make();p.schemaVersion=16;delete p.requirements.customer.contactEmail;
+ p.requirements.records.users.push({id:'00000000-0000-4000-8000-000000000001',firstName:'Alex',lastName:'Example',email:'alex@example.com',extension:'101',siteId:'',departmentId:'',notes:''});
+ const q=parseProject(JSON.stringify(p));
+ assert.equal(q.schemaVersion,17);assert.equal(q.requirements.customer.contactEmail,'');
+ assert.equal(q.requirements.records.users[0].mobile,'');assert.deepEqual(q.review,p.review);
+};
 test('blocker overrides require a valid finding, reason and timestamp and round-trip in project JSON',()=>{
  const p=make(),finding={severity:'blocker',section:'customer',subject:'Company Name',message:'Not provided.'};
  const next=withFindingOverride(p,finding,'Customer confirmed this is not required.','2026-12-06T01:00:00.000Z');

@@ -1,8 +1,8 @@
 import {blankFlows,validateFlows,flowHandoffIssues} from './discovery-flow-model.js?v=4.9.0';
 import {blankTelephony,validateTelephony,migrateTelephonyV4} from './discovery-telephony.js?v=3.1.0';
 import {blankHours} from './discovery-hours.js?v=2.3.0';
-import {emptyRecords,validateRecords} from './discovery-records.js?v=2.4.0';
-export const VERSION=16;
+import {emptyRecords,validateRecords} from './discovery-records.js?v=2.5.0';
+export const VERSION=17;
 export const SECTIONS=['customer','sites','departments','users','handsets','numbers','hours','callFlows','services','actions'];
 export const WORKFLOW_SECTIONS=SECTIONS.filter(k=>k!=='hours');
 export const WORKFLOW_PAGES=['overview',...WORKFLOW_SECTIONS,'review'];
@@ -15,7 +15,7 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab]
 const date=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
 export function findingKey(f){return JSON.stringify([f.severity,f.section,f.subject,f.message])}
 export function createProject(id=crypto.randomUUID(),now=new Date().toISOString()){
- return {format:'aatrox.pbx-project',schemaVersion:VERSION,projectId:id,revision:1,createdAt:now,updatedAt:now,status:'draft',platform:'3cx',requirements:{customer:{name:'',reference:'',contact:'',contactNumber:''},sections:Object.fromEntries(SECTIONS.map(s=>[s,{status:'not-started',notes:''}])),records:emptyRecords(),telephony:blankTelephony(),callFlows:blankFlows()},configuration:{...Object.fromEntries(COLLECTIONS.map(k=>[k,[]]))},handoff:{state:'not-ready',deploymentPermitted:false},review:{overrides:[]}};
+ return {format:'aatrox.pbx-project',schemaVersion:VERSION,projectId:id,revision:1,createdAt:now,updatedAt:now,status:'draft',platform:'3cx',requirements:{customer:{name:'',reference:'',contact:'',contactNumber:'',contactEmail:''},sections:Object.fromEntries(SECTIONS.map(s=>[s,{status:'not-started',notes:''}])),records:emptyRecords(),telephony:blankTelephony(),callFlows:blankFlows()},configuration:{...Object.fromEntries(COLLECTIONS.map(k=>[k,[]]))},handoff:{state:'not-ready',deploymentPermitted:false},review:{overrides:[]}};
 }
 function validateVersion(p,version){
  const errors=[];
@@ -50,7 +50,9 @@ function validateVersion(p,version){
  else{
   const {customer,sections}=p.requirements;
   if(version>=2){const recordErrors=validateRecords(p.requirements.records,version);errors.push(...recordErrors);if(version>=4&&!recordErrors.length){const telErrors=validateTelephony(p.requirements.telephony,p.requirements.records,version);errors.push(...telErrors);if(version>=6&&!telErrors.length)errors.push(...validateFlows(p.requirements.callFlows,p.requirements.records,p.requirements.telephony,version))}}
-  if(!exact(customer,version>=13?['name','reference','contact','contactNumber']:['name','reference','contact'])||!Object.values(customer).every(v=>text(v,200)))errors.push('Invalid customer details');
+  const customerFields=version>=17?['name','reference','contact','contactNumber','contactEmail']:version>=13?['name','reference','contact','contactNumber']:['name','reference','contact'];
+  if(!exact(customer,customerFields)||!Object.values(customer).every(v=>text(v,200)))errors.push('Invalid customer details');
+  else if(customer.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.contactEmail))errors.push('Invalid customer contact email');
   if(!exact(sections,SECTIONS))errors.push('Invalid consultation sections');
   else for(const s of SECTIONS){const a=sections[s];if(!exact(a,['status','notes'])||!STATUSES.includes(a.status)||!text(a.notes))errors.push('Invalid section: '+s);}
  }
@@ -61,11 +63,13 @@ export function validateProject(p){return validateVersion(p,VERSION)}
 export function parseProject(raw){
  if(!text(raw,2097152)||new TextEncoder().encode(raw).length>2097152)throw Error('Project must be JSON, maximum 2 MiB');
  let p;try{p=JSON.parse(raw)}catch{throw Error('Invalid JSON')}
- if([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].includes(p?.schemaVersion)){
+ if([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(p?.schemaVersion)){
   const v=p.schemaVersion,oldErrors=validateVersion(p,v);if(oldErrors.length)throw Error(oldErrors.join('; '));
   const records=v===1?emptyRecords():p.requirements.records;
   if(v<3)records.departments=records.departments.map(d=>({...d,officeHours:blankHours()}));
-  p={...p,schemaVersion:VERSION,review:{overrides:[]},requirements:{...p.requirements,customer:v>=13?p.requirements.customer:{...p.requirements.customer,contactNumber:''},records,telephony:v===4?migrateTelephonyV4(p.requirements.telephony):v>=5?p.requirements.telephony:blankTelephony(),callFlows:v>=6?p.requirements.callFlows:blankFlows()}};
+  if(v<17)records.users=records.users.map(user=>({...user,mobile:''}));
+  const customer=v>=13?{...p.requirements.customer,contactEmail:''}:{...p.requirements.customer,contactNumber:'',contactEmail:''};
+  p={...p,schemaVersion:VERSION,review:v>=16?p.review:{overrides:[]},requirements:{...p.requirements,customer,records,telephony:v===4?migrateTelephonyV4(p.requirements.telephony):v>=5?p.requirements.telephony:blankTelephony(),callFlows:v>=6?p.requirements.callFlows:blankFlows()}};
  }
  const errors=validateProject(p);if(errors.length)throw Error(errors.join('; '));return p;
 }
