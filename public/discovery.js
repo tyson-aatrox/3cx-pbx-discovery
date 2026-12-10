@@ -1,4 +1,4 @@
-import {renderBLF,renderBLFAssignments} from './discovery-blf-ui.js?v=1.3.0';
+import {renderBLF,renderBLFAssignments} from './discovery-blf-ui.js?v=1.4.0';
 import {createOnboardingUserReview} from './customer-onboarding-review.js?v=1.0.0';
 import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.13';
 import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.3.2';

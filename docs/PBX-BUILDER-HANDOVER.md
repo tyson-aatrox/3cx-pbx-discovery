@@ -43,3 +43,7 @@ The BLF template editor now uses flat, consistent button styling and a compact p
 ## Preview 5.1.31: BLF editor typography and key removal
 
 Restored one point of type size across the BLF editor controls, fields, labels, pagination and key descriptions. Explicit grid placement keeps key numbers, names and destinations aligned and prevents the Unassigned label from truncating. Added a distinct Remove key action alongside Clear key: clearing leaves the selected physical position empty; removing shifts later assignments forward and leaves the final physical position empty, preserving fixed handset capacity. Logical softclient/unverified key lists shrink on removal and retain one empty entry when the last key is removed. Pagination remains unchanged.
+
+## Preview 5.1.32: BLF key type labels and theme shadow reset
+
+BLF preview tiles now show the actual 3CX key type as the single-line primary label (for example BLF, Speed Dial, Shared Park or Change Status), with the assigned user/extension, number, park slot or status on a separate secondary line. The full text is retained in the tile title and accessible label. A higher-specificity dialog-scoped button reset removes native appearance, box shadows, filters and text shadows from default, hover, active and focus states without removing keyboard focus-visible outlines. Existing pagination, key removal and template schema remain unchanged.

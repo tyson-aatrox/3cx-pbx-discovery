@@ -1,9 +1,17 @@
 import {supportedHandsets} from './handset-model.js';
-import {layouts,keyTypes,blankTemplate,emptyKey,createKey,assignBLF,compatibility,keyDisplay,keyDestination,removeKey} from './discovery-blf.js';
+import {layouts,keyTypes,blankTemplate,emptyKey,createKey,assignBLF,compatibility,keyDestination,removeKey} from './discovery-blf.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(label,action,cls='d-button')=>{const b=el('button',label,cls);b.type='button';b.onclick=action;return b};
 const field=(label,input,cls='')=>{const w=el('label',undefined,'d-field'+(cls?' '+cls:''));w.append(el('span',label),input);return w};
 const userName=u=>[u.firstName,u.lastName].filter(Boolean).join(' ')+(u.extension?' · '+u.extension:'');
+const keyTypeLabel=k=>k.type==='None'?'Unassigned':k.type;
+function keyButtonDetail(k,records){
+ if(['BLF','Speed Dial'].includes(k.type)){const u=records.users.find(u=>u.id===k.userId);return u?userName(u):''}
+ if(k.type==='Custom Speed Dial')return [[k.firstName,k.lastName].filter(Boolean).join(' '),k.number].filter(Boolean).join(' · ');
+ if(k.type==='Shared Park')return k.slot||'';
+ if(k.type==='Change Status')return k.status||'';
+ return '';
+}
 function select(options,value){const s=el('select');for(const [v,label] of options){const o=el('option',label);o.value=v;s.append(o)}s.value=value;return s}
 function modal(title){const d=el('dialog',undefined,'d-record-dialog d-blf-dialog');d.append(el('h2',title));document.body.append(d);d.addEventListener('close',()=>d.remove());return d}
 function applySafely(error,fn){try{fn()}catch(e){error.textContent=e.message}}
@@ -47,8 +55,9 @@ export function renderBLF(container,project,commit,notify){
    if(pages>1){const nav=el('div',undefined,'d-blf-page-nav'),label=el('span','Page','d-blf-page-label'),bar=el('div',undefined,'d-blf-pages');for(let i=0;i<pages;i++){const tab=button(String(i+1),()=>{page=i;selected=Math.min(i*perPage,t.keys.length-1);draw()},'d-blf-page'+(i===page?' active':''));tab.setAttribute('aria-label','Page '+(i+1));if(i===page)tab.setAttribute('aria-current','page');bar.append(tab)}nav.append(label,bar);visual.append(nav)}
    const grid=el('div',undefined,'d-blf-keygrid');const start=page*perPage,end=Math.min(slots,(page+1)*perPage);
    for(let i=start;i<end;i++){
-    const k=t.keys[i]||emptyKey(),label=keyDisplay(k,records),b=button('',()=>{selected=i;draw()},'d-blf-key'+(i===selected?' selected':''));
-    const destination=keyDestination(k,records);
+    const k=t.keys[i]||emptyKey(),label=keyTypeLabel(k),destination=keyButtonDetail(k,records),b=button('',()=>{selected=i;draw()},'d-blf-key'+(i===selected?' selected':''));
+    b.title=[label,destination].filter(Boolean).join(' · ');
+    b.setAttribute('aria-label','Key '+(i+1)+': '+b.title);
     b.append(el('span',String(i+1).padStart(2,'0'),'d-blf-key-number'),el('strong',label,'d-blf-key-label'+(destination?'':' solo')));
     if(destination)b.append(el('span',destination,'d-blf-key-destination'));
     grid.append(b);
@@ -57,7 +66,7 @@ export function renderBLF(container,project,commit,notify){
    if(!capacity&&t.keys.length<100)visual.append(button('Add BLF key',()=>{t.keys.push(emptyKey());selected=t.keys.length-1;page=Math.floor(selected/perPage);draw()},'d-button'));
    if(selected>=t.keys.length)return;
    const k=t.keys[selected],type=select(keyTypes.map(x=>[x,x]),k.type),config=el('div',undefined,'d-blf-key-config');
-   const refreshPreview=()=>{const active=visual.querySelector('.d-blf-key.selected');if(active){const label=active.querySelector('.d-blf-key-label'),dest=keyDestination(k,records);label.textContent=keyDisplay(k,records);label.classList.toggle('solo',!dest);let sub=active.querySelector('.d-blf-key-destination');if(dest&&!sub){sub=el('span',dest,'d-blf-key-destination');active.append(sub)}else if(dest&&sub)sub.textContent=dest;else if(sub)sub.remove()}};
+   const refreshPreview=()=>{const active=visual.querySelector('.d-blf-key.selected');if(active){const label=active.querySelector('.d-blf-key-label'),dest=keyButtonDetail(k,records),typeLabel=keyTypeLabel(k);label.textContent=typeLabel;label.classList.toggle('solo',!dest);active.title=[typeLabel,dest].filter(Boolean).join(' · ');active.setAttribute('aria-label','Key '+(selected+1)+': '+active.title);let sub=active.querySelector('.d-blf-key-destination');if(dest&&!sub){sub=el('span',dest,'d-blf-key-destination');active.append(sub)}else if(dest&&sub)sub.textContent=dest;else if(sub)sub.remove()}};
    editor.append(el('h3','Key '+String(selected+1).padStart(2,'0')),config);
    config.append(field('Type',type,'d-blf-type-field'));
    type.onchange=()=>{t.keys[selected]=createKey(type.value);draw()};

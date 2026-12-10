@@ -105,11 +105,14 @@ test('BLF editor preview follows the selected handset and only exposes type-spec
  assert.match(ui,/d-blf-page-nav/);
  assert.match(ui,/d-blf-key-config-three/);
  assert.match(ui,/d-blf-key-label.*solo/);
+ assert.match(ui,/const keyTypeLabel=k=>k\.type==='None'\?'Unassigned':k\.type/);
+ assert.match(ui,/keyButtonDetail\(k,records\)/);
+ assert.match(ui,/setAttribute\('aria-label','Key '/);
 });
 
 test('BLF editor uses flat, consistent buttons and compact responsive field groups',()=>{
  const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
- const blfCss=css.slice(css.indexOf('/* Preview 5.1.31'));
+ const blfCss=css.slice(css.indexOf('/* Preview 5.1.32'));
  assert.match(blfCss,/\.d-blf-dialog button\s*\{[^}]*appearance:none[^}]*box-shadow:none!important/s);
  assert.match(blfCss,/\.d-blf-page\s*\{[^}]*border-radius:5px/s);
  assert.match(blfCss,/\.d-blf-key-config\s*\{[^}]*grid-template-columns:minmax\(130px,\.65fr\)/s);
@@ -145,8 +148,25 @@ test('BLF editor exposes separate clear and remove actions and restores typograp
  assert.match(ui,/d-blf-workspace/);
  assert.match(ui,/removeKey\(t,selected\)/);
  assert.match(ui,/button\('Clear key'/);
- const blfCss=css.slice(css.indexOf('/* Preview 5.1.31'));
+ const blfCss=css.slice(css.indexOf('/* Preview 5.1.32'));
  assert.match(blfCss,/font-size:13px;font-weight:600;line-height:1\.25/);
  assert.match(blfCss,/\.d-blf-key-label\.solo\{grid-column:2;grid-row:1 \/ span 2/);
  assert.match(blfCss,/\.d-blf-workspace \.d-record-table\{font-size:13px\}/);
+});
+
+test('BLF dialog overrides theme button shadows in all interaction states',()=>{
+ const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
+ const rules=css.slice(css.indexOf('/* Strong, late-cascade reset for every BLF dialog button'));
+ assert.match(rules,/body\.pbx-live-shell dialog\.d-blf-dialog :is\(button,\.d-button,\.d-primary\)\s*\{[^}]*box-shadow:none!important/s);
+ assert.match(rules,/:hover[^]*:active[^]*:focus-visible/s);
+ assert.match(rules,/appearance:none!important/);
+ assert.match(rules,/filter:none!important/);
+ assert.match(rules,/white-space:nowrap/);
+});
+test('BLF preview button labels use key type and keep the destination separate',()=>{
+ const ui=readFileSync(new URL('../public/discovery-blf-ui.js',import.meta.url),'utf8');
+ assert.match(ui,/const keyTypeLabel=k=>k\.type==='None'\?'Unassigned':k\.type/);
+ assert.match(ui,/function keyButtonDetail\(k,records\)/);
+ assert.match(ui,/b\.append\(el\('span',String\(i\+1\)\.padStart\(2,'0'\),'d-blf-key-number'\),el\('strong',label,'d-blf-key-label'/);
+ assert.match(ui,/el\('span',destination,'d-blf-key-destination'\)/);
 });

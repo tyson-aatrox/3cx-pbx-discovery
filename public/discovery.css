@@ -394,7 +394,7 @@ html[data-pbx-theme="dark"] .d-onboarding-import-warnings{background:var(--disco
 .d-blf-unverified{font-size:12px;color:var(--discovery-muted,#64748b);margin-top:8px}
 @media(max-width:640px){.d-blf-keygrid{grid-template-columns:1fr}.d-blf-bank-heading{align-items:flex-start;flex-direction:column}}
 
-/* Preview 5.1.31 — refined BLF typography, key removal and key-bank alignment. */
+/* Preview 5.1.32 — remove theme button effects and show BLF key types clearly. */
 .d-blf-dialog{width:min(840px,calc(100% - 32px));max-height:min(88vh,780px);padding:20px 22px}
 .d-blf-dialog h2{margin-bottom:10px}
 .d-blf-dialog button{
@@ -466,3 +466,39 @@ html[data-pbx-theme="dark"] .d-onboarding-import-warnings{background:var(--disco
 .d-blf-workspace .d-record-table select{font-size:14px}
 .d-blf-workspace>h2{font-size:19px}
 .d-blf-workspace>p{font-size:14px}
+
+/* Strong, late-cascade reset for every BLF dialog button and interaction state. */
+body.pbx-live-shell dialog.d-blf-dialog :is(button,.d-button,.d-primary){
+ appearance:none!important;
+ -webkit-appearance:none!important;
+ box-shadow:none!important;
+ filter:none!important;
+ text-shadow:none!important;
+ background-image:none!important;
+ transform:none!important;
+}
+body.pbx-live-shell dialog.d-blf-dialog :is(button,.d-button,.d-primary):hover,
+body.pbx-live-shell dialog.d-blf-dialog :is(button,.d-button,.d-primary):active,
+body.pbx-live-shell dialog.d-blf-dialog :is(button,.d-button,.d-primary):focus,
+body.pbx-live-shell dialog.d-blf-dialog :is(button,.d-button,.d-primary):focus-visible{
+ box-shadow:none!important;
+ filter:none!important;
+ text-shadow:none!important;
+}
+body.pbx-live-shell dialog.d-blf-dialog :is(button,.d-button,.d-primary):focus:not(:focus-visible){outline:none!important}
+body.pbx-live-shell dialog.d-blf-dialog .d-blf-key-label{
+ display:block;
+ min-width:0;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ line-height:1.25;
+}
+body.pbx-live-shell dialog.d-blf-dialog .d-blf-key-destination{
+ display:block;
+ min-width:0;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ line-height:1.2;
+}
