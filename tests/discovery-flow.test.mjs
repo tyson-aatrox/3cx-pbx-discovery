@@ -14,7 +14,7 @@ function fixture(){
 }
 test('v5 project migration retains existing records, DIDs, ports and call flow consultation notes',()=>{
  const p=createProject(id(99));const {r,t}=fixture();p.schemaVersion=5;delete p.review;delete p.requirements.customer.contactNumber;delete p.requirements.callFlows;p.requirements.records=r;p.requirements.telephony=t;p.requirements.sections.callFlows.notes='Legacy note';
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements.records,r);assert.deepEqual(q.requirements.telephony,t);assert.deepEqual(q.requirements.callFlows,[]);assert.equal(q.requirements.sections.callFlows.notes,'Legacy note');
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.records,r);assert.deepEqual(q.requirements.telephony,t);assert.deepEqual(q.requirements.callFlows,[]);assert.equal(q.requirements.sections.callFlows.notes,'Legacy note');
 });
 test('existing discovery department and user are actual Live Builder library components',()=>{
  const {r}=fixture(),g=discoveryGraph(r),entries=componentLibrary(g,new Map(),'');
@@ -115,7 +115,7 @@ test('importing a component onto an empty canvas assigns first entry atomically'
 test('schema v6 migration preserves populated flow and rejects missing legacy entry',()=>{
  const {r,t}=fixture(),p=createProject(id(99));p.requirements.records=r;p.requirements.telephony=t;
  const f=makeFlow(r,{name:'Existing',kind:'ivrs',didIds:[id(3)]},id(31));f.doc.nodes[0].row={};p.requirements.callFlows=[f];p.schemaVersion=6;delete p.review;delete p.requirements.customer.contactNumber;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements.callFlows,[f]);
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.callFlows,[f]);
  p.requirements.callFlows[0].entryId='';assert.throws(()=>parseProject(JSON.stringify(p)),/missing entry/);
 });
 test('optional entry does not permit dangling assigned entry references',()=>{
@@ -165,7 +165,7 @@ test('schema v7 flow migration retains unlinked drafts and legacy department ref
  const {r,t}=fixture(),p=createProject(id(99));p.requirements.records=r;p.requirements.telephony=t;
  const a=makeFlow(r,{name:'Old imported',existingId:'department:'+id(1)},id(40)),b=makeFlow(r,{name:'Old draft',kind:'departments'},id(41));
  p.requirements.callFlows=[a,b];p.schemaVersion=7;delete p.review;delete p.requirements.customer.contactNumber;const q=parseProject(JSON.stringify(p));
- assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements.callFlows,p.requirements.callFlows);
+ assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.callFlows,p.requirements.callFlows);
  assert.deepEqual(handoffReport(q).issues,['Old draft: Old draft department not linked']);
  const invalid=structuredClone(q);invalid.requirements.callFlows[1].doc.nodes[0].row={departmentId:id(1),secret:'x'};
  assert.ok(validateProject(invalid).length);
@@ -300,7 +300,7 @@ test('schema v8 projects migrate without rewriting legacy IVR nodes or routes',(
  const f=makeFlow(r,{name:'Legacy IVR',kind:'ivrs'},id(88));f.doc.nodes[0].row={};
  p.requirements.callFlows=[f];p.schemaVersion=8;delete p.review;delete p.requirements.customer.contactNumber;
  const q=parseProject(JSON.stringify(p));
- assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements.callFlows,[f]);
+ assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.callFlows,[f]);
 });
 test('schema v9 rejects malformed Digital Receptionist settings and accepts legacy empty IVR rows',()=>{
  const {r,t}=fixture(),p=createProject(id(99));p.requirements.records=r;p.requirements.telephony=t;

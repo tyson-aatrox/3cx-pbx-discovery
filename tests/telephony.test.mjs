@@ -13,7 +13,7 @@ const fixtures=()=>{
 };
 test('v3 migration preserves complete customer, records, statuses and legacy notes',()=>{
  const p=createProject(id(99));p.schemaVersion=3;delete p.review;delete p.requirements.customer.contactNumber;delete p.requirements.callFlows;delete p.requirements.telephony;const {r}=fixtures();p.requirements.records=r;p.requirements.sections.numbers.notes='Customer to confirm numbers';p.requirements.sections.departments.status='complete';p.revision=7;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements.records,r);assert.deepEqual(q.requirements.sections,p.requirements.sections);assert.equal(q.revision,7);assert.equal(q.projectId,p.projectId);assert.deepEqual(q.requirements.telephony,blankTelephony());
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.records,r);assert.deepEqual(q.requirements.sections,p.requirements.sections);assert.equal(q.revision,7);assert.equal(q.projectId,p.projectId);assert.deepEqual(q.requirements.telephony,blankTelephony());
 });
 test('national and international AU numbers compare canonically, national format stored',()=>{
  assert.equal(numberKey('+61 (8) 5550-0100'),'0855500100');assert.equal(numberKey('0061 8 5550 0100'),'0855500100');assert.equal(numberKey('08 5550 0100'),'0855500100');

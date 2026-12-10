@@ -64,7 +64,7 @@ test('Unlinked user placeholders remain saveable with handoff warnings; v13 migr
  const {r,t,f,h,user,g}=fixture(),p=createProject(id(99));
  p.requirements.customer.contactNumber='+61 8 5550 0100';p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[{...f,doc:h.doc}];
  p.schemaVersion=13;delete p.review;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements,p.requirements);
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements,p.requirements);
  assert.ok(handoffReport(q).issues.some(e=>e.includes('user not linked')));
  q.requirements.callFlows[0].doc=configureUser(h.doc,user,id(1),'','',g);
  assert.deepEqual(validateProject(q),[]);assert.deepEqual(parseProject(JSON.stringify(q)),q);

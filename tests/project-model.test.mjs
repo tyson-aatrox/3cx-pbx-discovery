@@ -45,7 +45,7 @@ test('v16 projects migrate to v17 while preserving review data and adding option
  const q=parseProject(JSON.stringify(p));
  assert.equal(q.schemaVersion,17);assert.equal(q.requirements.customer.contactEmail,'');
  assert.equal(q.requirements.records.users[0].mobile,'');assert.deepEqual(q.review,p.review);
-};
+});
 test('blocker overrides require a valid finding, reason and timestamp and round-trip in project JSON',()=>{
  const p=make(),finding={severity:'blocker',section:'customer',subject:'Company Name',message:'Not provided.'};
  const next=withFindingOverride(p,finding,'Customer confirmed this is not required.','2026-12-06T01:00:00.000Z');

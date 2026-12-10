@@ -56,5 +56,5 @@ test('v14 prompt placeholders migrate without changing routes or contact number'
  const {p,f,h}=fixture();p.schemaVersion=14;delete p.review;p.requirements.customer.contactNumber='000 123';
  const doc=h.doc;doc.nodes[0].row={};p.requirements.callFlows=[{...f,doc}];
  const q=parseProject(JSON.stringify(p));
- assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements,p.requirements);
+ assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements,p.requirements);
 });

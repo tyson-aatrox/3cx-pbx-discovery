@@ -47,7 +47,7 @@ test('Paging membership references remain strictly validated on project load',()
 test('v11 legacy paging placeholder migrates unchanged and can be configured',()=>{
  const {r,t,f,data,g}=fixture(),p=createProject(id(99));f.doc.nodes[0].row={};
  p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];p.schemaVersion=11;delete p.review;delete p.requirements.customer.contactNumber;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,16);assert.deepEqual(q.requirements.callFlows,[f]);
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,17);assert.deepEqual(q.requirements.callFlows,[f]);
  q.requirements.callFlows[0].doc=configureRingGroup(f.doc,f.entryId,data,g);assert.deepEqual(validateProject(q),[]);
 });
 test('Paging review flags missing members and department, not mandatory no-answer routing',()=>{
