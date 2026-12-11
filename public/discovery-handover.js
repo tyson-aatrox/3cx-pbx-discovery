@@ -1,12 +1,11 @@
 import {renderHandoverDiagram} from './discovery-handover-diagram.js?v=5.1.5';
 // Explicit audience allowlists. Reports are standalone, inert HTML; no external assets or scripts.
-import {engineeringReview} from './engineering-handoff.js?v=5.3.0';
+import {engineeringReview} from './engineering-handoff.js?v=5.4.0';
 import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES} from './discovery-flow-model.js?v=4.9.0';
 import {blockTypes,slot} from './live-flow-draft-model.js?v=discovery4.8.0';
-import {userName,effectiveSite} from './discovery-records.js?v=2.5.0';
+import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
 import {DAYS} from './discovery-hours.js?v=2.3.0';
 import {keyDisplay,keyDestination} from './discovery-blf.js';
-import {PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.2.0';
 const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const val=v=>v==null||v===''?'Not specified':typeof v==='boolean'?(v?'Yes':'No'):String(v);
 const status={'complete':'Complete','in-progress':'In progress','awaiting-information':'Awaiting information','not-started':'Not started'};
@@ -37,7 +36,7 @@ export function buildHandover(project,audience){
  const report=engineeringReview(project);
  if(!report.valid)throw Error('Resolve project validation errors before generating a handover.');
  const internal=audience==='engineering',r=project.requirements,{customer,records,telephony,callFlows,sections}=r;
- const {dids,ports}=telephony,graph=discoveryGraph(records);
+ const {dids}=telephony,graph=discoveryGraph(records);
  const site=id=>records.sites.find(s=>s.id===id)?.name||'Not assigned',dept=id=>records.departments.find(d=>d.id===id)?.name||'Not assigned',user=id=>{const u=records.users.find(u=>u.id===id);return u?userName(u)+(u.extension?' ('+u.extension+')':''):'Not assigned'};
  const did=id=>dids.find(d=>d.id===id)?.number||'Unallocated new number';
  const mapped=new Map(callFlows.flatMap(f=>f.didIds.map(id=>[id,f.name])));
@@ -46,12 +45,12 @@ export function buildHandover(project,audience){
  parts.push('<header><div class="brand">AATROX COMMUNICATIONS</div><h1>'+e(title)+'</h1><p class="company">'+e(customer.name||'Company not specified')+'</p><p class="meta">Project ticket: '+e(val(customer.reference))+' · Discovery revision '+e(project.revision)+'</p><p class="state">'+(internal?'INTERNAL ENGINEERING DOCUMENT':'FOR CUSTOMER REVIEW')+' · DISCOVERY REQUIREMENTS</p></header>');
  parts.push('<div class="notice">'+e(internal?'Engineering requirements only. Validate against the target PBX and applicable edition before deployment. Deployment is not authorised by this document.':'This document describes the proposed phone system based on discovery. It is for review and confirmation, not evidence that the system has been deployed or accepted.')+'</div>');
  if(internal)parts.push(section('Project identity',fields([['Project ID',project.projectId],['Schema version',project.schemaVersion],['Last saved (UTC)',project.updatedAt],['Engineering handoff',report.ready?(report.overrides?'Ready for engineering review with accepted exceptions':'Ready for engineering review'):'Requires attention'],['Handoff blockers',report.blockers],['Accepted blocker overrides',report.overrides],['Engineering review items',report.reviewItems],['Deployment permitted','No']])));
- parts.push(section('Customer and scope',fields([['Company',customer.name],['Project ticket',customer.reference],['Site contact',customer.contact],['Site contact number',customer.contactNumber],['Site contact email',customer.contactEmail],['Sites',report.summary.sites],['Departments',report.summary.departments],['Users',report.summary.users],['Handsets',report.summary.handsets],['Phone numbers',report.summary.dids],['Ports',report.summary.ports],['Call flows',report.summary.flows]])));
+ parts.push(section('Customer and scope',fields([['Company',customer.name],['Project ticket',customer.reference],['Site contact',customer.contact],['Site contact number',customer.contactNumber],['Site contact email',customer.contactEmail],['Sites',report.summary.sites],['Departments',report.summary.departments],['Users',report.summary.users],['Handsets',report.summary.handsets],['Phone numbers',report.summary.dids],['Call flows',report.summary.flows]])));
  parts.push(section('Consultation status',table(['Section','Status'],report.sections.map(s=>[sectionLabels[s.key],status[s.status]]))));
  parts.push(section('Sites',table(internal?['Site','Address','Contact','Notes']:['Site','Address'],records.sites.map(s=>internal?[s.name,s.address,s.contact,s.notes]:[s.name,s.address]))));
  let departments='';
  for(const d of records.departments){
-  departments+='<h3>'+e(d.name)+'</h3>'+fields([['Site',site(d.siteId)],['Time zone',d.officeHours.timezone||'To be confirmed / inherited']]);
+  departments+='<h3>'+e(d.name)+'</h3>'+fields([['Time zone',d.officeHours.timezone||'To be confirmed / inherited']]);
   departments+=table(['Day','Office hours','Break'],DAYS.map(([key,label])=>{const day=d.officeHours.days[key];return [label,day.status==='open'?day.OfficeStart+' – '+day.OfficeEnd:day.status==='closed'?'Closed':'To be confirmed',day.BreakStart?day.BreakStart+' – '+day.BreakEnd:'None documented']}));
   if(internal&&d.notes)departments+=para(d.notes);
  }
@@ -59,15 +58,10 @@ export function buildHandover(project,audience){
  parts.push(section('Users and extensions',table(internal?['User','Extension','Email','Mobile','Department','Site','Notes']:['User','Extension','Department','Site'],records.users.map(u=>{const shared=[userName(u),u.extension||'To be allocated'];return internal?[...shared,u.email,u.mobile,dept(u.departmentId),site(effectiveSite(records,u)),u.notes]:[...shared,dept(u.departmentId),site(effectiveSite(records,u))]}))));
  parts.push(section('Handsets',table(internal?['Make','Model','Qty','Assigned user','Notes']:['Make','Model','Qty','Assigned user'],records.handsets.map(h=>[h.make,h.model,h.quantity,user(h.userId),...(internal?[h.notes]:[])]))));
  parts.push(section('Phone numbers',table(internal?['Number','Requirement','Main','Outbound caller ID','Call flow','Documented destination','Department','Site','Purpose']:['Number','Requirement','Main','Outbound caller ID','Call flow'],dids.map(d=>[d.number||'To be allocated',reqLabel[d.requirement],d.main,d.outboundCallerId,mapped.get(d.id)||'To be confirmed',...(internal?[d.destination,dept(d.departmentId),site(d.siteId),d.purpose]:[])]))));
- let portContent='';
- for(const p of ports){
-  portContent+='<h3>'+e(p.name)+'</h3>'+fields([['Numbers',p.didIds.map(did).join(', ')],['Preferred date',p.preferredDate||'To be confirmed'],['Method',p.method==='unknown'?'To be confirmed':p.method],...(internal?[['Port type',PORT_TYPE_LABELS[p.type]],['Provider',p.provider],['Account number',p.accountNumber],['Account holder',p.accountHolder],['Service address',p.serviceAddress],['Dependencies',p.dependencies]]:[])]);
- }
  if(r.blf.templates.length){
   const content=r.blf.templates.map(t=>section(t.name,para((t.make==='Softclient'?'Softclient Only':t.make+' '+t.model)+' · Assigned to: '+(r.blf.assignments.filter(a=>a.templateId===t.id).map(a=>user(a.userId)).join(', ')||'None'))+table(['Key','Type','Display','Destination'],t.keys.map((k,i)=>[i+1,k.type,keyDisplay(k,records),keyDestination(k,records)])))).join('');
   parts.push(section('BLF templates',content));
  }
- parts.push(section('Porting requirements',portContent||para('No ports documented.')));
  let flows='';
  for(const [index,f] of callFlows.entries()){
   const doc=refreshReferences(f.doc,graph),nodes=new Map(doc.nodes.map(n=>[n.id,n]));
@@ -123,7 +117,7 @@ export function handoverEmailDraft(project,audience){
    '',
    'Please find attached the engineering handover for '+company+'.',
    '',
-   'The document contains the technical requirements, porting details, call-flow diagrams and routing, internal consultation notes, and outstanding engineering findings. Please review unresolved blockers and accepted exceptions before deployment.',
+   'The document contains the technical requirements, phone number requirements, call-flow diagrams and routing, internal consultation notes, and outstanding engineering findings. Please review unresolved blockers and accepted exceptions before deployment.',
    '',
    'Regards,',
    'Aatrox Communications'
