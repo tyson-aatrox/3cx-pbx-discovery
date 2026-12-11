@@ -1,18 +1,16 @@
-import {blankDid,blankPort,putTelephony,removeTelephony,addNumbers,bulkEditDids as applyBulkEditDids,expandNumberRange,parseNumberList,numberKey,PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.2.0';
+import {blankDid,putInventoryDid,removeInventoryDids,addNumbers,bulkEditDids as applyBulkEditDids,expandNumberRange,parseNumberList,numberKey} from './discovery-telephony.js?v=3.3.0';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const requirementLabels={unknown:'Not specified',port:'Port',retain:'Retain',new:'New number'};
-const methodLabels={unknown:'Not specified',together:'All together',staged:'Staged migration'};
-const views={dids:{query:'',page:0,filter:''},ports:{query:'',page:0}};
-let active='dids';
+const views={dids:{query:'',page:0,filter:''}};
 const selectedDids=new Set();
-export function resetTelephonyViews(){active='dids';selectedDids.clear();for(const v of Object.values(views)){v.query='';v.page=0}views.dids.filter=''}
+export function resetTelephonyViews(){selectedDids.clear();for(const v of Object.values(views)){v.query='';v.page=0}views.dids.filter=''}
 function button(label,fn,cls='d-button'){const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b}
 function iconButton(label,path,fn,cls=''){const b=button('',fn,'d-record-icon '+cls);b.setAttribute('aria-label',label);b.title=label;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.append(svg);return b}
 const pencil='m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',trash='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7';
 function field(label,control,wide=false){const w=el('label',undefined,'d-field'+(wide?' d-full-field':''));w.append(el('span',label),control);return w}
 function input(value='',max=200,type='text'){const i=el('input');i.type=type;i.value=value;i.maxLength=max;return i}
 function select(options,value=''){const s=el('select');for(const [key,label] of Object.entries(options)){const o=el('option',label);o.value=key;s.append(o)}s.value=value;return s}
-function refSelect(records,type,value=''){const options={'':'Not specified'};for(const r of records[type])options[r.id]=r.name+(type==='departments'&&r.siteId?' · '+(records.sites.find(s=>s.id===r.siteId)?.name||''):'');return select(options,value)}
+function refSelect(records,type,value=''){const options={'':'Not specified'};for(const r of records[type])options[r.id]=r.name;return select(options,value)}
 function info(label,help){const d=el('details',undefined,'d-info'),s=el('summary','i');s.setAttribute('aria-label',label);d.append(s,el('p',help));return d}
 function checkbox(label,value){const l=el('label',undefined,'d-tel-check'),i=el('input');i.type='checkbox';i.checked=value;l.append(i,document.createTextNode(label));return [l,i]}
 function dialog(title,build,apply){
@@ -26,6 +24,8 @@ function didFields(parent,records,draft,batch=false){
  if(!batch){const n=input(draft.number,40,'tel');n.placeholder='Not allocated for new number';n.addEventListener('blur',()=>{if(n.value.trim())try{n.value=numberKey(n.value)}catch{}});add('number','Phone number',n)}
  const requirement=select(requirementLabels,draft.requirement);requirement.dataset.requiredField='handover';add('requirement','Requirement',requirement);
  if(!batch){const sync=()=>{if(requirement.value==='new')delete controls.number.dataset.requiredField;else controls.number.dataset.requiredField='record'};requirement.addEventListener('change',sync);sync();}
+ add('purpose','Description',input(draft.purpose),true);
+ add('siteId','Site (planning)',refSelect(records,'sites',draft.siteId));
  add('departmentId','Department',refSelect(records,'departments',draft.departmentId));
  add('destination','Intended destination',input(draft.destination),true);
  const checks=el('div',undefined,'d-full-field d-tel-flags');
@@ -34,7 +34,7 @@ function didFields(parent,records,draft,batch=false){
  return ()=>Object.fromEntries(Object.entries(controls).map(([k,i])=>[k,i.type==='checkbox'?i.checked:i.value.trim()]));
 }
 function editDid(t,records,row,commit){
- dialog(row?'Edit number':'Add number',f=>{const draft=row?structuredClone(row):blankDid();const read=didFields(f,records,draft);return ()=>{const next={...draft,...read()};if(next.departmentId!==draft.departmentId&&next.siteId){const site=records.departments.find(d=>d.id===next.departmentId)?.siteId;if(site&&site!==next.siteId)next.siteId=site}return next}},v=>commit(putTelephony(t,records,'dids',v)));
+ dialog(row?'Edit number':'Add number',f=>{const draft=row?structuredClone(row):blankDid();const read=didFields(f,records,draft);return ()=>({...draft,...read()})},v=>commit(putInventoryDid(t,records,v)));
 }
 function batchDids(t,records,mode,commit){
  dialog(mode==='range'?'Add number range':'Import numbers',f=>{
@@ -55,58 +55,28 @@ function batchDids(t,records,mode,commit){
 }
 function bulkEditDids(t,records,ids,commit){
  dialog('Bulk edit '+ids.length+' phone numbers',f=>{
-  const grid=el('div',undefined,'d-editor-grid'),department=select({'__unchanged':'No change','':'Unassigned',...Object.fromEntries(records.departments.map(d=>[d.id,d.name+(d.siteId?' · '+(records.sites.find(s=>s.id===d.siteId)?.name||''):'')]))},'__unchanged');
+  const grid=el('div',undefined,'d-editor-grid'),department=select({'__unchanged':'No change','':'Unassigned',...Object.fromEntries(records.departments.map(d=>[d.id,d.name]))},'__unchanged');
   const requirement=select({'__unchanged':'No change',...requirementLabels},'__unchanged');
-  grid.append(field('Department',department),field('Requirement',requirement));f.append(grid);
-  const portWrap=el('div',undefined,'d-bulk-port-field'),portOptions={'':'Leave unassigned'};
-  for(const port of t.ports)portOptions[port.id]=port.name+' · '+PORT_TYPE_LABELS[port.type];
-  const port=select(portOptions,'');
-  portWrap.append(field('Port',port),el('p',t.ports.length?'Choose an existing port to assign all selected numbers. Leave blank to keep them unassigned.':'No existing ports are available. Create a port under Porting requirements; these numbers will remain unassigned.','d-bulk-port-help'));
-  port.disabled=!t.ports.length;portWrap.hidden=true;f.append(portWrap);
-  requirement.addEventListener('change',()=>{portWrap.hidden=requirement.value!=='port'});
+  const site=select({'__unchanged':'No change','':'Unassigned',...Object.fromEntries(records.sites.map(s=>[s.id,s.name]))},'__unchanged');
+  grid.append(field('Site (planning)',site),field('Department',department),field('Requirement',requirement));f.append(grid);
   f.append(el('p','Only the fields changed above will be applied. Existing values are retained for fields set to No change.','d-bulk-edit-note'));
-  return ()=>{const changes={};if(department.value!=='__unchanged')changes.departmentId=department.value;if(requirement.value!=='__unchanged'){changes.requirement=requirement.value;if(requirement.value==='port')changes.portId=port.value}if(!Object.keys(changes).length)throw Error('Choose a department or requirement to update.');return changes};
+  return ()=>{const changes={};if(site.value!=='__unchanged')changes.siteId=site.value;if(department.value!=='__unchanged')changes.departmentId=department.value;if(requirement.value!=='__unchanged')changes.requirement=requirement.value;if(!Object.keys(changes).length)throw Error('Choose a site, department or requirement to update.');return changes};
  },changes=>{
   const next=applyBulkEditDids(t,records,ids,changes),previous=[...selectedDids];selectedDids.clear();
   try{commit(next)}catch(e){for(const id of previous)selectedDids.add(id);throw e}
  });
 }
-function editPort(t,records,row,commit){
- dialog(row?'Edit port':'Add port',f=>{
-  const draft=row?structuredClone(row):blankPort(),grid=el('div',undefined,'d-editor-grid'),controls={};f.append(grid);
-  for(const [k,label,max] of [['name','Port name',200],['provider','Current provider',200],['accountNumber','Account number',200],['accountHolder','Account holder',200],['serviceAddress','Service address',500]]){
-   const i=input(draft[k],max);if(k==='name')i.required=true;controls[k]=i;grid.append(field(label,i,k==='serviceAddress'));
-  }
-  controls.type=select(PORT_TYPE_LABELS,draft.type);grid.append(field('Porting type',controls.type));
-  controls.preferredDate=input(draft.preferredDate,10,'date');grid.append(field('Preferred porting date',controls.preferredDate));
-  controls.method=select(methodLabels,draft.method);grid.append(field('Porting method',controls.method));
-  controls.dependencies=el('textarea');controls.dependencies.value=draft.dependencies;controls.dependencies.maxLength=2000;controls.dependencies.rows=3;grid.append(field('Associated services / dependencies',controls.dependencies,true));
-  const own=new Set(draft.didIds),reserved=new Map();
-  for(const g of t.ports)if(g.id!==draft.id)for(const id of g.didIds)reserved.set(id,g.name);
-  const portDids=t.dids.filter(d=>d.requirement==='port'&&d.number),chosen=new Set(own);
-  const selection=el('section',undefined,'d-port-selection'),title=el('h3','Numbers to port'),toolbar=el('div',undefined,'d-record-toolbar'),search=input('',200,'search'),list=el('div',undefined,'d-port-list'),count=el('span',undefined,'d-port-count');
-  title.dataset.requiredLabel='handover';search.placeholder='Search numbers';search.setAttribute('aria-label','Search numbers to port');
-  function filtered(){const q=search.value.trim().toLowerCase();return portDids.filter(d=>(d.number+' '+d.destination).toLowerCase().includes(q))}
-  function draw(){list.replaceChildren();count.textContent=chosen.size+' selected';const rows=filtered();
-   if(!rows.length)list.append(el('p',portDids.length?'No matching numbers':'No numbers marked Port. Add them in DID management first.','d-empty'));
-   for(const d of rows){const label=d.number+(d.destination?' · '+d.destination:'')+(reserved.has(d.id)?' · Assigned to '+reserved.get(d.id):'');const [l,c]=checkbox(label,chosen.has(d.id));c.disabled=reserved.has(d.id);c.addEventListener('change',()=>{c.checked?chosen.add(d.id):chosen.delete(d.id);count.textContent=chosen.size+' selected'});list.append(l)}
-  }
-  toolbar.append(search,button('Select all matching',()=>{for(const d of filtered())if(!reserved.has(d.id))chosen.add(d.id);draw()}),button('Clear selection',()=>{chosen.clear();draw()}));search.addEventListener('input',draw);selection.append(title,toolbar,list,count);f.append(selection);draw();
-  return ()=>({...draft,...Object.fromEntries(Object.entries(controls).map(([k,i])=>[k,i.value.trim()])),didIds:[...chosen]});
- },v=>commit(putTelephony(t,records,'ports',v)));
-}
 export function renderTelephony(container,t,records,commit,notify,review={}){
- const root=el('section',undefined,'d-telephony'),tabs=el('div',undefined,'d-tel-tabs'),content=el('div');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Phone number management');
+ const root=el('section',undefined,'d-telephony'),content=el('div');
  function render(){
-  tabs.replaceChildren();content.replaceChildren();
-  for(const [type,label] of [['dids','DID management'],['ports','Porting requirements']]){
-   const b=button(label,()=>{active=type;render()},'d-tel-tab');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(type===active));tabs.append(b);
-  }
-  const type=active,v=views[type],isDid=type==='dids',shell=el('section',undefined,'d-records'),toolbar=el('div',undefined,'d-record-toolbar'),search=input(v.query,200,'search');
-  search.placeholder=isDid?'Search numbers':'Search ports';search.setAttribute('aria-label',search.placeholder);
+  content.replaceChildren();
+  const summary=el('div',undefined,'d-number-summary');
+  for(const [label,count] of [['Total',t.dids.length],['Port',t.dids.filter(d=>d.requirement==='port').length],['Retain',t.dids.filter(d=>d.requirement==='retain').length],['New',t.dids.filter(d=>d.requirement==='new').length],['Undecided',t.dids.filter(d=>d.requirement==='unknown').length]]){const item=el('div');item.append(el('span',label),el('strong',String(count)));summary.append(item)}
+  content.append(summary);
+  const type='dids',v=views[type],isDid=true,shell=el('section',undefined,'d-records'),toolbar=el('div',undefined,'d-record-toolbar'),search=input(v.query,200,'search');
+  search.placeholder='Search numbers';search.setAttribute('aria-label',search.placeholder);
   toolbar.append(search);let filter;
   if(isDid){filter=select({'':'All requirements',...requirementLabels},v.filter);filter.setAttribute('aria-label','Filter requirement');toolbar.append(filter,button('Import CSV',()=>batchDids(t,records,'csv',commit)),button('Add range',()=>batchDids(t,records,'range',commit)),button('Add number',()=>editDid(t,records,null,commit),'d-primary'))}
-  else toolbar.append(button('Add port',()=>editPort(t,records,null,commit),'d-primary'));
   const reviewBar=el('div',undefined,'d-tel-review-bar'),selectionBar=el('div',undefined,'d-bulk-selection');
   const numberFindings=(review.findings||[]).filter(f=>f.section==='numbers'&&f.severity==='blocker'&&f.subject!=='Consultation status');
   const activeFindings=numberFindings.filter(f=>!f.overridden),acceptedFindings=numberFindings.filter(f=>f.overridden);
@@ -117,9 +87,9 @@ export function renderTelephony(container,t,records,commit,notify,review={}){
   else reviewBar.append(el('span','No outstanding Phone Numbers blockers.','d-tel-review-summary d-tel-review-summary-clear'));
   const tableWrap=el('div',undefined,'d-record-table-wrap'),pager=el('div',undefined,'d-record-pager');shell.append(toolbar,reviewBar,selectionBar,tableWrap,pager);content.append(shell);
   const dept=id=>records.departments.find(r=>r.id===id)?.name||'—';
-  const groupFor=id=>t.ports.find(g=>g.didIds.includes(id))?.name||'—';
-  const columns=isDid?['Phone number','Department','Requirement','Destination','Main','Caller ID','Port','Review status']:['Port','Porting type','Provider','Account holder','Numbers','Preferred date','Method','Review status'];
-  function cells(r){return isDid?[r.number||'Not allocated',dept(r.departmentId),requirementLabels[r.requirement],r.destination||'—',r.main?'Yes':'—',r.outboundCallerId?'Yes':'—',groupFor(r.id)]:[r.name,PORT_TYPE_LABELS[r.type],r.provider||'—',r.accountHolder||'—',String(r.didIds.length),r.preferredDate||'—',methodLabels[r.method]]}
+  const site=id=>records.sites.find(r=>r.id===id)?.name||'—';
+  const columns=['Phone number','Description','Site','Department','Requirement','Destination','Main','Caller ID','Review status'];
+  function cells(r){return [r.number||'Not allocated',r.purpose||'—',site(r.siteId),dept(r.departmentId),requirementLabels[r.requirement],r.destination||'—',r.main?'Yes':'—',r.outboundCallerId?'Yes':'—']}
   function reviewCell(entityType,entityId){
    const td=el('td',undefined,'d-tel-review-cell'),items=(review.findings||[]).filter(f=>f.entityType===entityType&&f.entityId===entityId&&f.severity==='blocker');
    if(!items.length){td.append(el('span','—','d-tel-review-empty'));return td}
@@ -177,9 +147,9 @@ export function renderTelephony(container,t,records,commit,notify,review={}){
      const tr=el('tr');
      if(isDid){const [selectLabel,selectRow]=checkbox('Select '+(r.number||'unallocated number'),selectedDids.has(r.id));selectRow.dataset.didSelectId=r.id;selectRow.setAttribute('aria-label','Select '+(r.number||'unallocated number'));selectRow.addEventListener('change',()=>{selectRow.checked?selectedDids.add(r.id):selectedDids.delete(r.id);draw()});const td=el('td',undefined,'d-tel-select-cell');td.append(selectLabel);tr.append(td)}
      for(const c of cells(r))tr.append(el('td',c));
-     tr.append(reviewCell(isDid?'did':'port',r.id));
+     tr.append(reviewCell('did',r.id));
      const actions=el('td',undefined,'d-record-actions'),group=el('div',undefined,'d-row-actions');
-     group.append(iconButton('Edit',pencil,()=>isDid?editDid(t,records,r,commit):editPort(t,records,r,commit)),iconButton('Delete',trash,()=>{if(!confirm(isDid?'Delete this number?':'Delete this port? Its numbers will remain in DID management.'))return;try{commit(removeTelephony(t,records,type,[r.id]))}catch(e){notify('Cannot delete: '+e.message,true)}},'d-delete'));actions.append(group);tr.append(actions);body.append(tr);
+     group.append(iconButton('Edit',pencil,()=>editDid(t,records,r,commit)),iconButton('Delete',trash,()=>{if(!confirm('Delete this number?'))return;try{commit(removeInventoryDids(t,records,[r.id]))}catch(e){notify('Cannot delete: '+e.message,true)}},'d-delete'));actions.append(group);tr.append(actions);body.append(tr);
     }
     table.append(body);tableWrap.append(table);
    }
@@ -187,8 +157,6 @@ export function renderTelephony(container,t,records,commit,notify,review={}){
   }
   search.addEventListener('input',()=>{v.query=search.value;v.page=0;draw()});if(filter)filter.addEventListener('change',()=>{v.filter=filter.value;v.page=0;draw()});
   draw();
-  const total=t.dids.filter(d=>d.requirement==='port').length,assigned=t.ports.reduce((sum,g)=>sum+g.didIds.length,0);
-  if(!isDid)content.append(el('p',assigned+' of '+total+' numbers marked Port assigned to ports.','d-tel-summary'));
  }
- root.append(tabs,content);container.append(root);render();
+ root.append(content);container.append(root);render();
 }
