@@ -50,7 +50,7 @@ test('Review density overrides do not alter other consultation content; empty no
 
 test('Sidebar status changes persist immediately and explicit save status choices apply to the current section',()=>{
  assert.ok(js.includes("persistProject(candidate,{updateStatus:false,current:null,edited:[...editedSections],changed:dirty||candidate!==project,redraw:false,message:'Stage status saved.'"));
- assert.ok(js.includes("function saveAndSetAs(value)"));assert.ok(js.includes("discovery-record-ui.js?v=2.5.4"));
+ assert.ok(js.includes("function saveAndSetAs(value)"));assert.ok(js.includes("discovery-record-ui.js?v=2.6.0"));
  assert.ok(js.includes("withSectionStatus(project,page,value)"));
  assert.ok(js.includes("$('save').addEventListener('click',()=>save({updateStatus:false}))"));
  assert.ok(js.includes("data-save-status"));

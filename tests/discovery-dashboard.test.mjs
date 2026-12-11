@@ -32,7 +32,7 @@ test('Dashboard uses real completion, blocker, review and scope counts',()=>{
  p.requirements.sections.sites.status='in-progress';
  p.requirements.sections.users.status='awaiting-information';
  const r=engineeringReview(p),{find}=render(p),metrics=find('d-handoff-metric');
- assert.equal(metrics.length,11);
+ assert.equal(metrics.length,10);
  assert.equal(metrics[0].children[1].textContent,'11%');
  assert.equal(metrics[0].dataset.tone,'green');
  assert.equal(metrics[1].children[1].textContent,r.blockers);

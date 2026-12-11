@@ -191,9 +191,7 @@ export async function parseCustomerOnboardingWorkbook(input) {
     if (!name && !siteName) continue;
     if (!name) throw new Error('Departments row ' + row + ': Department Name is required when a site is entered.');
     if (name.length > 200 || siteName.length > 200) throw new Error('Departments row ' + row + ': each field must be 200 characters or fewer.');
-    const site = siteName ? siteByName.get(norm(siteName)) : null;
-    if (siteName && !site) throw new Error('Departments row ' + row + ': site "' + siteName + '" does not match a name on the Sites worksheet.');
-    const key = norm(name) + '|    const key = norm(name);
+    const key = norm(name);
     if (departmentKeys.has(key)) throw new Error('Departments row ' + row + ': "' + name + '" is duplicated. Department names must be unique.');
     departmentKeys.add(key);
     const department = { name, siteName: '', key: norm(name), officeHours: blankHours() };

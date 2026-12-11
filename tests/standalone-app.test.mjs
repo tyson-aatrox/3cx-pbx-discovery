@@ -12,7 +12,7 @@ test('Standalone Discovery opens directly and does not link back to PBX Builder 
  assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.32</title>'));
  assert.ok(html.includes('PBX DISCOVERY'));
  assert.ok(!html.includes('Operating modes'));
- assert.ok(html.includes('discovery.js?v=5.1.32'));
+ assert.ok(html.includes('discovery.js?v=5.2.0'));
 });
 
 test('AWS preview server exposes only health and static GET/HEAD handling, with no PBX write endpoints',()=>{

@@ -133,15 +133,15 @@ test('Section completion gates and finding override controls are wired into the 
  assert.match(js,/pruneInactiveOverrides/);
 });
 
-test('Phone number and port blockers carry stable source-record references for table indicators',()=>{
+test('Undecided numbers carry stable source-record references; obsolete ports do not block',()=>{
  const p=complete(),r=p.requirements.records;
- const did={...blankDid(),number:'0855500199',requirement:'port'};
+ const did={...blankDid(),number:'0855500199',requirement:'unknown'};
  p.requirements.telephony=putTelephony(p.requirements.telephony,r,'dids',did);
  const port={...blankPort(),name:'Orphan port'};
  p.requirements.telephony=putTelephony(p.requirements.telephony,r,'ports',port);
  const report=engineeringReview(p);
  const didFinding=report.findings.find(f=>f.severity==='blocker'&&f.entityType==='did'&&f.entityId===did.id);
  const portFinding=report.findings.find(f=>f.severity==='blocker'&&f.entityType==='port'&&f.entityId===port.id);
- assert.ok(didFinding);assert.match(didFinding.message,/no associated port/);
- assert.ok(portFinding);assert.match(portFinding.message,/no assigned numbers/);
+ assert.ok(didFinding);assert.match(didFinding.message,/Confirm Port, Retain or New/);
+ assert.equal(portFinding,undefined);
 });
