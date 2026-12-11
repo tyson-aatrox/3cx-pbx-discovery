@@ -41,8 +41,8 @@ test('batch add is atomic and duplicate detection covers aliases and existing ro
  assert.equal(result.dids.length,4);assert.equal(result.dids[2].siteId,id(1));assert.throws(()=>addNumbers(t,r,['0855500102','+61855500100'],{},()=>id(n++)),/duplicate/);assert.equal(t.dids.length,2);
  assert.throws(()=>addNumbers(t,r,['0855500102','+61855500102'],{},()=>id(n++)),/duplicate/);
 });
-test('site and department references and cross-site conflict checked; deletion blocked by project validation',()=>{
- const {r,t}=fixtures();assert.throws(()=>putTelephony(t,r,'dids',{...t.dids[0],siteId:id(2)}),/conflicts/);
+test('site and department references are independent; deletion blocked by project validation',()=>{
+ const {r,t}=fixtures();assert.equal(putTelephony(t,r,'dids',{...t.dids[0],siteId:id(2)}).dids[0].siteId,id(2));
  assert.throws(()=>putTelephony(t,r,'dids',{...t.dids[0],departmentId:id(50)}),/does not exist/);
  const p=createProject(id(99));p.requirements.records=deleteRecord(r,'departments',id(3));p.requirements.telephony=t;assert.ok(validateProject(p).some(e=>e.includes('department does not exist')));
 });
@@ -73,6 +73,7 @@ test('bulk edit atomically updates selected department, site and requirement whi
  const {r,t}=fixtures(),result=bulkEditDids(t,r,[id(4),id(5)],{departmentId:id(3),requirement:'retain'});
  assert.equal(result.dids.find(d=>d.id===id(4)).departmentId,id(3));
  assert.equal(result.dids.find(d=>d.id===id(4)).siteId,id(1));
+ assert.equal(result.dids.find(d=>d.id===id(5)).siteId,'');
  assert.equal(result.dids.find(d=>d.id===id(4)).requirement,'retain');
  assert.equal(result.dids.find(d=>d.id===id(4)).main,true);
  assert.equal(result.dids.find(d=>d.id===id(4)).outboundCallerId,true);
