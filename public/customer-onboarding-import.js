@@ -179,7 +179,7 @@ export async function parseCustomerOnboardingWorkbook(input) {
     if (name.length > 200 || values.some(value => value.length > 200)) throw new Error('Sites row ' + row + ': each field must be 200 characters or fewer.');
     if (state && !STATES.has(state.toUpperCase())) throw new Error('Sites row ' + row + ': select a valid Australian state or territory.');
     const key = norm(name);
-    if (siteByName.has(key)) throw new Error('Sites row ' + row + ': "' + name + '" is duplicated. Each site needs a unique name so departments and users can be matched correctly.');
+    if (siteByName.has(key)) throw new Error('Sites row ' + row + ': "' + name + '" is duplicated. Each site needs a unique name so users can be matched correctly.');
     const address = [street, suburb, [state.toUpperCase(), postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     const site = { name, address, key };
     sites.push(site); siteByName.set(key, site);
@@ -191,12 +191,10 @@ export async function parseCustomerOnboardingWorkbook(input) {
     if (!name && !siteName) continue;
     if (!name) throw new Error('Departments row ' + row + ': Department Name is required when a site is entered.');
     if (name.length > 200 || siteName.length > 200) throw new Error('Departments row ' + row + ': each field must be 200 characters or fewer.');
-    const site = siteName ? siteByName.get(norm(siteName)) : null;
-    if (siteName && !site) throw new Error('Departments row ' + row + ': site "' + siteName + '" does not match a name on the Sites worksheet.');
-    const key = norm(name) + '|' + (site?.key || '');
-    if (departmentKeys.has(key)) throw new Error('Departments row ' + row + ': "' + name + '" is duplicated for this site.');
+    const key = norm(name);
+    if (departmentKeys.has(key)) throw new Error('Departments row ' + row + ': "' + name + '" is duplicated. Department names must be unique.');
     departmentKeys.add(key);
-    const department = { name, siteName: site?.name || '', key: norm(name), officeHours: blankHours() };
+    const department = { name, siteName: '', key: norm(name), officeHours: blankHours() };
     departments.push(department);
     if (!departmentsByName.has(department.key)) departmentsByName.set(department.key, []);
     departmentsByName.get(department.key).push(department);
@@ -248,16 +246,8 @@ export async function parseCustomerOnboardingWorkbook(input) {
     if (departmentName) {
       const matches = departmentsByName.get(norm(departmentName)) || [];
       if (!matches.length) throw new Error('Users row ' + row + ': department "' + departmentName + '" was not found on the Departments worksheet.');
-      if (site) {
-        const exactSite = matches.filter(item => norm(item.siteName) === site.key);
-        const shared = matches.filter(item => !item.siteName);
-        if (exactSite.length === 1) department = exactSite[0];
-        else if (exactSite.length > 1) throw new Error('Users row ' + row + ': department "' + departmentName + '" is ambiguous for site "' + siteName + '".');
-        else if (shared.length === 1) department = shared[0];
-        else if (matches.length === 1 && !matches[0].siteName) department = matches[0];
-        else throw new Error('Users row ' + row + ': department "' + departmentName + '" does not match site "' + siteName + '".');
-      } else if (matches.length === 1) department = matches[0];
-      else throw new Error('Users row ' + row + ': department "' + departmentName + '" is used at multiple sites. Select the user\'s site to identify the correct department.');
+      if(matches.length!==1)throw new Error('Users row '+row+': department name is ambiguous.');
+      department=matches[0];
     }
     users.push({ firstName, lastName, email, mobile, extension, siteName: site?.name || '', departmentName: department?.name || '', departmentSiteName: department?.siteName || '' });
   }
@@ -278,18 +268,18 @@ export function mapCustomerOnboardingData(data, { idFactory = () => crypto.rando
     records.sites.push({ id, name: site.name, address: site.address, contact: '', notes: '' });
   }
   for (const department of data.departments) {
-    const id = idFactory(), siteId = department.siteName ? siteIds.get(norm(department.siteName)) || '' : '';
-    const key = norm(department.name) + '|' + norm(department.siteName);
+    const id = idFactory(), siteId = ''; // Legacy field retained for schema 19 only.
+    const key = norm(department.name);
     departmentIds.set(key, id);
     records.departments.push({ id, name: department.name, siteId, notes: '', officeHours: structuredClone(department.officeHours || blankHours()) });
   }
   for (const user of data.users) {
     const siteId = user.siteName ? siteIds.get(norm(user.siteName)) || '' : '';
-    const departmentKey = norm(user.departmentName) + '|' + norm(user.departmentSiteName);
+    const departmentKey = norm(user.departmentName);
     let departmentId = user.departmentName ? departmentIds.get(departmentKey) || '' : '';
     if (user.departmentName && !departmentId) {
       const candidates = data.departments.filter(item => norm(item.name) === norm(user.departmentName));
-      if (candidates.length === 1) departmentId = departmentIds.get(norm(candidates[0].name) + '|' + norm(candidates[0].siteName)) || '';
+      if (candidates.length === 1) departmentId = departmentIds.get(norm(candidates[0].name)) || '';
     }
     if (user.departmentName && !departmentId) throw new Error('Could not match user "' + [user.firstName, user.lastName].filter(Boolean).join(' ') + '" to department "' + user.departmentName + '".');
     records.users.push({ id: idFactory(), firstName: user.firstName, lastName: user.lastName, email: user.email, mobile: user.mobile, extension: user.extension, siteId, departmentId, notes: '' });

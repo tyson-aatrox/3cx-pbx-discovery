@@ -32,11 +32,11 @@ test('Customer handover includes proposed scope and actual routing but excludes 
  for(const term of ['PRIVATE_','private@example.test',p.projectId,'Engineering findings','Account number','Component ID'])assert.ok(!html.includes(term),term);
  assert.match(html,/not evidence that the system has been deployed or accepted/);
 });
-test('Engineering document includes detailed notes, carrier information, prompt reference, linked details and findings',()=>{
+test('Engineering document includes detailed notes and requirements, excluding obsolete carrier information',()=>{
  const p=fixture(),before=structuredClone(p),{html,filename}=buildHandover(p,'engineering');
  assert.equal(filename,'Example-Company-engineering-handover-r1.html');
- for(const term of ['PRIVATE_SITE_NOTE','PRIVATE_DEPT_NOTE','PRIVATE_USER_NOTE','PRIVATE_HANDSET_NOTE','PRIVATE_ACCOUNT','PRIVATE_CARRIER','PRIVATE_HOLDER','PRIVATE_SERVICE_ADDRESS','PRIVATE_DEPENDENCY','PRIVATE_DESTINATION','PRIVATE_PURPOSE','PRIVATE_SERVICES','PRIVATE_ACTIONS','PRIVATE_AUDIO.wav','private@example.test',p.projectId,'Engineering findings','Deployment permitted','INTERNAL ENGINEERING DOCUMENT'])assert.ok(html.includes(term),term);
- for(const term of ['Component ID','Linked record','Unassigned outputs'])assert.ok(!html.includes(term),term);
+ for(const term of ['PRIVATE_SITE_NOTE','PRIVATE_DEPT_NOTE','PRIVATE_USER_NOTE','PRIVATE_HANDSET_NOTE','PRIVATE_DESTINATION','PRIVATE_PURPOSE','PRIVATE_SERVICES','PRIVATE_ACTIONS','PRIVATE_AUDIO.wav','private@example.test',p.projectId,'Engineering findings','Deployment permitted','INTERNAL ENGINEERING DOCUMENT'])assert.ok(html.includes(term),term);
+ for(const term of ['Component ID','Linked record','Unassigned outputs','PRIVATE_ACCOUNT','PRIVATE_CARRIER','PRIVATE_HOLDER','PRIVATE_SERVICE_ADDRESS','PRIVATE_DEPENDENCY','Porting requirements'])assert.ok(!html.includes(term),term);
  assert.deepEqual(p,before);
 });
 test('Reports escape all supplied content, contain no executable scripts and retain offline print styling',()=>{
@@ -141,7 +141,7 @@ test('Customer and engineering handover email drafts are audience-specific witho
  assert.match(customer.body,/proposed scope.*call-flow diagrams/i);
  assert.doesNotMatch(customer.body,/revision|r1/i);
  assert.doesNotMatch(customer.body,/internal consultation|blockers|accepted exceptions|PRIVATE_/i);
- assert.match(engineering.body,/technical requirements.*porting details.*call-flow diagrams.*engineering findings/i);
+ assert.match(engineering.body,/technical requirements.*phone number requirements.*call-flow diagrams.*engineering findings/i);
  assert.doesNotMatch(engineering.body,/revision|r1/i);
  assert.throws(()=>handoverEmailDraft(p,'unknown'));
 });

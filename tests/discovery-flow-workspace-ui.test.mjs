@@ -39,5 +39,5 @@ test('Icon buttons are centred, 28px, shadow-free and use the shared record-acti
 test('Preview cache references load the updated call-flow workspace and styling',()=>{
  assert.ok(html.includes('Preview 5.1.32'));
  assert.ok(html.includes('discovery-flow.css?v=4.9.3'));
- assert.ok(discoveryJs.includes('discovery-flow-workspace.js?v=4.9.4'));
+ assert.ok(discoveryJs.includes('discovery-flow-workspace.js?v=4.10.0'));
 });

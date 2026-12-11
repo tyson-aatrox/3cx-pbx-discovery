@@ -47,3 +47,11 @@ Restored one point of type size across the BLF editor controls, fields, labels, 
 ## Preview 5.1.32: BLF key type labels and theme shadow reset
 
 BLF preview tiles now show the actual 3CX key type as the single-line primary label (for example BLF, Speed Dial, Shared Park or Change Status), with the assigned user/extension, number, park slot or status on a separate secondary line. The full text is retained in the tile title and accessible label. A higher-specificity dialog-scoped button reset removes native appearance, box shadows, filters and text shadows from default, hover, active and focus states without removing keyboard focus-visible outlines. Existing pagination, key removal and template schema remain unchanged.
+
+## Discovery workflow simplification (schema 19 compatibility)
+
+Sites are planning records only. Department office hours and timezone are independent of sites. A user's or DID's explicit site and department references are independent. Consumers must not derive site from department, infer department from site, or enforce matching sites. The legacy department `siteId` field stays in the schema 19 file for round-trip compatibility; it has no active meaning. New departments leave it empty.
+
+Phone numbers are requirements inventory. Port / Retain / New is a requirement, not a porting workflow. The legacy `telephony.ports` array remains in the project file for older drafts; do not create, require, schedule, or execute a port from it. It is not shown in discovery or handover reports. Editing an existing DID to a non-Port requirement or deleting it detaches its obsolete port reference while retaining other legacy port metadata. Export the original file before making such edits if the historical membership is needed. Existing original files are not rewritten by import. Both PBX Builders must verify schema 19 semantic compatibility before release; no PBX writes are authorised.
+
+The legacy workbook Departments Site column is ignored. A replacement workbook should remove that column and related instructions; independent user site and department columns remain.

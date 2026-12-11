@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createProject,parseProject,WORKFLOW_SECTIONS} from '../public/project-model.js';
+import {blankRecord,upsertRecord,effectiveSite,deleteRecord} from '../public/discovery-records.js';
+import {blankDid,blankPort,putTelephony,putInventoryDid,removeInventoryDids,bulkEditDids} from '../public/discovery-telephony.js';
+import {engineeringReview} from '../public/engineering-handoff.js';
+import {buildHandover} from '../public/discovery-handover.js';
+test('legacy department site is inert and explicit user and DID assignments remain independent',()=>{
+ const p=createProject();let r=p.requirements.records;
+ const a={...blankRecord('sites'),name:'Perth'},b={...blankRecord('sites'),name:'Sydney'};
+ const d={...blankRecord('departments'),name:'Sales',siteId:a.id};
+ const u={...blankRecord('users'),firstName:'Alex',siteId:b.id,departmentId:d.id};
+ for(const [kind,row] of [['sites',a],['sites',b],['departments',d],['users',u]])r=upsertRecord(r,kind,row);
+ assert.equal(effectiveSite(r,u),b.id);assert.equal(effectiveSite(r,{...u,siteId:''}),'');
+ assert.equal(deleteRecord(r,'sites',a.id).departments[0].siteId,a.id);
+ p.requirements.records=r;
+ const did={...blankDid(),number:'0855500100',siteId:b.id,departmentId:d.id,requirement:'port'};
+ const t=putInventoryDid(p.requirements.telephony,r,did);
+ assert.equal(bulkEditDids(t,r,[did.id],{departmentId:d.id}).dids[0].siteId,b.id);
+ p.requirements.telephony=t;
+ assert.deepEqual(parseProject(JSON.stringify(p)),p);
+});
+test('legacy port data remains round-trippable and does not affect consultation readiness',()=>{
+ const p=createProject();p.requirements.customer.name='Example';p.requirements.customer.reference='1';
+ for(const key of WORKFLOW_SECTIONS)p.requirements.sections[key].status='complete';
+ const r=p.requirements.records,did={...blankDid(),number:'0855500100',requirement:'port'};
+ let t=putInventoryDid(p.requirements.telephony,r,did);p.requirements.telephony=t;
+ assert.equal(engineeringReview(p).ready,true);
+ t=putTelephony(t,r,'ports',{...blankPort(),name:'Historic port',accountNumber:'LEGACY_ACCOUNT',didIds:[did.id]});
+ p.requirements.telephony=t;assert.deepEqual(parseProject(JSON.stringify(p)),p);
+ assert.equal(engineeringReview(p).ready,true);
+ assert.ok(!buildHandover(p,'engineering').html.includes('LEGACY_ACCOUNT'));
+ assert.equal(putInventoryDid(t,r,{...did,requirement:'retain'}).ports[0].didIds.length,0);
+ assert.equal(removeInventoryDids(t,r,[did.id]).ports[0].accountNumber,'LEGACY_ACCOUNT');
+ assert.equal(t.ports[0].didIds.length,1);
+});

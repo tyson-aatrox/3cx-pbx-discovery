@@ -1,7 +1,7 @@
 import {compatibility} from './discovery-blf.js';
 // Derived review only. This does not translate or authorise deployment.
-import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=4.14.0';
-import {userName,effectiveSite} from './discovery-records.js?v=2.3.0';
+import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=4.15.0';
+import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
 import {PALETTE_KINDS,refreshReferences,discoveryGraph} from './discovery-flow-model.js?v=4.9.0';
 export function engineeringReview(project){
  const base=handoffReport(project),findings=[];
@@ -26,15 +26,14 @@ export function engineeringReview(project){
  };
  if(!base.valid){for(const e of base.errors)add('blocker','review','Project format',e);return result()}
  const {customer,records,telephony,callFlows,sections}=project.requirements;
- const {dids,ports}=telephony;
+ const {dids}=telephony;
  const complete=WORKFLOW_SECTIONS.filter(k=>sections[k].status==='complete').length;
- const summary={complete,totalSections:WORKFLOW_SECTIONS.length,sites:records.sites.length,departments:records.departments.length,users:records.users.length,handsets:records.handsets.reduce((n,h)=>n+h.quantity,0),dids:dids.length,ports:ports.length,flows:callFlows.length,blocks:callFlows.reduce((n,f)=>n+f.doc.nodes.length,0)};
+ const summary={complete,totalSections:WORKFLOW_SECTIONS.length,sites:records.sites.length,departments:records.departments.length,users:records.users.length,handsets:records.handsets.reduce((n,h)=>n+h.quantity,0),dids:dids.length,ports:0,flows:callFlows.length,blocks:callFlows.reduce((n,f)=>n+f.doc.nodes.length,0)};
  for(const key of WORKFLOW_SECTIONS)if(sections[key].status!=='complete')add('blocker',key,'Consultation status','Section has not been marked Complete. Confirm requirements or that the section is not applicable.');
  for(const [key,label] of [['name','Company Name'],['reference','Project Ticket #']])if(!customer[key].trim())add('blocker','customer',label,'Not provided.');
  for(const [key,label] of [['contact','Site Contact Name'],['contactNumber','Site Contact Number']])if(!customer[key].trim())add('review','customer',label,'Confirm the site contact before cutover.');
  for(const s of records.sites)if(!s.address.trim())add('review','sites',s.name,'Site address not documented.');
  for(const d of records.departments){
-  if(!d.siteId&&records.sites.length>1)add('review','departments',d.name,'Confirm site assignment.');
   if(!d.officeHours.timezone)add('review','departments',d.name,'Confirm the intended time zone or inherited PBX time zone.');
   if(Object.values(d.officeHours.days).some(day=>day.status==='unknown'))add('blocker','departments',d.name,'Office hours are not confirmed for every day.');
  }
@@ -53,20 +52,12 @@ export function engineeringReview(project){
   const template=project.requirements.blf.templates.find(t=>t.id===assignment.templateId),u=records.users.find(u=>u.id===assignment.userId);
   for(const h of records.handsets.filter(h=>h.userId===u.id)){const problem=compatibility(template,h);if(problem)add(problem.includes('exceed')?'blocker':'review','handsets',userName(u)+' · '+h.make+' '+h.model,problem+' for BLF template '+template.name+'.')}
  }
- const ported=new Set(ports.flatMap(p=>p.didIds)),routed=new Set(callFlows.flatMap(f=>f.didIds));
+ const routed=new Set(callFlows.flatMap(f=>f.didIds));
  for(const d of dids){
   const name=d.number||'Unallocated new number';
   if(d.requirement==='unknown')add('blocker','numbers',name,'Confirm Port, Retain or New requirement.','did',d.id);
-  if(d.requirement==='port'&&!ported.has(d.id))add('blocker','numbers',name,'Number marked Port has no associated port.','did',d.id);
   if(!d.number)add('review','numbers',name,'Allocate number during engineering.','did',d.id);
   if(!routed.has(d.id))add('review','numbers',name,d.destination.trim()?'Confirm structured routing for documented destination: '+d.destination:'Confirm inbound destination or outbound-only use.','did',d.id);
- }
- for(const p of ports){
-  if(!p.didIds.length)add('blocker','numbers',p.name,'Port has no assigned numbers.','port',p.id);
-  for(const [key,label] of [['provider','Current provider'],['accountNumber','Account number'],['accountHolder','Account holder'],['serviceAddress','Service address']])if(!p[key].trim())add('review','numbers',p.name,label+' not documented; confirm carrier requirements.','port',p.id);
-  if(p.type==='unknown')add('review','numbers',p.name,'Confirm port type.','port',p.id);
-  if(p.method==='unknown')add('review','numbers',p.name,'Confirm porting method.','port',p.id);
-  if(!p.preferredDate)add('review','numbers',p.name,'Confirm preferred port date.','port',p.id);
  }
  for(const issue of base.issues)add('blocker','callFlows','Call flow requirements',issue);
  const graph=discoveryGraph(records);

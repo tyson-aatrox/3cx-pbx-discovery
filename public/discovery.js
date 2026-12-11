@@ -1,12 +1,12 @@
 import {renderBLF,renderBLFAssignments} from './discovery-blf-ui.js?v=1.4.0';
 import {createOnboardingUserReview} from './customer-onboarding-review.js?v=1.0.0';
-import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.1.13';
-import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.3.2';
-import {createDiscoveryFlowWorkspace} from './discovery-flow-workspace.js?v=4.9.4';
-import {renderTelephony,resetTelephonyViews} from './discovery-telephony-ui.js?v=3.4.2';
-import {renderRecords,resetRecordViews} from './discovery-record-ui.js?v=2.5.4';
-import {createProject,validateProject,parseProject,persistDraft,WORKFLOW_SECTIONS,WORKFLOW_PAGES,STATUSES,adjacentPage,withSectionStatus,withFindingOverride,withoutFindingOverride} from './project-model.js?v=4.14.0';
-import {parseCustomerOnboardingWorkbook,mapCustomerOnboardingData} from './customer-onboarding-import.js?v=1.0.0';
+import {buildHandover,handoverEmailDraft} from './discovery-handover.js?v=5.2.0';
+import {engineeringReview,filterFindings} from './engineering-handoff.js?v=5.4.0';
+import {createDiscoveryFlowWorkspace} from './discovery-flow-workspace.js?v=4.10.0';
+import {renderTelephony,resetTelephonyViews} from './discovery-telephony-ui.js?v=3.5.0';
+import {renderRecords,resetRecordViews} from './discovery-record-ui.js?v=2.6.0';
+import {createProject,validateProject,parseProject,persistDraft,WORKFLOW_SECTIONS,WORKFLOW_PAGES,STATUSES,adjacentPage,withSectionStatus,withFindingOverride,withoutFindingOverride} from './project-model.js?v=4.15.0';
+import {parseCustomerOnboardingWorkbook,mapCustomerOnboardingData} from './customer-onboarding-import.js?v=1.1.0';
 const KEY='aatrox.discovery.preview1.draft';
 const labels={customer:'Customer details',sites:'Sites',departments:'Departments',users:'Users',handsets:'Handsets',numbers:'Phone numbers',hours:'Operating hours',callFlows:'Call flows',services:'Additional services',actions:'Outstanding actions'};
 const statusLabels={'not-started':'Not started','in-progress':'In progress','awaiting-information':'Awaiting information','complete':'Complete'};
@@ -161,7 +161,9 @@ function statusButton(key,value,current){
 function renderNav(){
  const n=$('nav');n.replaceChildren();
  const effectiveStatuses=new Map(engineeringReview(project).sections.map(row=>[row.key,row.status]));
+ const groups={customer:'Project planning',departments:'Solution design',actions:'Handover'};
  for(const key of WORKFLOW_PAGES){
+  if(groups[key])n.append(el('div',groups[key],'d-nav-group'));
   const a=el('a',key==='overview'?'Overview':key==='review'?'Review & export':labels[key]);a.href='#'+key;
   if(page===key){a.classList.add('active');a.setAttribute('aria-current','page')}
   if(!WORKFLOW_SECTIONS.includes(key)){n.append(a);continue}
@@ -221,7 +223,7 @@ function renderEngineeringReview(c){
  if(report.valid){
   const scope=panel('Project scope','Counts reflect the current discovery draft. Handsets are counted by quantity.');
   const grid=el('div',undefined,'d-handoff-scope');
-  for(const [key,label,tone] of [['sites','Sites','blue'],['departments','Departments','blue'],['users','Users','teal'],['handsets','Handsets','teal'],['dids','Phone numbers','violet'],['ports','Ports','violet'],['flows','Call flows','orange'],['blocks','Canvas blocks','orange']]){
+  for(const [key,label,tone] of [['sites','Sites','blue'],['departments','Departments','blue'],['users','Users','teal'],['handsets','Handsets','teal'],['dids','Phone numbers','violet'],['flows','Call flows','orange'],['blocks','Canvas blocks','orange']]){
    grid.append(metric(label,summary[key],tone,''));
   }
   scope.append(grid);
@@ -372,7 +374,7 @@ function renderHandoverReview(c){
  const grid=el('div',undefined,'d-handover-cards');
  for(const [audience,title,desc,items] of [
   ['customer','Customer handover','Proposed solution for customer review and confirmation.',['Project scope and sites','Users, handsets and phone numbers','Operating hours and call flow diagrams','Consultation status and next steps']],
-  ['engineering','Engineering handover','Detailed requirements for the deployment engineer.',['Complete technical configuration requirements','Porting account details and internal consultation notes','Call-flow diagrams, settings and routing','Handoff blockers and engineering review items']]
+  ['engineering','Engineering handover','Detailed requirements for the deployment engineer.',['Complete technical configuration requirements','Phone number requirements and internal consultation notes','Call-flow diagrams, settings and routing','Handoff blockers and engineering review items']]
  ]){
   const card=el('section',undefined,'d-handover-card');card.append(el('h2',title),el('p',desc));
   const list=el('ul');for(const item of items)list.append(el('li',item));card.append(list);
