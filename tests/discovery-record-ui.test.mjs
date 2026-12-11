@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 const ui=readFileSync(new URL('../public/discovery-record-ui.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
 const handover=readFileSync(new URL('../public/discovery-handover.js',import.meta.url),'utf8');
-test('Departments can copy unrepresented sites into departments',()=>{
- assert.match(ui,/button\('Copy from Sites'/);
- assert.match(ui,/copySitesToDepartments\(records\)/);
- assert.match(ui,/Existing site-linked departments will be left unchanged/);
+test('Departments do not expose site assignment or copy from sites',()=>{
+ assert.ok(!ui.includes("button('Copy from Sites'"));
+ assert.ok(ui.includes("departments:['name','officeHours']"));
+ assert.ok(ui.includes("type==='departments'&&(key==='notes'||key==='siteId')"));
 });
 test('Users can be bulk deleted using an action labelled Delete',()=>{
  assert.match(ui,/bulkDeleteUsers\(records,\[\.\.\.selected\]\)/);

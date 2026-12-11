@@ -24,7 +24,7 @@ test('Confirmed sections with no blockers are ready for review, never deployment
  assert.equal(r.reviewItems,2);assert.equal(r.deploymentPermitted,false);
  assert.deepEqual(p,before);assert.equal(p.handoff.deploymentPermitted,false);
 });
-test('Port requirements and missing flow content remain blockers despite completed section statuses',()=>{
+test('Port requirements need no porting group; missing flow content remains a blocker',()=>{
  const p=complete(),r=p.requirements.records;
  const did={...blankDid(),number:'0855500100',requirement:'port'};
  p.requirements.telephony=putTelephony(p.requirements.telephony,r,'dids',did);
@@ -32,9 +32,7 @@ test('Port requirements and missing flow content remain blockers despite complet
  p.requirements.callFlows=putFlow([],r,p.requirements.telephony,f);
  let report=engineeringReview(p);
  assert.equal(report.ready,false);
- assert.ok(report.findings.some(x=>x.section==='numbers'&&x.severity==='blocker'&&x.message.includes('no associated port')));
- const didBlocker=report.findings.find(x=>x.section==='numbers'&&x.severity==='blocker'&&x.message.includes('no associated port'));
- assert.equal(didBlocker.entityType,'did');assert.equal(didBlocker.entityId,did.id);
+ assert.ok(!report.findings.some(x=>x.section==='numbers'&&x.severity==='blocker'));
  assert.ok(report.findings.some(x=>x.section==='callFlows'&&x.message.includes('announcement wording')));
  const port={...blankPort(),name:'Main port',didIds:[did.id]};
  p.requirements.telephony=putTelephony(p.requirements.telephony,r,'ports',port);
@@ -42,8 +40,8 @@ test('Port requirements and missing flow content remain blockers despite complet
  h.importDocument(configurePrompt(h.doc,f.entryId,{name:'Welcome',script:'Hello.',audioReference:''}));h.connect(f.entryId,end,'After prompt');
  p.requirements.callFlows=putFlow(p.requirements.callFlows,r,p.requirements.telephony,{...f,doc:h.doc});
  report=engineeringReview(p);assert.equal(report.blockers,0);assert.equal(report.ready,true);
- assert.equal(report.summary.ports,1);assert.equal(report.summary.flows,1);assert.equal(report.summary.blocks,2);
- assert.ok(report.findings.some(x=>x.section==='numbers'&&x.severity==='review'&&x.message.includes('Account number')));
+ assert.equal(report.summary.ports,0);assert.equal(report.summary.flows,1);assert.equal(report.summary.blocks,2);
+ assert.ok(!report.findings.some(x=>x.section==='numbers'&&x.message.includes('Account number')));
 });
 test('Unallocated new numbers, users and spare handsets are review items not blockers',()=>{
  const p=complete();let r=p.requirements.records;

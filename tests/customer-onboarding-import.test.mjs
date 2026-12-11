@@ -101,6 +101,7 @@ test('imports customer, sites, departments, users and department hours',async()=
   assert.equal(mapped.records.users[0].mobile,'0412345678');
   assert.equal(mapped.records.users[0].siteId,mapped.records.sites[0].id);
   assert.equal(mapped.records.users[0].departmentId,mapped.records.departments[0].id);
+  assert.equal(mapped.records.departments[0].siteId,'');
   assert.equal(mapped.records.departments[0].officeHours.days.saturday.status,'closed');
   assert.deepEqual(mapped.records.handsets,[]);
 });
