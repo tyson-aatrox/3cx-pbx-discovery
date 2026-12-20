@@ -371,7 +371,7 @@ function renderHandoverReview(c){
  const overview=el('a','View project dashboard');overview.href='#overview';status.append(overview);c.append(status);
  const grid=el('div',undefined,'d-handover-cards');
  for(const [audience,title,desc,items] of [
-  ['customer','Customer handover','Proposed solution for customer review and confirmation.',['Project scope and sites','Users, handsets and phone numbers','Operating hours and call flow diagrams','Consultation status and next steps']],
+  ['customer','Customer handover','Proposed solution for customer review and confirmation.',['Departments and office hours','Users and assigned handsets','Business-hours, after-hours and holiday diagrams','Queue and ring-group members']],
   ['engineering','Engineering handover','Detailed requirements for the deployment engineer.',['Complete technical configuration requirements','Porting account details and internal consultation notes','Call-flow diagrams, settings and routing','Handoff blockers and engineering review items']]
  ]){
   const card=el('section',undefined,'d-handover-card');card.append(el('h2',title),el('p',desc));
