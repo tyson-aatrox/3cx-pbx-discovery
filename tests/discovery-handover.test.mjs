@@ -138,7 +138,7 @@ test('Customer and engineering handover email drafts are audience-specific witho
  assert.doesNotMatch(customer.subject,/revision|r1/i);
  assert.match(engineering.subject,/Engineering handover.*Example & Company.*00123/);
  assert.doesNotMatch(engineering.subject,/revision|r1/i);
- assert.match(customer.body,/proposed scope.*call-flow diagrams/i);
+ assert.match(customer.body,/departments.*office hours.*assigned handsets.*call-flow diagrams.*queue or ring-group memberships/i);
  assert.doesNotMatch(customer.body,/revision|r1/i);
  assert.doesNotMatch(customer.body,/internal consultation|blockers|accepted exceptions|PRIVATE_/i);
  assert.match(engineering.body,/technical requirements.*porting details.*call-flow diagrams.*engineering findings/i);
