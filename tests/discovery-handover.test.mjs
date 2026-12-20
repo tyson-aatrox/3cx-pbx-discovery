@@ -25,11 +25,11 @@ function fixture(){
  r.callFlows=putFlow([],r.records,r.telephony,{...f,doc:h.doc});
  return parseProject(JSON.stringify(p));
 }
-test('Customer handover includes proposed scope and actual routing but excludes internal fields',()=>{
+test('Customer handover contains only the client-facing configuration summary',()=>{
  const p=fixture(),{html,filename}=buildHandover(p,'customer');
  assert.equal(filename,'Example-Company-customer-handover-r1.html');
- for(const term of ['Example &amp; Company','00123','Main Office','Reception','Australia/Perth','Sample User','0101','T54W','0855500100','After prompt','Welcome &lt;everyone&gt; &amp; thank you','FOR CUSTOMER REVIEW'])assert.ok(html.includes(term),term);
- for(const term of ['PRIVATE_','private@example.test',p.projectId,'Engineering findings','Account number','Component ID'])assert.ok(!html.includes(term),term);
+ for(const term of ['Example &amp; Company','Reception','Sample User','0101','T54W','FOR CUSTOMER REVIEW','Departments and operating hours','Users and assigned handsets','Call flow diagrams','Queue and ring group members'])assert.ok(html.includes(term),term);
+ for(const term of ['Main Office','Australia/Perth','0855500100','Welcome &lt;everyone&gt; &amp; thank you','PRIVATE_','private@example.test',p.projectId,'Engineering findings','Account number','Component ID','Phone numbers','Porting requirements','BLF templates'])assert.ok(!html.includes(term),term);
  assert.match(html,/not evidence that the system has been deployed or accepted/);
 });
 test('Engineering document includes detailed notes, carrier information, prompt reference, linked details and findings',()=>{
@@ -79,7 +79,7 @@ test('Both audience documents embed a standalone SVG diagram with actual compone
   assert.equal((svg.match(/class="handover-node"/g)||[]).length,2);
   assert.equal((svg.match(/class="handover-edge"/g)||[]).length,1);
   assert.doesNotMatch(svg,/PRIVATE_|private@example.test|data-draft-edit|data-edge-remove|<script/);
-  assert.ok(html.indexOf(svg)<html.indexOf('<th>Outcome</th>'));
+  if(audience==='engineering')assert.ok(html.indexOf(svg)<html.indexOf('<th>Outcome</th>'));
   assert.match(html,/\.handover-flow-diagram\{break-inside:avoid\}/);
  }
 });
@@ -90,7 +90,7 @@ test('Every saved flow gets its own diagram and unique arrow marker; empty flows
  r.callFlows=putFlow(r.callFlows,r.records,r.telephony,second);
  r.callFlows=putFlow(r.callFlows,r.records,r.telephony,empty);
  const {html}=buildHandover(p,'customer');
- assert.equal((html.match(/class="handover-diagram" role="img"/g)||[]).length,2);
+ assert.equal((html.match(/class="handover-diagram" role="img"/g)||[]).length,6);
  assert.match(html,/id="handover-arrow-0"/);assert.match(html,/id="handover-arrow-1"/);
  assert.match(html,/No canvas components documented/);
 });
