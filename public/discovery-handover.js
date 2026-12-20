@@ -180,7 +180,7 @@ export function handoverEmailDraft(project,audience){
    '',
    'Please find attached the customer handover for '+company+'.',
    '',
-   'The document summarises the proposed scope, sites, users, handsets, phone numbers, operating hours and call-flow diagrams. Please review and confirm the documented requirements before deployment planning proceeds.',
+   'The document summarises the departments, office hours, users, assigned handsets, call-flow diagrams and queue or ring-group memberships. Please review and confirm the documented requirements before deployment planning proceeds.',
    '',
    'Regards,',
    'Aatrox Communications'
