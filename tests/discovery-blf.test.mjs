@@ -85,9 +85,10 @@ test('softclient-only and unverified supported handsets remain logical templates
  const {p,u}=fixture();const t=blankTemplate('Remote','Softclient','');t.keys.push({type:'Custom Speed Dial',number:'1234',firstName:'Service',lastName:''});p.requirements.blf.templates.push(t);p.requirements.blf=assignBLF(p.requirements.blf,u.id,t.id);assert.deepEqual(validateProject(p),[]);
  const x=blankTemplate('Other','Fanvil','V65');p.requirements.blf.templates.push(x);assert.deepEqual(validateProject(p),[]);assert.equal(compatibility(x,{make:'Fanvil',model:'V65'}),'Layout not yet verified');
 });
-test('handover exposes template name and derived human-readable destinations, not IDs',()=>{
+test('engineering handover exposes BLF templates while customer handover stays client-focused',()=>{
  const {p,u,v,t}=fixture();p.requirements.blf.templates.push(t);p.requirements.blf=assignBLF(p.requirements.blf,u.id,t.id);
- for(const audience of ['customer','engineering']){const {html}=buildHandover(p,audience);assert.match(html,/BLF templates/);assert.match(html,/Reception/);assert.match(html,/Sam Jones/);assert.ok(!html.includes(v.id))}
+ const engineering=buildHandover(p,'engineering').html;assert.match(engineering,/BLF templates/);assert.match(engineering,/Reception/);assert.match(engineering,/Sam Jones/);assert.ok(!engineering.includes(v.id));
+ const customer=buildHandover(p,'customer').html;assert.doesNotMatch(customer,/BLF templates/);
 });
 
 test('BLF editor preview follows the selected handset and only exposes type-specific fields',()=>{
