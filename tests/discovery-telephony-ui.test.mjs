@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 const ui=readFileSync(new URL('../public/discovery-telephony-ui.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
 const finishCss=readFileSync(new URL('../public/discovery-finish.css',import.meta.url),'utf8');
-const html=readFileSync(new URL('../public/discovery.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const shell=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
 const js=readFileSync(new URL('../public/discovery.js',import.meta.url),'utf8');
 const index=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 test('DID and port tables expose per-record blocker findings and individual override actions',()=>{
@@ -27,8 +28,8 @@ test('Bulk selection controls use compact existing builder styling without butto
  for(const term of ['.d-bulk-selection','.d-tel-select-cell','.d-bulk-port-field','.d-bulk-selection button{box-shadow:none}','.d-tel-select-cell .d-tel-check{font-size:0}'])assert.ok(css.includes(term),term);
 });
 test('Preview cache versions are aligned across entry pages and the bulk-edit UI modules',()=>{
- assert.ok(html.includes('Preview 5.1.32'));assert.ok(html.includes('PREVIEW 5.1.32'));
- assert.ok(html.includes('discovery.css?v=5.1.32'));assert.ok(html.includes('discovery.js?v=5.1.32'));
+ assert.ok(shell.includes('PREVIEW 5.1.32'));
+ assert.ok(html.includes('discovery.css?v=5.1.32'));assert.ok(shell.includes('/discovery.js?v=5.1.32'));
  assert.ok(index.includes('discovery.css?v=5.1.32'));
  assert.ok(ui.includes("discovery-telephony.js?v=3.2.0"));
  assert.ok(js.includes("discovery-telephony-ui.js?v=3.4.2"));assert.ok(js.includes("engineering-handoff.js?v=5.3.2"));assert.ok(js.includes("discovery-handover.js?v=5.1.13"));

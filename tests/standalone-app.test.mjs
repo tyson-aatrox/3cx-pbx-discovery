@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const shell=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
 const server=readFileSync(new URL('../server.js',import.meta.url),'utf8');
 const worker=readFileSync(new URL('../src/index.ts',import.meta.url),'utf8');
 const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
@@ -10,9 +11,9 @@ const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'ut
 
 test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
  assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.32</title>'));
- assert.ok(html.includes('PBX DISCOVERY'));
+ assert.ok(shell.includes('PBX DISCOVERY'));
  assert.ok(!html.includes('Operating modes'));
- assert.ok(html.includes('discovery.js?v=5.1.32'));
+ assert.ok(shell.includes('/discovery.js?v=5.1.32'));
 });
 
 test('AWS preview server exposes only health and static GET/HEAD handling, with no PBX write endpoints',()=>{

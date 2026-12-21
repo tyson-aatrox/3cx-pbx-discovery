@@ -17,6 +17,8 @@ test('filtering imported users preserves all other workbook requirements',()=>{
 });
 test('approved download asset parses and both entry pages expose download and import',async()=>{
  const asset=readFileSync(new URL('../public/Aatrox-Customer-Onboarding-v1.3.xlsx',import.meta.url));const parsed=await parseCustomerOnboardingWorkbook(asset);assert.equal(parsed.counts.users,0);
- for(const name of ['index.html','discovery.html']){const html=readFileSync(new URL('../public/'+name,import.meta.url),'utf8');assert.match(html,/id="downloadCustomerWorkbook"/);assert.match(html,/id="importCustomerWorkbook"/)}
+ const shell=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+ for(const name of ['index.html','discovery.html']){const html=readFileSync(new URL('../public/'+name,import.meta.url),'utf8');assert.match(html,/assets\/discovery-react\.js/)}
+ assert.match(shell,/id="downloadCustomerWorkbook"/);assert.match(shell,/id="importCustomerWorkbook"/);
  const js=readFileSync(new URL('../public/discovery.js',import.meta.url),'utf8');assert.ok(js.includes('mapCustomerOnboardingData(userReview.selectedData(data))'));assert.ok(js.includes("a.download='Aatrox-Customer-Onboarding-v1.3.xlsx'"));
 });
