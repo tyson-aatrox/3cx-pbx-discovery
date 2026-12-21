@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createFlowDraftEditor,memberPage,MEMBER_PAGE_SIZE} from '../public/discovery-flow-editor.js';
 import {discoveryGraph,makeFlow} from '../public/discovery-flow-model.js';
 import {emptyRecords,blankRecord,upsertRecord} from '../public/discovery-records.js';
-const html=readFileSync(new URL('../public/discovery.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../src/flowMarkup.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../public/discovery-flow.css',import.meta.url),'utf8');
 const editorSource=readFileSync(new URL('../public/discovery-flow-editor.js',import.meta.url),'utf8');
 test('settings live in an accessible modal outside the canvas grid, and nodes have independent pencil controls',()=>{

@@ -51,7 +51,7 @@ const server = http.createServer(async (req, res) => {
       send(res, 400, "Invalid URL path");
       return;
     }
-    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    const relative = pathname === "/" ? "react-index.html" : pathname.replace(/^\/+/, "");
     const file = resolve(publicRoot, relative);
     if (file !== publicRoot && !file.startsWith(publicRoot + sep)) {
       send(res, 403, "Forbidden");
