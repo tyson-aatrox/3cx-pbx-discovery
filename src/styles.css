@@ -14,7 +14,9 @@
 html, body, #root { min-height: 100%; margin: 0; }
 body { background: var(--aatrox-workspace); color: var(--aatrox-ink); font-family: Inter, "Segoe UI", Arial, sans-serif; }
 .discovery-app-shell { min-height: 100vh; background: var(--aatrox-workspace); }
-.discovery-sider { background: var(--aatrox-navy-deep) !important; box-shadow: 5px 0 22px rgba(8,20,38,.16); z-index: 3; }
+.discovery-sider { background: #122138 !important; z-index: 3; }
+.discovery-sider .ant-layout-sider-children { display:flex; flex-direction:column; min-height:100vh; }
+.discovery-sider-footer { margin:auto 12px 0; padding:12px 6px 17px; border-top:1px solid #344257; color:#aebdce; font-size:11px; }
 .discovery-brand { height: 78px; display: flex; align-items: center; gap: 11px; padding: 0 20px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.11); }
 .discovery-brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: var(--aatrox-orange); color: #fff; font-weight: 850; font-size: 20px; box-shadow: 0 6px 16px rgba(244,119,54,.24); }
 .discovery-brand strong { display: block; letter-spacing: 1.5px; font-size: 14px; }
@@ -24,24 +26,29 @@ body { background: var(--aatrox-workspace); color: var(--aatrox-ink); font-famil
 .discovery-navigation a { color: #cfdae7; text-decoration: none; }
 .discovery-navigation .d-nav-row { display: flex; align-items: center; gap: 5px; margin: 3px 0; }
 .discovery-navigation .d-nav-row > a { flex: 1; padding: 10px 11px; border-radius: 7px; font-size: 12px; }
-.discovery-navigation .d-nav-row > a.active, .discovery-navigation > a.active, .discovery-navigation .d-nav-row > a:hover, .discovery-navigation > a:hover { background: rgba(244,119,54,.17); color: #fff; box-shadow: inset 3px 0 var(--aatrox-orange); }
+.discovery-navigation .d-nav-row > a.active, .discovery-navigation > a.active, .discovery-navigation .d-nav-row > a:hover, .discovery-navigation > a:hover { background: #31435a; color: #fff; box-shadow:none; border-radius:6px; }
 .discovery-navigation > a, .discovery-navigation .d-nav-subpage { display: block; padding: 10px 11px; }
 .discovery-navigation .d-nav-subpage { margin-left: 24px; font-size: 12px; color: #9eafc2; }
 .discovery-navigation .d-status-trigger { background: transparent; border: 0; color: #a8b7c8; width: 29px; height: 30px; border-radius: 5px; cursor: pointer; }
 .discovery-navigation .d-status-menu-options { position: absolute; margin-left: 28px; background: #1c304c; border: 1px solid #3a506b; border-radius: 7px; box-shadow: 0 12px 28px rgba(4,12,25,.34); padding: 5px; z-index: 4; }
 .discovery-navigation .d-status-option { display: block; border: 0; background: transparent; color: #e6edf5; padding: 7px 10px; text-align: left; cursor: pointer; border-radius: 4px; }
 .discovery-navigation .d-status-option:hover { background: rgba(255,255,255,.09); }
-.discovery-header { height: auto; min-height: 94px; padding: 20px 30px; line-height: 1.4; background: var(--aatrox-surface) !important; border-bottom: 1px solid var(--aatrox-line); }
-.discovery-header-title { min-width: 230px; }
-.discovery-header-title h2 { margin: 4px 0 0 !important; color: var(--aatrox-navy) !important; font-size: 24px !important; letter-spacing: -.25px; }
+.discovery-app-shell > .ant-layout { background:var(--aatrox-workspace); min-width:0; }
+.discovery-header { display:flex; align-items:center; justify-content:space-between; height:60px; min-height:60px; padding:0 24px; line-height:1.4; background:var(--aatrox-surface) !important; border-bottom:1px solid var(--aatrox-line); }
+.discovery-product-title { display:flex; align-items:center; gap:11px; color:var(--aatrox-navy); font-size:14px; font-weight:650; }
+.discovery-product-title .anticon { color:var(--aatrox-orange); font-size:19px; }
+#discoveryAppearance .pbx-appearance-toggle { width:34px; height:34px; padding:0; justify-content:center; }
+#discoveryAppearance .pbx-appearance-toggle span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.discovery-page-heading { max-width:1600px; margin:0 auto 20px; min-width:0; padding:0; }
+.discovery-header-title { min-width:180px; flex:1 1 180px; }
+.discovery-header-title h2 { margin:0 0 3px !important; color: var(--aatrox-navy) !important; font-size: 25px !important; letter-spacing: -.25px; }
 .discovery-header-title #subtitle { color: var(--aatrox-muted); font-size: 13px; }
-.discovery-eyebrow { color: var(--aatrox-orange-dark) !important; font-weight: 800; font-size: 10px; letter-spacing: 1.05px; }
 #projectActions { justify-content: flex-end; }
-#projectActions .ant-btn { border-color: #d8e0e9; color: #3a4a60; font-weight: 650; box-shadow: 0 1px 2px rgba(17,31,50,.04); }
+#projectActions .ant-btn { border-color: var(--aatrox-line); background:var(--aatrox-surface); color: var(--aatrox-navy); font-weight: 500; font-size:13px; box-shadow:none; }
 #projectActions .ant-btn:hover { border-color: var(--aatrox-orange); color: var(--aatrox-orange-dark); }
 #projectActions #new { color: #fff; background: var(--aatrox-orange); border-color: var(--aatrox-orange); }
 #projectActions #new:hover { background: var(--aatrox-orange-dark); border-color: var(--aatrox-orange-dark); color: #fff; }
-.discovery-content { padding: 24px 30px 12px; position: relative; }
+.discovery-content { padding: 19px 24px 12px; position: relative; }
 .discovery-panel { max-width: 1440px; min-height: 460px; margin: 0 auto; background: var(--aatrox-surface); border: 1px solid var(--aatrox-line); border-radius: 12px; padding: 24px; box-shadow: 0 8px 26px rgba(18,36,60,.055); }
 #notice { max-width: 1440px; margin: 0 auto 14px; }
 #notice:empty { display: none; }
@@ -66,12 +73,41 @@ body { background: var(--aatrox-workspace); color: var(--aatrox-ink); font-famil
 .discovery-panel .d-primary:hover, .discovery-panel .primary:hover { background: var(--aatrox-orange-dark); border-color: var(--aatrox-orange-dark); }
 .discovery-panel input:focus, .discovery-panel select:focus, .discovery-panel textarea:focus { outline: 2px solid rgba(244,119,54,.28); border-color: var(--aatrox-orange); }
 
+/* Overview: individual cards on the workspace, matching the operations dashboards. */
+.discovery-panel.d-review-content { max-width:1600px; min-height:0; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-dashboard { gap:12px; color:var(--discovery-text); }
+.discovery-panel.d-review-content .d-handoff-dashboard > h2 { margin:3px 0 0; color:var(--aatrox-navy); font-size:15px; font-weight:650; }
+.discovery-panel.d-review-content .d-handoff-scope { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.discovery-panel.d-review-content .d-handoff-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+html[data-pbx-theme] .discovery-panel.d-review-content :is(.d-handoff-scope,.d-handoff-kpis) .d-handoff-metric { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:116px; gap:6px; padding:12px 8px; background:var(--discovery-surface); border:1px solid var(--discovery-line); border-radius:9px; box-shadow:none; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-scope .d-metric-icon { position:static; order:-1; width:30px; height:30px; border-radius:8px; background:var(--metric-bg); color:var(--metric); }
+.discovery-panel.d-review-content .d-handoff-scope .d-metric-icon svg { width:17px; height:17px; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-metric .d-metric-label { color:var(--discovery-muted); font-size:13px; font-weight:500; line-height:1.3; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-metric .d-metric-value { color:var(--metric); font-size:25px; font-weight:700; line-height:1.1; letter-spacing:0; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-kpis .d-handoff-metric { min-height:80px; gap:6px; }
+.discovery-panel.d-review-content .d-handoff-kpis .d-metric-icon { display:none; }
+.d-overview-progress { background:var(--discovery-surface); border:1px solid var(--discovery-line); border-radius:9px; padding:13px 15px; display:grid; gap:8px; }
+.d-overview-progress-heading,.d-overview-progress-row { display:flex; align-items:center; gap:10px; }
+.d-overview-progress-heading h2 { margin:0; font-size:13px; font-weight:650; }
+.d-progress-count { color:var(--discovery-muted); font-size:13px; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-overview-progress .d-handoff-gauge { position:static; transform:none; flex:1; height:8px; width:auto; margin:0; border-radius:999px; background:linear-gradient(to right,var(--metric-fill,var(--metric)) 0 var(--completion),var(--discovery-track) var(--completion) 100%); }
+.discovery-panel.d-review-content .d-overview-progress .d-handoff-gauge::after { content:none; }
+.d-progress-value { color:var(--metric); font-size:15px; min-width:38px; text-align:right; font-variant-numeric:tabular-nums; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-panel { border-radius:9px; padding:0 15px 12px; }
+.discovery-panel.d-review-content .d-handoff-panel > h2 { margin:0 -15px 12px; padding:12px 15px; border-bottom:1px solid var(--discovery-line); font-size:14px; }
+.discovery-panel.d-review-content .d-handoff-filters { background:transparent; border:0; padding:0; margin:0 0 12px; }
+.discovery-panel.d-review-content .d-findings-section-summary { min-height:44px; }
+html[data-pbx-theme=dark] { --aatrox-workspace:#111827; --aatrox-surface:var(--discovery-surface); --aatrox-line:var(--discovery-line); --aatrox-navy:var(--discovery-text); --aatrox-ink:var(--discovery-text); --aatrox-muted:var(--discovery-muted); }
+@media (min-width:1600px) { .discovery-panel.d-review-content .d-handoff-scope { grid-template-columns:repeat(8,minmax(0,1fr)); } }
+@media (max-width:720px) { .discovery-panel.d-review-content .d-handoff-scope { grid-template-columns:repeat(2,minmax(0,1fr)); } .discovery-panel.d-review-content .d-handoff-kpis { gap:8px; } .d-overview-progress-heading { flex-wrap:wrap; } }
+@media (max-width:440px) { .discovery-panel.d-review-content .d-handoff-kpis { grid-template-columns:1fr; } }
+
 @media (max-width: 800px) {
-  .discovery-header { padding: 16px; }
+  .discovery-header { padding:0 16px; }
   .discovery-content { padding: 16px; }
-  .discovery-header .ant-space { width: 100%; }
-  .discovery-header .ant-space-item { flex: 1; }
-  .discovery-header .ant-btn { width: 100%; }
+  .discovery-page-heading .ant-space { width: 100%; }
+  .discovery-page-heading .ant-space-item { flex: 1; }
+  .discovery-page-heading .ant-btn { width: 100%; }
   .discovery-panel { padding: 15px; }
   .discovery-step-navigation { padding: 11px; }
 }
