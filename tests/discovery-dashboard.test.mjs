@@ -7,6 +7,7 @@ import {engineeringReview,filterFindings} from '../public/engineering-handoff.js
 const source=readFileSync(new URL('../public/discovery.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
 const finishCss=readFileSync(new URL('../public/discovery-finish.css',import.meta.url),'utf8');
+const shellCss=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('function renderEngineeringReview(c){'),source.indexOf('function render(){renderNav();'));
 class Element{
  constructor(tag,text,cls){this.tag=tag;this.textContent=text??'';this.className=cls||'';this.children=[];this.dataset={};this.attributes={};this.style={setProperty:(k,v)=>this.style[k]=v};this.value='';}
@@ -33,13 +34,15 @@ test('Dashboard uses real completion, blocker, review and scope counts',()=>{
  p.requirements.sections.users.status='awaiting-information';
  const r=engineeringReview(p),{find}=render(p),metrics=find('d-handoff-metric');
  assert.equal(metrics.length,11);
- assert.equal(metrics[0].children[1].textContent,'11%');
- assert.equal(metrics[0].dataset.tone,'green');
- assert.equal(metrics[1].children[1].textContent,r.blockers);
- assert.equal(metrics[1].dataset.tone,'red');
- assert.equal(metrics[2].children[1].textContent,r.reviewItems);
- assert.equal(metrics[2].dataset.tone,'orange');
- assert.ok(metrics.slice(3).every(m=>m.children[1].textContent===0));
+ const byLabel=label=>metrics.find(m=>m.children[0].textContent===label);
+ assert.equal(find('d-progress-value')[0].textContent,'11%');
+ assert.equal(find('d-overview-progress')[0].dataset.tone,'green');
+ assert.equal(byLabel('Handoff blockers').children[1].textContent,r.blockers);
+ assert.equal(byLabel('Handoff blockers').dataset.tone,'red');
+ assert.equal(byLabel('Engineering review items').children[1].textContent,r.reviewItems);
+ assert.equal(byLabel('Engineering review items').dataset.tone,'orange');
+ assert.equal(byLabel('Accepted overrides').children[1].textContent,r.overrides);
+ assert.ok(find('d-handoff-scope')[0].children.every(m=>m.children[1].textContent===0));
  assert.equal(find('d-handoff-gauge')[0].attributes['aria-valuenow'],'11');
  assert.equal(find('d-handoff-status').length,0);
  assert.equal(find('d-handoff-status-strip').length,0);
@@ -52,10 +55,10 @@ test('Complete valid projects show green metrics and zero issues without enablin
  p.requirements.customer={name:'Example',reference:'0001',contact:'Contact',contactNumber:'000 123'};
  for(const key of WORKFLOW_SECTIONS)p.requirements.sections[key].status='complete';
  const {find,all}=render(p);
- const metrics=find('d-handoff-metric');
- assert.deepEqual(metrics.slice(0,3).map(m=>m.dataset.tone),['green','green','orange']);
- assert.equal(metrics[0].children[1].textContent,'100%');
- assert.equal(metrics[1].children[1].textContent,0);assert.equal(metrics[2].children[1].textContent,0);
+ const metrics=find('d-handoff-kpis')[0].children;
+ assert.deepEqual(metrics.map(m=>m.dataset.tone),['green','orange','blue']);
+ assert.equal(find('d-progress-value')[0].textContent,'100%');
+ assert.ok(metrics.every(m=>m.children[1].textContent===0));
  assert.equal(find('d-handoff-status').length,0);
  assert.equal(find('d-handoff-status-strip').length,0);
  assert.equal(all.some(n=>String(n.textContent).includes('Deployment permitted: No')),false);
@@ -68,11 +71,11 @@ test('Dashboard renders invalid projects without misleading scope or deployment 
  assert.equal(engineeringReview(p).ready,false);
  assert.equal(find('d-handoff-status').length,0);
  assert.equal(find('d-handoff-scope').length,0);
- assert.equal(find('d-handoff-metric')[1].dataset.tone,'red');
+ assert.equal(find('d-handoff-kpis')[0].children[0].dataset.tone,'red');
 });
 test('Dashboard retains responsive layout, accessible visual indicators and flat controls',()=>{
- assert.match(css,/\.d-handoff-kpis\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
- assert.match(css,/@media\(max-width:550px\)\{\.d-handoff-kpis\{grid-template-columns:1fr\}/);
+ assert.match(shellCss,/\.d-handoff-kpis \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(shellCss,/@media \(max-width:440px\).*\.d-handoff-kpis \{ grid-template-columns:1fr/);
  assert.match(css,/\.d-handoff-dashboard button\{box-shadow:none!important\}/);
  assert.match(body,/gauge.setAttribute\('role','progressbar'\)/);
 });
@@ -104,8 +107,8 @@ test('Consultation progress uses green and the duplicate consultation-status wid
  p.requirements.customer={name:'Example',reference:'0001',contact:'Contact',contactNumber:'000 123'};
  for(const key of WORKFLOW_SECTIONS)p.requirements.sections[key].status='complete';
  const {find}=render(p);
- assert.equal(find('d-handoff-metric')[0].dataset.tone,'green');
- assert.equal(find('d-handoff-metric')[2].dataset.tone,'orange');
+ assert.equal(find('d-overview-progress')[0].dataset.tone,'green');
+ assert.equal(find('d-handoff-kpis')[0].children[1].dataset.tone,'orange');
  assert.equal(find('d-status-donut').length,0);
  assert.equal(find('d-handoff-status-strip').length,0);
  assert.equal(find('d-findings-section').length,9);
@@ -144,16 +147,12 @@ test('Findings rows use compact spacing, matching severity/title typography and 
  assert.ok(finishCss.includes('font-weight:400;'));
  assert.ok(finishCss.includes('color:var(--discovery-muted);'));
 });
-test('Project Scope restores category-coloured tiles in light mode and tinted colours in dark mode',()=>{
- for(const tone of ['blue','teal','violet','orange'])
-  assert.ok(finishCss.includes('.d-review-content .d-handoff-scope .d-handoff-metric'));
- assert.ok(finishCss.includes('background:var(--metric-bg);'));
- assert.ok(finishCss.includes('color:var(--metric);'));
- assert.ok(finishCss.includes('--metric-bg:#172f50'));
- assert.ok(finishCss.includes('--metric-bg:#123b37'));
- assert.ok(finishCss.includes('--metric-bg:#30224d'));
- assert.ok(finishCss.includes('--metric-bg:#44291f'));
- assert.ok(finishCss.includes('background:#ffffff12'));
+test('Project Scope uses neutral surfaces and preserves category colors in the icons and values',()=>{
+ const {find}=render(createProject());
+ assert.deepEqual(find('d-handoff-scope')[0].children.map(m=>m.dataset.tone),['blue','blue','teal','teal','violet','violet','orange','orange']);
+ assert.match(shellCss,/\.d-handoff-metric \{[^}]*background:var\(--discovery-surface\)/);
+ assert.match(shellCss,/\.d-handoff-scope \.d-metric-icon \{[^}]*background:var\(--metric-bg\); color:var\(--metric\)/);
+ assert.match(shellCss,/\.d-metric-value \{ color:var\(--metric\)/);
 });
 
 
@@ -178,13 +177,10 @@ test('Overview removes deployment compatibility and renders each finding descrip
    assert.ok(heading.children.some(n=>n.className==='d-findings-override-button'));
  }
 });
-test('Project Scope tiles centre text and use stronger light-theme category fills',()=>{
- assert.ok(finishCss.includes('align-items:center;'));
- assert.ok(finishCss.includes('text-align:center;'));
- assert.ok(finishCss.includes('width:100%;'));
- for(const colour of ['#e3eeff','#d9f3ec','#ede5ff','#ffe5d6'])assert.ok(finishCss.includes(colour),colour);
- assert.ok(finishCss.includes('top:8px;'));
- assert.ok(finishCss.includes('right:8px;'));
+test('Project Scope cards center labels and values and use responsive 8/4/2 column layouts',()=>{
+ assert.match(shellCss,/\.d-handoff-metric \{[^}]*align-items:center;[^}]*text-align:center/);
+ for(const count of [8,4,2])assert.ok(shellCss.includes(`grid-template-columns:repeat(${count},minmax(0,1fr))`));
+ assert.match(shellCss,/\.d-handoff-scope \.d-metric-icon \{ position:static; order:-1/);
 });
 
 test('Finding descriptions align beneath the section header middle column and wrap on narrow screens',()=>{
@@ -205,7 +201,7 @@ test('Consultation percentage excludes sections with unresolved handoff blockers
  const report=engineeringReview(p),{find}=render(p);
  assert.equal(report.blockers,1);
  assert.equal(report.summary.complete,8);
- assert.equal(find('d-handoff-metric')[0].children[1].textContent,'89%');
+ assert.equal(find('d-progress-value')[0].textContent,'89%');
  assert.equal(find('d-handoff-gauge')[0].attributes['aria-valuenow'],'89');
  assert.equal(report.sections.find(s=>s.key==='departments').status,'awaiting-information');
 });

@@ -190,9 +190,9 @@ function renderEngineeringReview(c){
  const dashboard=el('div',undefined,'d-handoff-dashboard');c.append(dashboard);c=dashboard;
  const panel=(title,help)=>{const p=el('section',undefined,'d-handoff-panel');p.append(info(title,help));c.append(p);return p};
  const metricIcons={
-  'Consultation progress':'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   'Handoff blockers':'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3h.01"/>',
   'Engineering review items':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/>',
+  'Accepted overrides':'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   'Sites':'<path d="M4 21V5l8-3 8 3v16M2 21h20M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-5h4v5"/>',
   'Departments':'<rect x="8" y="3" width="8" height="5" rx="1"/><rect x="2" y="16" width="8" height="5" rx="1"/><rect x="14" y="16" width="8" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
   'Users':'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
@@ -210,24 +210,25 @@ function renderEngineeringReview(c){
   icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+metricIcons[label]+'</svg>';
   card.append(icon);return card;
  };
- c.append(info('Engineering handoff','Consultation completion and unresolved requirements determine handoff readiness, not permission to deploy. Engineering review items can be resolved during deployment preparation.'));
- const stats=el('div',undefined,'d-handoff-kpis');
  const total=WORKFLOW_SECTIONS.length,complete=summary.complete||0,percent=Math.round(100*complete/total);
- const completion=metric('Consultation progress',percent+'%','green',complete+' of '+total+' sections complete');
- const gauge=el('div',undefined,'d-handoff-gauge');gauge.style.setProperty('--completion',percent+'%');gauge.setAttribute('role','progressbar');gauge.setAttribute('aria-label','Consultation progress');gauge.setAttribute('aria-valuemin','0');gauge.setAttribute('aria-valuemax','100');gauge.setAttribute('aria-valuenow',String(percent));completion.append(gauge);
- const blockerDetail=report.blockers?report.blockers+' blocker'+(report.blockers===1?'':'s')+' require'+(report.blockers===1?'s':'')+' resolution'+(report.overrides?' · '+report.overrides+' accepted override'+(report.overrides===1?'':'s'):''):report.overrides?'No active blockers · '+report.overrides+' accepted override'+(report.overrides===1?'':'s'):'No blockers identified';
- stats.append(completion,metric('Handoff blockers',report.blockers,report.blockers?'red':'green',blockerDetail),metric('Engineering review items',report.reviewItems,'orange',report.reviewItems?'For engineering confirmation':'No review items identified'));
- c.append(stats);
  if(report.valid){
-  const scope=panel('Project scope','Counts reflect the current discovery draft. Handsets are counted by quantity.');
+  c.append(info('Project scope','Counts reflect the current discovery draft. Handsets are counted by quantity.'));
   const grid=el('div',undefined,'d-handoff-scope');
   for(const [key,label,tone] of [['sites','Sites','blue'],['departments','Departments','blue'],['users','Users','teal'],['handsets','Handsets','teal'],['dids','Phone numbers','violet'],['ports','Ports','violet'],['flows','Call flows','orange'],['blocks','Canvas blocks','orange']]){
    grid.append(metric(label,summary[key],tone,''));
   }
-  scope.append(grid);
-
-
+  c.append(grid);
  }
+ c.append(info('Engineering handoff','Consultation completion and unresolved requirements determine handoff readiness, not permission to deploy. Engineering review items can be resolved during deployment preparation.'));
+ const stats=el('div',undefined,'d-handoff-kpis');
+ stats.append(metric('Handoff blockers',report.blockers,report.blockers?'red':'green',''),metric('Engineering review items',report.reviewItems,'orange',''),metric('Accepted overrides',report.overrides||0,report.overrides?'amber':'blue',''));
+ c.append(stats);
+ const completion=el('section',undefined,'d-overview-progress');completion.dataset.tone='green';
+ const progressHeading=el('div',undefined,'d-overview-progress-heading');
+ progressHeading.append(info('Consultation progress','Only completed sections without unresolved blockers count toward consultation progress.'),el('span',complete+' of '+total+' sections complete','d-progress-count'));
+ const progressRow=el('div',undefined,'d-overview-progress-row');
+ const gauge=el('div',undefined,'d-handoff-gauge');gauge.style.setProperty('--completion',percent+'%');gauge.setAttribute('role','progressbar');gauge.setAttribute('aria-label','Consultation progress');gauge.setAttribute('aria-valuemin','0');gauge.setAttribute('aria-valuemax','100');gauge.setAttribute('aria-valuenow',String(percent));
+ progressRow.append(gauge,el('strong',percent+'%','d-progress-value'));completion.append(progressHeading,progressRow);c.append(completion);
 
  const findingsPanel=panel('Findings by section','Resolve blockers in the relevant section or record a reasoned override for an individual exception. Sections cannot be completed while active blockers remain.');
  const bar=el('div',undefined,'d-record-toolbar d-handoff-filters'),search=el('input');search.type='search';search.placeholder='Search findings';search.setAttribute('aria-label','Search findings');
