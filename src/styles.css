@@ -31,7 +31,7 @@ body { background: var(--aatrox-workspace); color: var(--aatrox-ink); font-famil
 .discovery-navigation .d-status-menu-options { position: absolute; margin-left: 28px; background: #1c304c; border: 1px solid #3a506b; border-radius: 7px; box-shadow: 0 12px 28px rgba(4,12,25,.34); padding: 5px; z-index: 4; }
 .discovery-navigation .d-status-option { display: block; border: 0; background: transparent; color: #e6edf5; padding: 7px 10px; text-align: left; cursor: pointer; border-radius: 4px; }
 .discovery-navigation .d-status-option:hover { background: rgba(255,255,255,.09); }
-.discovery-header { height: auto; min-height: 94px; padding: 20px 30px; background: var(--aatrox-surface) !important; border-bottom: 1px solid var(--aatrox-line); }
+.discovery-header { height: auto; min-height: 94px; padding: 20px 30px; line-height: 1.4; background: var(--aatrox-surface) !important; border-bottom: 1px solid var(--aatrox-line); }
 .discovery-header-title { min-width: 230px; }
 .discovery-header-title h2 { margin: 4px 0 0 !important; color: var(--aatrox-navy) !important; font-size: 24px !important; letter-spacing: -.25px; }
 .discovery-header-title #subtitle { color: var(--aatrox-muted); font-size: 13px; }

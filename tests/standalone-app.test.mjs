@@ -8,6 +8,21 @@ const server=readFileSync(new URL('../server.js',import.meta.url),'utf8');
 const worker=readFileSync(new URL('../src/index.ts',import.meta.url),'utf8');
 const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+const vite=readFileSync(new URL('../vite.config.js',import.meta.url),'utf8');
+const docker=readFileSync(new URL('../Dockerfile',import.meta.url),'utf8');
+
+test('React entry points use the built CSS and JS, and deploy workflows build assets',()=>{
+ for(const file of ['index.html','discovery.html']){
+  const entry=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
+  assert.ok(entry.includes('href="assets/discovery-react.css"'));
+  assert.ok(entry.includes('src="assets/discovery-react.js"'));
+ }
+ assert.ok(vite.includes('assets/discovery-react.css'));
+ assert.ok(server.includes('pathname === "/" ? "index.html"'));
+ assert.equal(pkg.scripts.prestart,'npm run build:ui');
+ assert.equal(JSON.parse(config).build.command,'npm run build:ui');
+ assert.ok(docker.includes('RUN npm run build:ui'));
+});
 
 test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
  assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.32</title>'));

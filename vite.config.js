@@ -4,8 +4,9 @@ import {resolve} from 'node:path';
 
 export default defineConfig({
   plugins:[react()],
+  publicDir:false,
   build:{
-    publicDir:false,
+    cssCodeSplit:false,
     emptyOutDir:false,
     outDir:'public',
     rollupOptions:{
@@ -13,7 +14,7 @@ export default defineConfig({
       output:{
         entryFileNames:'assets/discovery-react.js',
         chunkFileNames:'assets/[name]-[hash].js',
-        assetFileNames:'assets/[name]-[hash][extname]'
+        assetFileNames:asset=>asset.name?.endsWith('.css')?'assets/discovery-react.css':'assets/[name]-[hash][extname]'
       }
     }
   }
