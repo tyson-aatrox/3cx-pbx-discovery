@@ -1,9 +1,9 @@
-import {approvalStatus} from './discovery-approval.js?v=5.1.42';
-import {buildCustomerHandover} from './discovery-customer-handover.js?v=5.1.42';
+import {approvalStatus} from './discovery-approval.js?v=5.1.43';
+import {buildCustomerHandover} from './discovery-customer-handover.js?v=5.1.43';
 import {renderHandoverDiagram} from './discovery-handover-diagram.js?v=5.1.6';
 // Explicit audience allowlists. Reports are standalone, inert HTML; no external assets or scripts.
-import {engineeringReview} from './engineering-handoff.js?v=5.1.42';
-import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES} from './discovery-flow-model.js?v=5.1.42';
+import {engineeringReview} from './engineering-handoff.js?v=5.1.43';
+import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES,implicitRouteDefaults,routeDestination} from './discovery-flow-model.js?v=5.1.43';
 import {blockTypes,slot} from './live-flow-draft-model.js?v=discovery4.8.0';
 import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
 import {DAYS} from './discovery-hours.js?v=2.3.0';
@@ -19,14 +19,13 @@ const para=(v)=>'<p>'+e(v)+'</p>';
 const section=(title,body)=>'<section><h2>'+e(title)+'</h2>'+body+'</section>';
 const fields=rows=>table(['Requirement','Details'],rows);
 const strategy=v=>QUEUE_STRATEGIES.find(s=>s.value===v)?.label||(v==='paging'?'Paging':val(v));
+const routeLabel=(node,label)=>node?.kind==='ivrs'&&slot(label)==='No input'&&Number.isInteger(node.row?.timeoutSeconds)?'No input ('+node.row.timeoutSeconds+'s timeout)':label;
 const labelNode=n=>n?n.label+(n.number&&n.kind!=='hangup'?' ('+n.number+')':''):'Not assigned';
 export function explicitlyDefinedOutputs(n){
  const row=n?.row||{};
  if(n?.kind==='prompts')return [{label:'After prompt',display:'After prompt'}];
  if(n?.kind==='ivrs'){
   const defined=Array.isArray(row.menuOptions)?row.menuOptions.map(o=>({label:'Key '+o.digit,display:'Key '+o.digit+' – '+o.label})): [];
-  if(Number.isInteger(row.timeoutSeconds)&&row.timeoutSeconds>0)defined.push({label:'No input',display:'No input ('+row.timeoutSeconds+'s timeout)'});
-  if(row.repeatOnInvalid===false)defined.push({label:'Invalid key',display:'Invalid key'});
   return defined;
  }
  // Department, Ring Group and Queue routing conditions are available in the
@@ -87,13 +86,16 @@ export function buildHandover(project,audience){
   const doc=refreshReferences(f.doc,graph),nodes=new Map(doc.nodes.map(n=>[n.id,n]));
    flows+='<h3>'+e(f.name)+'</h3>'+fields([['Inbound numbers',f.didIds.map(did).join(', ')||'Not assigned'],['Entry point',labelNode(nodes.get(f.entryId))]]);
    flows+=renderHandoverDiagram(doc,{entryId:f.entryId,index});
-  flows+=table(['From','Outcome','Destination'],doc.edges.map(edge=>[labelNode(nodes.get(edge.from)),edge.label,labelNode(nodes.get(edge.to))]),'No routes documented.');
+  const effectiveRows=[...doc.edges.map(edge=>[labelNode(nodes.get(edge.from)),routeLabel(nodes.get(edge.from),edge.label),labelNode(nodes.get(edge.to)),'Explicit']),
+   ...doc.nodes.flatMap(n=>implicitRouteDefaults(doc,n).map(d=>[labelNode(n),routeLabel(n,d.label),d.destination,'3CX default']))];
+  flows+=table(['From','Outcome','Destination','Source'],effectiveRows,'No routes documented.');
+  if(effectiveRows.some(row=>row[3]==='3CX default'))flows+=para('3CX default destinations apply wherever no explicit connection is documented. The canvas diagram shows explicit connections only.');
   for(const n of doc.nodes){
    const row=n.row,details=[['Type',blockTypes[n.kind]||n.kind]];
    if(n.number&&n.kind!=='hangup')details.push(['Extension',n.number]);
    if(n.kind==='ivrs'&&Array.isArray(row.menuOptions)){
     details.push(['Greeting',row.welcomePrompt],['Menu options',row.menuOptions.map(o=>o.digit+' – '+o.label).join('\n')]);
-    if(internal)details.push(['Repeat on invalid input',row.repeatOnInvalid],['Timeout (seconds)',row.timeoutSeconds],['Description',row.description]);
+    if(internal)details.push(['Invalid input destination',routeDestination(doc,n,'Invalid input').label],['Timeout (seconds)',row.timeoutSeconds],['Description',row.description]);
    }
    if(n.kind==='prompts'){
     details.push(['Announcement wording',row.script||'To be confirmed']);

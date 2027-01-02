@@ -1,7 +1,7 @@
 // Customer-facing, offline, print-ready report. Never render the engineering
 // canvas coordinates, raw configuration settings, internal notes or IDs here.
 import {DAYS} from './discovery-hours.js?v=2.3.0';
-import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.42';
+import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.43';
 import {slot} from './live-flow-draft-model.js?v=discovery4.8.0';
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const muted=t=>'<p class="muted">'+esc(t)+'</p>';
@@ -53,7 +53,7 @@ function staffSection(records){
  }
  return section('Staff & phones',records.users.length?'<table class="staff"><thead><tr><th scope="col">Staff member</th><th scope="col">Assigned phone</th></tr></thead><tbody>'+records.users.map(u=>'<tr><td>'+esc(staffName(u))+'</td><td>'+(assigned.has(u.id)?assigned.get(u.id).map(esc).join('<br>'):'<span class="muted">—</span>')+'</td></tr>').join('')+'</tbody></table>':muted('No staff have been documented yet.'));
 }
-import {FLOW_PERIODS,periodGraph as customerPeriodGraph} from './discovery-flow-analysis.js?v=5.1.42';
+import {FLOW_PERIODS,periodGraph as customerPeriodGraph,hasApplicableBreak} from './discovery-flow-analysis.js?v=5.1.43';
 export {customerPeriodGraph};
 const periods=new Set(FLOW_PERIODS);
 const labels={'Office hours':'During business hours','Out of office':'Outside business hours','Break time':'During a break','Holidays':'On a holiday','After prompt':'After the message','No input':'No option selected','Invalid input':'Unavailable option selected','Invalid key':'Unavailable option selected','No answer':'Nobody answers','No answer / overflow':'Nobody answers / group unavailable','Inbound rule':'Incoming call','DID route':'Incoming call'};
@@ -61,10 +61,10 @@ export function customerRouteLabel(node,edge){
  const label=slot(edge.label),option=label.startsWith('Key ')?node.row?.menuOptions?.find(o=>'Key '+o.digit===label):null;
  return label.startsWith('Key ')?'Press '+label.slice(4)+(option?' · '+option.label:''):labels[label]||label;
 }
-const types={departments:'Department',ivrs:'Welcome menu',ringGroups:'Call answering group',queues:'Call answering group',pagingGroups:'Announcement group',users:'Staff member',prompts:'Recorded message',voicemail:'Voicemail',external:'Forward call to',hangup:'Call ends',trunks:'Incoming call',dids:'Incoming call',rules:'Incoming call'};
-const nodeName=n=>n.kind==='hangup'?'Call ends':n.label;
-const nodeSubtitle=n=>n.kind==='hangup'?'':types[n.kind]||'Call destination';
-const nodeClass=n=>n.kind==='hangup'?'end':n.kind==='prompts'||n.kind==='ivrs'?'message':n.kind==='queues'||n.kind==='ringGroups'||n.kind==='users'?'answer':'neutral';
+const types={departments:'Department',ivrs:'Welcome menu',ringGroups:'Call answering group',queues:'Call answering group',pagingGroups:'Announcement group',users:'Staff member',prompts:'Recorded message',voicemail:'Voicemail',external:'Forward call to',hangup:'Call ends',repeatPrompt:'Repeat greeting',trunks:'Incoming call',dids:'Incoming call',rules:'Incoming call'};
+const nodeName=n=>n.kind==='hangup'?'Call ends':n.kind==='repeatPrompt'?'Repeat greeting':n.label;
+const nodeSubtitle=n=>['hangup','repeatPrompt'].includes(n.kind)?'':types[n.kind]||'Call destination';
+const nodeClass=n=>n.kind==='hangup'?'end':['prompts','ivrs','repeatPrompt'].includes(n.kind)?'message':n.kind==='queues'||n.kind==='ringGroups'||n.kind==='users'?'answer':'neutral';
 export function branchesFor(n,graph){
  const grouped=new Map();
  for(const edge of graph.edges.filter(e=>e.from===n.id)){
@@ -72,13 +72,11 @@ export function branchesFor(n,graph){
   grouped.get(edge.to).push(customerRouteLabel(n,edge));
  }
  const result=[...grouped].map(([to,conditions])=>({to,conditions}));
- // Only show expressly configured options that have no connection; don't invent
- // implicit PBX behaviour, and don't show keypad omissions for closed routes.
+ // Only configured menu options without a connection remain unconfirmed.
+ // Default timeout and invalid-input routes already exist in the effective graph.
  const connected=new Set(graph.edges.filter(e=>e.from===n.id).map(e=>slot(e.label)));
  if(n.kind==='ivrs'&&![...connected].some(label=>periods.has(label))&&Array.isArray(n.row?.menuOptions)){
   for(const option of n.row.menuOptions)if(!connected.has('Key '+option.digit))result.push({to:'',conditions:['Press '+option.digit+' · '+option.label]});
-  if(Number.isInteger(n.row.timeoutSeconds)&&n.row.timeoutSeconds>0&&!connected.has('No input'))result.push({to:'',conditions:['No option selected']});
-  if(n.row.repeatOnInvalid===false&&!connected.has('Invalid input')&&!connected.has('Invalid key'))result.push({to:'',conditions:['Unavailable option selected']});
  }
  if(!result.length&&['departments','prompts','ivrs','rules','dids','trunks'].includes(n.kind))result.push({to:'',conditions:['Next step']});
  return result;
@@ -135,9 +133,8 @@ const mergePeriodEdges=(a,b)=>({...a,edges:[...new Map([...a.edges,...b.edges].m
 function flowSection(flows,graph){
  return section('How incoming calls are answered',flows.length?flows.map(f=>{
   const doc=refreshReferences(f.doc,graph),business=customerPeriodGraph(doc,f.entryId,'Office hours'),after=customerPeriodGraph(doc,f.entryId,'Out of office'),holiday=customerPeriodGraph(doc,f.entryId,'Holidays'),brk=customerPeriodGraph(doc,f.entryId,'Break time');
-  // Only show a separate break diagram if a reachable, expressly documented
-  // break connection exists. Never combine different time conditions into one path.
-  const hasBreak=brk.edges.some(e=>slot(e.label)==='Break time');
+  // Show configured breaks and explicit break routes, not every available default.
+  const hasBreak=hasApplicableBreak(brk,graph);
   const separateBreak=hasBreak&&graphKey(brk)!==graphKey(after);
   const afterGraph=hasBreak&&!separateBreak?mergePeriodEdges(after,brk):after;
   const compactPair=!separateBreak&&linear(afterGraph)&&linear(holiday);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {acceptanceProject} from './fixtures/acceptance-project.mjs';
 import {analyzeFlow,periodGraph} from '../public/discovery-flow-analysis.js';
 import {engineeringReview} from '../public/engineering-handoff.js';
-import {flowHandoffIssues,flowRequirementFindings,discoveryGraph,putFlow,configurePrompt} from '../public/discovery-flow-model.js';
+import {flowHandoffIssues,flowRequirementFindings,discoveryGraph,putFlow,configurePrompt,routeDestination} from '../public/discovery-flow-model.js';
 import {createDraftHistory} from '../public/live-flow-draft-model.js';
 import {persistDraft,parseProject,withFindingOverride,findingKey} from '../public/project-model.js';
 import {customerPeriodGraph} from '../public/discovery-customer-handover.js';
@@ -38,13 +38,41 @@ test('An IVR holiday override works when the Department sends holidays to that I
  assert.deepEqual(periodGraph(h.doc,f.entryId,'Holidays'),customerPeriodGraph(h.doc,f.entryId,'Holidays'));
  assert.deepEqual(periodGraph(h.doc,f.entryId,'Holidays').nodes.map(n=>n.id),[f.entryId,ivr.id,end.id]);
 });
-test('Missing department destinations are blockers; breaks are only mandatory for a configured break',()=>{
+test('All missing department destinations default to End Call without changing saved routes',()=>{
  const x=fixture(),{h,f,r}=x;
- for(const e of h.doc.edges.filter(e=>e.from===f.entryId&&['Holidays','Break time','Out of office'].includes(e.label)))remove(h,e);
- const saved=save(x),missing=findings(saved).filter(w=>w.message.startsWith('No '));
- assert.equal(missing.length,3);assert.ok(missing.every(w=>w.nodeId===f.entryId&&w.severity==='blocker'));
- r.records.departments[0].officeHours.days.monday.BreakStart='';r.records.departments[0].officeHours.days.monday.BreakEnd='';
- assert.equal(findings(save(x)).filter(w=>w.message.startsWith('No ')).length,2);
+ for(const e of h.doc.edges.filter(e=>e.from===f.entryId))remove(h,e);
+ const saved=save(x),flow=saved.requirements.callFlows[0],node=flow.doc.nodes.find(n=>n.id===f.entryId);
+ assert.ok(!findings(saved).some(w=>w.severity==='blocker'));
+ for(const period of ['Office hours','Out of office','Break time','Holidays']){
+  assert.deepEqual(routeDestination(flow.doc,node,period),{label:'End Call',defaulted:true});
+  const graph=periodGraph(flow.doc,flow.entryId,period);
+  assert.deepEqual(graph.nodes.map(n=>n.kind),['departments','hangup']);
+  assert.equal(graph.edges.length,1);assert.equal(graph.edges[0].defaulted,true);
+ }
+ assert.equal(flow.doc.edges.filter(e=>e.from===f.entryId).length,0);
+ assert.ok(!flow.doc.nodes.some(n=>n.defaulted));
+});
+test('IVR and answering group fallbacks are valid, overrideable, and restored on disconnect',()=>{
+ const x=fixture(),{h,f,ivr,end}=x;
+ const queue=h.doc.nodes.find(n=>n.kind==='queues'),ring=h.doc.nodes.find(n=>n.kind==='ringGroups');
+ const pairs=[[ivr,'No input','End Call'],[ivr,'Invalid input','Repeat Prompt'],[queue,'No answer / overflow','End Call'],[ring,'No answer','End Call']];
+ for(const [node,label] of pairs)remove(h,h.doc.edges.find(e=>e.from===node.id&&e.label===label));
+ const saved=save(x),flow=saved.requirements.callFlows[0];
+ assert.equal(findings(saved).filter(w=>w.severity==='blocker').length,0);
+ const graph=periodGraph(flow.doc,f.entryId,'Office hours');
+ for(const [node,label,destination] of pairs){
+  assert.deepEqual(routeDestination(flow.doc,node,label),{label:destination,defaulted:true});
+  const edge=graph.edges.find(e=>e.from===node.id&&e.label===label);
+  assert.ok(edge.defaulted);assert.equal(graph.nodes.find(n=>n.id===edge.to).label,destination);
+ }
+ assert.ok(!findings(saved).some(w=>w.message.includes('Possible routing loop')));
+ h.connect(ivr.id,end.id,'Invalid input');
+ assert.deepEqual(routeDestination(h.doc,ivr,'Invalid input'),{label:end.label,defaulted:false});
+ assert.equal(periodGraph(h.doc,f.entryId,'Office hours').edges.find(e=>e.from===ivr.id&&e.label==='Invalid input').to,end.id);
+ h.undo();assert.equal(routeDestination(h.doc,ivr,'Invalid input').label,'Repeat Prompt');
+ h.redo();assert.equal(routeDestination(h.doc,ivr,'Invalid input').defaulted,false);
+ remove(h,h.doc.edges.find(e=>e.from===ivr.id&&e.label==='Invalid input'));
+ assert.equal(routeDestination(h.doc,ivr,'Invalid input').defaulted,true);
 });
 test('Existing incomplete menu blockers retain original keys and become navigable without duplication',()=>{
  const x=fixture(),{h,ivr}=x;remove(h,h.doc.edges.find(e=>e.from===ivr.id&&e.label==='Key 1'));
@@ -82,7 +110,7 @@ test('Mutually exclusive time-condition edges cannot produce a runtime loop',()=
 });
 test('Membership edges never make a block reachable as a call destination',()=>{
  const doc={nodes:[{id:'a',kind:'queues',label:'Queue'},{id:'b',kind:'users',label:'Member'}],edges:[{from:'a',to:'b',kind:'membership',label:'Member'}]};
- assert.deepEqual(periodGraph(doc,'a','Holidays').nodes.map(n=>n.id),['a']);
+ const g=periodGraph(doc,'a','Holidays');assert.deepEqual(g.nodes.map(n=>n.kind),['queues','hangup']);assert.ok(!g.nodes.some(n=>n.id==='b'));
  assert.ok(analyzeFlow({id:'f',name:'Flow',entryId:'a'},doc,{}).some(f=>f.nodeId==='b'&&f.message.includes('not reachable')));
 });
 test('Finding navigation opens the relevant saved flow and centers the selected component',()=>{

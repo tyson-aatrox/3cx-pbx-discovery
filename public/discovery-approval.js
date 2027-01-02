@@ -1,10 +1,10 @@
 // Customer approval is an operator-recorded confirmation, not an e-signature.
 // Full validated schema-19 snapshots preserve the exact approved requirements.
-import {builderProject,revise,APPROVAL_LIMIT,validateProject} from './project-model.js?v=5.1.42';
-import {engineeringReview} from './engineering-handoff.js?v=5.1.42';
-import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.42';
-import {groupOpeningHours,customerPeriodGraph,branchesFor} from './discovery-customer-handover.js?v=5.1.42';
-import {slot} from './live-flow-draft-model.js?v=discovery4.8.0';
+import {builderProject,revise,APPROVAL_LIMIT,validateProject} from './project-model.js?v=5.1.43';
+import {engineeringReview} from './engineering-handoff.js?v=5.1.43';
+import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.43';
+import {groupOpeningHours,customerPeriodGraph,branchesFor} from './discovery-customer-handover.js?v=5.1.43';
+import {hasApplicableBreak} from './discovery-flow-analysis.js?v=5.1.43';
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const sorted=items=>[...items].sort((a,b)=>String(JSON.stringify(canonical(a))).localeCompare(JSON.stringify(canonical(b))));
@@ -49,17 +49,18 @@ function customerItems(p){
  for(const u of records.users)items.push(named('Staff & phones',u.id,staffName(u),{'Staff member':staffName(u),'Assigned phones':sorted(assigned.get(u.id)||[])}));
  const groups=new Map(),users=new Map(records.users.map(u=>[u.id,u]));
  const periodLabels={'Office hours':'Business hours','Out of office':'After hours','Holidays':'Public holidays','Break time':'Break time'};
- const name=n=>n?.kind==='hangup'?'Call ends':n?.label||'To be confirmed';
+ const name=n=>n?.kind==='hangup'?'Call ends':n?.kind==='repeatPrompt'?'Repeat greeting':n?.label||'To be confirmed';
  for(const f of callFlows){
   const doc=refreshReferences(f.doc,graph),byId=new Map(doc.nodes.map(n=>[n.id,n]));
   items.push(named('Call flows',f.id,f.name,{'Call flow':f.name,'Starting point':name(byId.get(f.entryId))}));
   for(const [period,label] of Object.entries(periodLabels)){
    const route=customerPeriodGraph(doc,f.entryId,period);
-   if(period==='Break time'&&!route.edges.some(e=>slot(e.label)===period))continue;
+   if(period==='Break time'&&!hasApplicableBreak(route,graph))continue;
+   const effectiveNodes=new Map(route.nodes.map(n=>[n.id,n]));
    for(const n of route.nodes){
     const branches=branchesFor(n,route);
     if(!branches.length)continue;
-    const descriptions=branches.flatMap(b=>b.conditions.map(c=>c+' → '+name(byId.get(b.to))));
+    const descriptions=branches.flatMap(b=>b.conditions.map(c=>c+' → '+name(effectiveNodes.get(b.to))));
     items.push(named('Call flows',JSON.stringify([f.id,period,n.id]),f.name+' · '+label+' · '+name(n),{'Destination':sorted(descriptions)}));
    }
   }

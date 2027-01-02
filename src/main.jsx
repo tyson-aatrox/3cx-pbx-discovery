@@ -26,7 +26,7 @@ function LegacyDiscoveryShell(){
     const appearance=document.querySelector('.pbx-appearance-toggle');
     const appearanceHost=document.getElementById('discoveryAppearance');
     if(appearance&&appearanceHost)appearanceHost.append(appearance);
-    import(/* @vite-ignore */ '/discovery.js?v=5.1.42')
+    import(/* @vite-ignore */ '/discovery.js?v=5.1.43')
       .then(()=>{if(active)setReady(true)})
       .catch(error=>{console.error('Discovery modules failed to load',error);if(active)setReady(true)});
     return ()=>{active=false};
@@ -37,7 +37,7 @@ function LegacyDiscoveryShell(){
       <div className="discovery-brand"><span className="discovery-brand-mark">A</span><div><strong>AATROX</strong><small>OPERATIONS</small></div></div>
       <Typography.Text className="discovery-product-label">PBX DISCOVERY</Typography.Text>
       <nav id="nav" className="discovery-navigation" aria-label="Discovery sections" />
-      <div className="discovery-sider-footer">PBX Discovery · Preview 5.1.42</div>
+      <div className="discovery-sider-footer">PBX Discovery · Preview 5.1.43</div>
     </Sider>
     <Layout>
       <Header className="discovery-header"><div className="discovery-product-title"><PhoneOutlined /><span>PBX Discovery</span></div><div id="discoveryAppearance" className="app-header-actions" aria-label="Appearance settings" /></Header>

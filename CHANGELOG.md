@@ -198,3 +198,10 @@ Customer flow diagrams now prioritize the explicitly documented time-condition d
 
 ## Preview 5.1.42 — automatic completion and call flow diagnostics
 Section completion is derived from active requirements blockers and persisted on save; optional empty sections no longer require a manual confirmation. Accepted exceptions remain recorded, and approval snapshots are unchanged. Removed the manual status menus, squared sidebar navigation, and aligned the BLF assignment selector and phone number tabs with the Ant Design shell. The saved call flow list and working canvas now show current validation findings by component; selecting a finding opens and focuses the affected block, with red invalid controls and guidance for unresolved routing. No schema or deployment changes.
+
+## Preview 5.1.43 — native 3CX routing defaults
+- Department office-hours, out-of-office, break and holiday outputs end the call unless explicitly connected. Digital Receptionist no-input ends the call; invalid input repeats the greeting; unconnected closed/break/holiday outcomes accept the call anyway. Queue no-answer/overflow and Ring Group no-answer end the call unless explicitly connected.
+- Treat these defaults as resolved, without inserting artificial saved nodes or routes. Explicit canvas connections take priority; disconnecting restores the applicable default. Real missing requirements, including configured menu keys without destinations and missing prompt routes, remain blockers.
+- Show default destinations in component summaries and connection choices. Replace the conflicting IVR repeat checkbox with a read-only fallback summary; preserve the legacy boolean in project JSON for compatibility. Existing timeout lengths are unchanged.
+- Use effective routing for customer diagrams, change comparisons and engineering routing tables. Keep the engineering canvas diagram explicit-only with a labelled defaults table. Default repeat-prompt is an expected action, not a routing cycle. Fix clipped findings badges on the canvas.
+- No project schema migration, approval snapshot rewrite or live PBX writes. Builder-side deployment translation is unchanged.

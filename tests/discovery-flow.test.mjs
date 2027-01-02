@@ -292,8 +292,8 @@ test('handoff review identifies incomplete IVR prompts and unresolved destinatio
  const issues=handoffReport(p).issues;
  assert.ok(issues.some(x=>x.includes('welcome prompt not documented')));
  assert.ok(issues.some(x=>x.includes('option 1 has no destination')));
- assert.ok(issues.some(x=>x.includes('no-input destination not assigned')));
- assert.ok(issues.some(x=>x.includes('invalid-input destination not assigned')));
+ assert.ok(!issues.some(x=>x.includes('no-input destination not assigned')));
+ assert.ok(!issues.some(x=>x.includes('invalid-input destination not assigned')));
 });
 test('schema v8 projects migrate without rewriting legacy IVR nodes or routes',()=>{
  const {r,t}=fixture(),p=createProject(id(99));p.requirements.records=r;p.requirements.telephony=t;

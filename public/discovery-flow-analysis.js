@@ -1,34 +1,59 @@
 // Shared routing traversal for customer diagrams and engineering diagnostics.
 import {slot} from './live-flow-draft-model.js?v=discovery4.8.0';
-import {linkedDepartment} from './discovery-flow-model.js?v=5.1.42';
+import {linkedDepartment,implicitRouteDefaults} from './discovery-flow-model.js?v=5.1.43';
 export const FLOW_PERIODS=Object.freeze(['Office hours','Out of office','Break time','Holidays']);
 const periods=new Set(FLOW_PERIODS);
 const periodNames={'Office hours':'business hours','Out of office':'after hours','Break time':'break time','Holidays':'holidays'};
-// Restrict to documented, reachable routes for each individual time condition.
-// Never assume that a missing edge means hangup, voicemail, or an implicit route.
+// Effective, reachable paths include the documented 3CX defaults. Synthetic
+// terminal/action nodes exist only in this derived graph, never in saved JSON.
+// An automatic repeat prompt is an expected action, not an explicit loop.
 export function periodGraph(doc,entryId,period){
  const byId=new Map(doc.nodes.map(n=>[n.id,n]));
  if(!byId.has(entryId))return {entryId:'',nodes:[],edges:[]};
- const outgoing=new Map();
+ const outgoing=new Map(),terminals=new Map();
  for(const edge of doc.edges){
   if(!byId.has(edge.from)||!byId.has(edge.to)||edge.kind==='membership')continue;
   if(!outgoing.has(edge.from))outgoing.set(edge.from,[]);
   outgoing.get(edge.from).push(edge);
  }
+ function defaultEdge(from,{label,destination}){
+  if(!terminals.has(destination)){
+   let id='discovery-default:'+destination;
+   while(byId.has(id))id+=':';
+   const node={id,kind:destination==='End Call'?'hangup':'repeatPrompt',label:destination,defaulted:true};
+   terminals.set(destination,node);byId.set(id,node);
+  }
+  return {from,to:terminals.get(destination).id,label,kind:'route',defaulted:true};
+ }
  const reached=new Set([entryId]),pending=[entryId],edges=[];
  for(let i=0;i<pending.length;i++){
-  const candidates=outgoing.get(pending[i])||[];
-  // A documented time-condition destination takes priority over the
-  // component's ordinary menu, timeout and no-answer routes. Choose it at
-  // each reachable component; never mix those routes with its override.
+  const id=pending[i],node=byId.get(id),candidates=outgoing.get(id)||[];
   const timeRoutes=candidates.filter(e=>slot(e.label)===period);
-  const selected=timeRoutes.length?timeRoutes:candidates.filter(e=>!periods.has(slot(e.label)));
+  let selected=timeRoutes;
+  if(!timeRoutes.length){
+   const defaults=implicitRouteDefaults(doc,node);
+   if(node.kind==='departments'){
+    // A Department's missing period always ends the call. Do not fall
+    // through to another department period or to downstream time overrides.
+    selected=defaults.filter(d=>d.label===period&&d.destination==='End Call').map(d=>defaultEdge(id,d));
+   }else{
+    // Accept Anyway preserves the ordinary menu, timeout and answer paths.
+    selected=[...candidates.filter(e=>!periods.has(slot(e.label))),
+      ...defaults.filter(d=>!periods.has(slot(d.label))).map(d=>defaultEdge(id,d))];
+   }
+  }
   for(const edge of selected){
    edges.push(edge);
    if(!reached.has(edge.to)){reached.add(edge.to);pending.push(edge.to)}
   }
  }
  return {entryId,nodes:pending.map(id=>byId.get(id)),edges};
+}
+// Explicit break routes always merit a diagram; implicit department break
+// defaults need one only if a break is actually configured.
+export function hasApplicableBreak(graph,referenceGraph){
+ return graph.edges.some(e=>slot(e.label)==='Break time'&&!e.defaulted)||
+  graph.nodes.some(n=>n.kind==='departments'&&Object.values(linkedDepartment(n,referenceGraph)?.officeHours?.days||{}).some(d=>d.status==='open'&&d.BreakStart&&d.BreakEnd));
 }
 
 // Tarjan's strongly connected components; the validated canvas is bounded
@@ -68,16 +93,6 @@ export function analyzeFlow(flow,doc,referenceGraph){
   const period=slot(e.label),g=graphs.get(period);
   if(!g||e.kind==='membership'||g.edges.includes(e)||!byId.has(e.from)||!byId.has(e.to))continue;
   add('review',byId.get(e.from),'The '+periodNames[period]+' route to '+byId.get(e.to).label+' cannot be reached from the entry point. Check upstream routing, especially the Department’s time conditions.');
- }
- // Require explicit destinations on reachable department gates. A break is
- // applicable only for a confirmed configured break.
- for(const [period,g] of graphs)for(const n of g.nodes){
-  if(n.kind!=='departments')continue;
-  if(period==='Break time'){
-   const department=linkedDepartment(n,referenceGraph);
-   if(!Object.values(department?.officeHours?.days||{}).some(d=>d.status==='open'&&d.BreakStart&&d.BreakEnd))continue;
-  }
-  if(!g.edges.some(e=>e.from===n.id&&slot(e.label)===period))add('blocker',n,'No '+periodNames[period]+' destination is documented. Connect the Department’s '+period+' output to the intended destination.','route',period);
  }
  const cycles=new Map();
  for(const [period,g] of graphs)for(const cycle of routingCycles(g)){
