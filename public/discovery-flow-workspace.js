@@ -1,6 +1,6 @@
-import {draftFlowFindings,engineeringReview} from './engineering-handoff.js?v=5.1.43';
-import {createFlowDraftEditor} from './discovery-flow-editor.js?v=5.1.43';
-import {discoveryGraph,refreshReferences,flowMap,makeFlow,putFlow,PALETTE_KINDS} from './discovery-flow-model.js?v=5.1.43';
+import {draftFlowFindings,engineeringReview} from './engineering-handoff.js?v=5.1.44';
+import {createFlowDraftEditor} from './discovery-flow-editor.js?v=5.1.44';
+import {discoveryGraph,refreshReferences,flowMap,makeFlow,putFlow,PALETTE_KINDS} from './discovery-flow-model.js?v=5.1.44';
 import {componentTypes} from './live-flow-component-model.js?v=discovery4.8.0';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};

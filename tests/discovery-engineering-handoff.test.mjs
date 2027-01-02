@@ -45,14 +45,15 @@ test('Port requirements and missing flow content remain blockers despite complet
  assert.equal(report.summary.ports,1);assert.equal(report.summary.flows,1);assert.equal(report.summary.blocks,2);
  assert.ok(report.findings.some(x=>x.section==='numbers'&&x.severity==='review'&&x.message.includes('Account number')));
 });
-test('Unallocated new numbers, users and spare handsets are review items not blockers',()=>{
+test('Unallocated phone numbers and spare handsets remain review items, but extensions are optional',()=>{
  const p=complete();let r=p.requirements.records;
  r=upsertRecord(r,'users',{...blankRecord('users'),firstName:'Example User'});
  r.handsets.push({...blankRecord('handsets'),make:'Yealink',model:'T54W',quantity:5}); // legacy imported spare stock record
  p.requirements.records=r;p.requirements.telephony=putTelephony(p.requirements.telephony,r,'dids',{...blankDid(),requirement:'new'});
  const report=engineeringReview(p);
  assert.equal(report.ready,true);assert.equal(report.summary.handsets,5);assert.equal(report.summary.users,1);
- assert.ok(report.findings.some(x=>x.section==='users'&&x.message.includes('Allocate an extension')));
+ assert.ok(!report.findings.some(x=>x.message.includes('Allocate an extension')));
+ assert.ok(report.findings.some(x=>x.section==='users'&&x.message.includes('email address')));
  assert.ok(report.findings.some(x=>x.section==='handsets'&&x.message.includes('spare stock')));
  assert.ok(report.findings.some(x=>x.section==='numbers'&&x.message.includes('Allocate number')));
 });
@@ -162,4 +163,16 @@ test('Phone number and port blockers carry stable source-record references for t
  const portFinding=report.findings.find(f=>f.severity==='blocker'&&f.entityType==='port'&&f.entityId===port.id);
  assert.ok(didFinding);assert.match(didFinding.message,/no associated port/);
  assert.ok(portFinding);assert.match(portFinding.message,/no assigned numbers/);
+});
+
+test('Draft and saved flow findings omit optional extension allocation reminders for all virtual components',()=>{
+ const p=complete(),{records,telephony}=p.requirements,graph=discoveryGraph(records);
+ for(const kind of ['ivrs','ringGroups','pagingGroups','queues']){
+  const f=makeFlow(records,{name:kind,kind});
+  const draft=draftFlowFindings(f,{...f.doc,entryId:f.entryId},graph);
+  assert.ok(!draft.some(x=>x.message.includes('Allocate an extension')),kind);
+  assert.ok(draft.some(x=>x.severity==='blocker'&&x.nodeId===f.entryId),kind+' genuine required fields still flagged');
+  p.requirements.callFlows=putFlow([],records,telephony,f);
+  assert.ok(!engineeringReview(p).findings.some(x=>x.message.includes('Allocate an extension')),kind);
+ }
 });

@@ -1,10 +1,10 @@
 // Customer approval is an operator-recorded confirmation, not an e-signature.
 // Full validated schema-19 snapshots preserve the exact approved requirements.
-import {builderProject,revise,APPROVAL_LIMIT,validateProject} from './project-model.js?v=5.1.43';
-import {engineeringReview} from './engineering-handoff.js?v=5.1.43';
-import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.43';
-import {groupOpeningHours,customerPeriodGraph,branchesFor} from './discovery-customer-handover.js?v=5.1.43';
-import {hasApplicableBreak} from './discovery-flow-analysis.js?v=5.1.43';
+import {builderProject,revise,APPROVAL_LIMIT,validateProject} from './project-model.js?v=5.1.44';
+import {engineeringReview} from './engineering-handoff.js?v=5.1.44';
+import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.44';
+import {groupOpeningHours,customerPeriodGraph,branchesFor} from './discovery-customer-handover.js?v=5.1.44';
+import {hasApplicableBreak} from './discovery-flow-analysis.js?v=5.1.44';
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const sorted=items=>[...items].sort((a,b)=>String(JSON.stringify(canonical(a))).localeCompare(JSON.stringify(canonical(b))));

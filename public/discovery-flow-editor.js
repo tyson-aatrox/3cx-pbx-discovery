@@ -1,5 +1,5 @@
 import {DAYS} from './discovery-hours.js?v=2.3.0';
-import {PALETTE_KINDS,departmentReference,linkedDepartment,configureDepartment,userReference,linkedUser,configureUser,configurePrompt,validPromptSettings,configureDigitalReceptionist,configureRingGroup,validRingGroupSettings,configureCallQueue,validCallQueueSettings,QUEUE_STRATEGIES,queueMemberOrderApplies,routeDestination} from './discovery-flow-model.js?v=5.1.43';
+import {PALETTE_KINDS,departmentReference,linkedDepartment,configureDepartment,userReference,linkedUser,configureUser,configurePrompt,validPromptSettings,configureDigitalReceptionist,configureRingGroup,validRingGroupSettings,configureCallQueue,validCallQueueSettings,QUEUE_STRATEGIES,queueMemberOrderApplies,routeDestination} from './discovery-flow-model.js?v=5.1.44';
 import {componentLibrary,filterLibrary,componentTypes,newComponentKinds,importBranch,validateComponents,componentUsage} from './live-flow-component-model.js?v=discovery4.8.0';
 import {componentAllowed} from './live-inbound-model.js?v=0.29.1-preview9.3c4';
 import {blockTypes,outputs,slot,canSource,canTarget,seedDraft,draftBounds,createDraftHistory,connectionOptions,freeOutputs,connectorGeometry,topLeftView,shouldDeleteSelectedBlock,inlineRouteSettings,defaultRingGroupSettings,defaultCallQueueSettings,defaultPromptSettings} from './live-flow-draft-model.js?v=discovery4.8.0';
@@ -154,9 +154,13 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
       const items=byNode.get(box.dataset.draftBox)||[];if(!items.length)continue;
       const blockers=items.filter(f=>f.severity==='blocker').length;
       box.dataset.findingSeverity=blockers?'blocker':'review';
-      const badge=document.createElement('span');badge.className='flow-node-finding-badge';badge.textContent=blockers?blockers+' blocker'+(blockers===1?'':'s'):items.length+' review';badge.title=items.map(f=>f.message).join('\n');
-      const node=box.querySelector('[data-draft-node]');box.append(badge);
-      if(node)node.setAttribute('aria-label',(pos.get(box.dataset.draftBox)?.label||'Block')+' · '+badge.textContent);
+      const badge=document.createElement('span');badge.className='flow-node-finding-badge';badge.textContent=blockers?blockers+' blocker'+(blockers===1?'':'s'):items.length+' review'+(items.length===1?'':'s');badge.title=items.map(f=>f.message).join('\n');
+      const node=box.querySelector('[data-draft-node]');
+      if(node){
+        const footer=document.createElement('span');footer.className='flow-node-finding-footer';footer.append(badge);
+        const email=node.querySelector('.flow-user-email');if(email)footer.append(email);
+        node.append(footer);node.setAttribute('aria-label',(pos.get(box.dataset.draftBox)?.label||'Block')+' · '+badge.textContent);
+      }
     }
     renderIssues();
     if(!doc.nodes.length){const hint=document.createElement('div');hint.className='discovery-flow-empty';hint.innerHTML='<strong>Start building your call flow</strong><span>Drag a component onto the canvas or click to add.</span>';surface.append(hint)}

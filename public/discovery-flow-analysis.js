@@ -1,6 +1,6 @@
 // Shared routing traversal for customer diagrams and engineering diagnostics.
 import {slot} from './live-flow-draft-model.js?v=discovery4.8.0';
-import {linkedDepartment,implicitRouteDefaults} from './discovery-flow-model.js?v=5.1.43';
+import {linkedDepartment,implicitRouteDefaults} from './discovery-flow-model.js?v=5.1.44';
 export const FLOW_PERIODS=Object.freeze(['Office hours','Out of office','Break time','Holidays']);
 const periods=new Set(FLOW_PERIODS);
 const periodNames={'Office hours':'business hours','Out of office':'after hours','Break time':'break time','Holidays':'holidays'};

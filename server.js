@@ -4,7 +4,7 @@ import {extname, resolve, sep} from "node:path";
 
 const publicRoot = resolve(process.cwd(), "public");
 const port = Number(process.env.PORT || 4302);
-const appVersion = process.env.APP_VERSION || "5.1.43";
+const appVersion = process.env.APP_VERSION || "5.1.44";
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
