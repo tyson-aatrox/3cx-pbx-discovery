@@ -250,6 +250,37 @@ export function putFlow(flows,records,telephony,flow){
  const errors=validateFlows(next,records,telephony);if(errors.length)throw Error(errors.slice(0,6).join('; '));return next;
 }
 
+// 3CX Discovery defaults are effective destinations, not persisted canvas
+// connections. Explicit connections always override them (even on older drafts).
+const timeOutputs=['Office hours','Out of office','Break time','Holidays'];
+export function defaultRouteDestination(node,label){
+ const route=slot(label);
+ if(node?.kind==='departments'&&timeOutputs.includes(route))return 'End Call';
+ if(node?.kind==='ivrs'){
+  if(route==='No input')return 'End Call';
+  if(['Invalid input','Invalid key'].includes(route))return 'Repeat Prompt';
+  if(timeOutputs.slice(1).includes(route))return 'Accept Anyway (ignore office hours)';
+ }
+ if(node?.kind==='queues'&&route==='No answer / overflow')return 'End Call';
+ if(node?.kind==='ringGroups'&&route==='No answer')return 'End Call';
+ return '';
+}
+const routingSlot=label=>slot(label)==='Invalid key'?'Invalid input':slot(label);
+export function explicitRoute(doc,node,label){
+ return doc.edges.find(edge=>edge.kind!=='membership'&&edge.from===node.id&&routingSlot(edge.label)===routingSlot(label));
+}
+export function implicitRouteDefaults(doc,node){
+ return outputs(node).flatMap(label=>{
+  const destination=defaultRouteDestination(node,label);
+  return destination&&!explicitRoute(doc,node,label)?[{label,destination}]:[];
+ });
+}
+export function routeDestination(doc,node,label){
+ const edge=explicitRoute(doc,node,label);
+ return edge?{label:doc.nodes.find(n=>n.id===edge.to)?.label||'Not assigned',defaulted:false}:
+ {label:defaultRouteDestination(node,label)||'Not assigned',defaulted:!!defaultRouteDestination(node,label)};
+}
+
 export function flowRequirementFindings(flows){
  const issues=[];
  for(const f of flows){
@@ -267,22 +298,18 @@ export function flowRequirementFindings(flows){
     const row=validCallQueueSettings(n.row)?n.row:defaultCallQueueSettings();
     if(!row.departmentId)add(f.name+': '+n.label+' Call Queue department not assigned','flowQueueDepartment');
     if(!row.memberIds.length)add(f.name+': '+n.label+' Call Queue has no members','members');
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No answer / overflow'))add(f.name+': '+n.label+' no-answer / overflow destination not assigned','route','No answer / overflow');
    }
    if(['ringGroups','pagingGroups'].includes(n.kind)&&!n.imported){
     const groupType=n.kind==='pagingGroups'?'Paging Group':'Ring Group';
     const row=validRingGroupSettings(n.row,n.kind)?n.row:defaultRingGroupSettings(n.kind);
     if(!row.departmentId)add(f.name+': '+n.label+' '+groupType+' department not assigned','flowRgDepartment');
     if(!row.memberIds.length)add(f.name+': '+n.label+' '+groupType+' has no members','members');
-    if(n.kind==='ringGroups'&&!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No answer'))add(f.name+': '+n.label+' no-answer destination not assigned','route','No answer');
    }
    if(n.kind==='ivrs'&&!n.imported){
     const row=Array.isArray(n.row?.menuOptions)?n.row:defaultDigitalReceptionistSettings();
     if(!row.welcomePrompt?.trim())add(f.name+': '+n.label+' welcome prompt not documented','flowIvrWelcome');
     if(!row.menuOptions.length)add(f.name+': '+n.label+' has no menu options','ivr-options');
     for(const option of row.menuOptions)if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='Key '+option.digit))add(f.name+': '+n.label+' option '+option.digit+' has no destination','route','Key '+option.digit);
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No input'))add(f.name+': '+n.label+' no-input destination not assigned','route','No input');
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='Invalid input'))add(f.name+': '+n.label+' invalid-input destination not assigned','route','Invalid input');
    }
   }
  }

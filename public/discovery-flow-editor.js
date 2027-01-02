@@ -1,5 +1,5 @@
 import {DAYS} from './discovery-hours.js?v=2.3.0';
-import {PALETTE_KINDS,departmentReference,linkedDepartment,configureDepartment,userReference,linkedUser,configureUser,configurePrompt,validPromptSettings,configureDigitalReceptionist,configureRingGroup,validRingGroupSettings,configureCallQueue,validCallQueueSettings,QUEUE_STRATEGIES,queueMemberOrderApplies} from './discovery-flow-model.js?v=5.1.42';
+import {PALETTE_KINDS,departmentReference,linkedDepartment,configureDepartment,userReference,linkedUser,configureUser,configurePrompt,validPromptSettings,configureDigitalReceptionist,configureRingGroup,validRingGroupSettings,configureCallQueue,validCallQueueSettings,QUEUE_STRATEGIES,queueMemberOrderApplies,routeDestination} from './discovery-flow-model.js?v=5.1.43';
 import {componentLibrary,filterLibrary,componentTypes,newComponentKinds,importBranch,validateComponents,componentUsage} from './live-flow-component-model.js?v=discovery4.8.0';
 import {componentAllowed} from './live-inbound-model.js?v=0.29.1-preview9.3c4';
 import {blockTypes,outputs,slot,canSource,canTarget,seedDraft,draftBounds,createDraftHistory,connectionOptions,freeOutputs,connectorGeometry,topLeftView,shouldDeleteSelectedBlock,inlineRouteSettings,defaultRingGroupSettings,defaultCallQueueSettings,defaultPromptSettings} from './live-flow-draft-model.js?v=discovery4.8.0';
@@ -28,6 +28,10 @@ export function memberPage(users,memberIds,{page=1,search='',selectedOnly=false}
  return {rows:matching.slice(start,start+MEMBER_PAGE_SIZE),page:current,pages,total:matching.length,start:matching.length?start+1:0,end:Math.min(start+MEMBER_PAGE_SIZE,matching.length)};
 }
 const info=(label,body)=>'<details class="flow-info"><summary aria-label="'+esc(label)+' information">i</summary><div class="flow-info-text">'+esc(body)+'</div></details>';
+const routeRows=(doc,n,labels=outputs(n))=>labels.map(label=>{
+ const dest=routeDestination(doc,n,label);
+ return '<div data-flow-route="'+esc(label)+'"><span>'+esc(outputText(n,label))+'</span><strong>'+esc(dest.label)+(dest.defaulted?' <small class="flow-route-default">Default</small>':'')+'</strong></div>';
+}).join('');
 const infoHeading=(label,body)=>'<div class="flow-info-heading"><h4>'+esc(label)+'</h4>'+info(label,body)+'</div>';
 export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>new Map(),getFindings=()=>[]){
   let history=null,graph=null,rootAvailable=false,provisional=false,selected=null,view={zoom:1,x:0,y:0},gesture=null,connecting=null,pendingDrop=null,suppressClick=false;
@@ -151,7 +155,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
       const blockers=items.filter(f=>f.severity==='blocker').length;
       box.dataset.findingSeverity=blockers?'blocker':'review';
       const badge=document.createElement('span');badge.className='flow-node-finding-badge';badge.textContent=blockers?blockers+' blocker'+(blockers===1?'':'s'):items.length+' review';badge.title=items.map(f=>f.message).join('\n');
-      const node=box.querySelector('[data-draft-node]');node?.append(badge);
+      const node=box.querySelector('[data-draft-node]');box.append(badge);
       if(node)node.setAttribute('aria-label',(pos.get(box.dataset.draftBox)?.label||'Block')+' · '+badge.textContent);
     }
     renderIssues();
@@ -194,7 +198,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     const source=doc.nodes.find(n=>n.id===from),target=doc.nodes.find(n=>n.id===to);
     $('flowDraftLinkSummary').textContent=source.label+' → '+target.label;
     $('flowDraftLinkLabel').textContent=source.kind==='departments'?'Destination':'Routing output';
-    $('flowDraftLinkOutput').replaceChildren(...choices.map(label=>{const o=document.createElement('option');o.value=label;o.textContent=outputText(source,label);return o;}));
+    $('flowDraftLinkOutput').replaceChildren(...choices.map(label=>{const o=document.createElement('option');o.value=label;const dest=routeDestination(doc,source,label);o.textContent=outputText(source,label)+(dest.defaulted?' (default: '+dest.label+')':'');return o;}));
     $('flowDraftLinkOutput').selectedIndex=-1;$('flowDraftLinkConfirm').disabled=true;linkDialog.showModal();
   }
   $('flowDraftLinkOutput').onchange=()=>{$('flowDraftLinkConfirm').disabled=!$('flowDraftLinkOutput').value;};
@@ -238,7 +242,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     const options=(graph.departmentRecords||[]).map(d=>'<option value="'+esc(d.id)+'" '+(d.id===ref?'selected ':'')+(blocked.has(d.id)?'disabled':'')+'>'+esc(d.name)+'</option>').join('');
     const field=n.imported?'<p><strong>'+esc(n.label)+'</strong></p>':'<label><span>Department</span><select data-required-field="handover" id="flowDepartmentRef"><option value="">Not linked</option>'+options+'</select></label><label id="flowDepartmentNameField" '+(ref?'hidden':'')+'><span>Name</span><input data-required-field="record" id="flowDepartmentName" maxlength="100" value="'+esc(n.label)+'"></label>';
     const schedule=dept?'<p class="section-note">Time zone: '+esc(dept.officeHours.timezone||'Not specified')+'</p><table class="d-flow-hours"><thead><tr><th>Day</th><th>Office hours</th><th>Break</th></tr></thead><tbody>'+DAYS.map(([key,label])=>{const d=dept.officeHours.days[key];return '<tr><td>'+esc(label.slice(0,3))+'</td><td>'+esc(d.status==='unknown'?'Not set':d.OfficeStart&&d.OfficeEnd?d.OfficeStart+'–'+d.OfficeEnd:'Closed')+'</td><td>'+esc(d.BreakStart&&d.BreakEnd?d.BreakStart+'–'+d.BreakEnd:'—')+'</td></tr>'}).join('')+'</tbody></table>'+info('Office hours','Office hours are managed on the Departments page.')+'':'<p class="section-note">Link a department to display its office hours.</p>';
-    const routes=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label);const target=doc.nodes.find(x=>x.id===edge?.to);return '<div data-flow-route="'+esc(label)+'"><span>'+esc(outputText(n,label))+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
+    const routes=routeRows(doc,n);
     return field+'<h4>Routing destinations</h4><div class="flow-inline-routes">'+routes+'</div><h4>Office hours</h4>'+schedule;
   }
   function userSettings(doc,n){
@@ -274,10 +278,11 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     return '<div class="flow-compact-row flow-identity-row"><label><span>Name</span><input data-required-field="record" id="flowIvrName" maxlength="100" value="'+esc(n.label)+'"></label>'+
       '<label>Extension number<input id="flowIvrNumber" maxlength="16" inputmode="numeric" value="'+esc(n.number)+'" placeholder="Optional"></label></div>'+
       '<label><span>Welcome prompt / greeting</span><textarea data-required-field="handover" id="flowIvrWelcome" maxlength="2000" rows="4" placeholder="Record the greeting wording or describe the audio prompt...">'+esc(row.welcomePrompt)+'</textarea></label>'+
-      '<label class="flow-ivr-check"><input id="flowIvrRepeat" type="checkbox" '+(row.repeatOnInvalid?'checked':'')+'> Repeat greeting after invalid input</label>'+
       '<label><span>No-input timeout (seconds)</span><input data-required-field="record" id="flowIvrTimeout" type="number" min="1" max="60" step="1" value="'+esc(row.timeoutSeconds)+'"></label>'+
       infoHeading('Menu options','Enter a label to enable a key. Leave unused keys blank. Clearing a configured key removes its associated route. Assign routes on the canvas.')+
-      '<div class="flow-ivr-keypad">'+options+'</div>';
+      '<div class="flow-ivr-keypad">'+options+'</div>'+
+      infoHeading('Fallback destinations','Default routes apply when no connection is set. Connect an output on the canvas to override it.')+
+      '<div class="flow-inline-routes">'+routeRows(doc,n,['No input','Invalid input','Out of office','Break time','Holidays'])+'</div>';
   }
   function readIvrSettings(){
     const existing=history.doc.nodes.find(n=>n.id===selected)?.row?.menuOptions||[];
@@ -285,7 +290,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     return {
       name:$('flowIvrName').value,number:$('flowIvrNumber').value,
       description:history.doc.nodes.find(n=>n.id===selected)?.row?.description||'',welcomePrompt:$('flowIvrWelcome').value,
-      repeatOnInvalid:$('flowIvrRepeat').checked,timeoutSeconds:$('flowIvrTimeout').value,
+      repeatOnInvalid:history.doc.nodes.find(n=>n.id===selected)?.row?.repeatOnInvalid??true,timeoutSeconds:$('flowIvrTimeout').value,
       menuOptions:[...settings.querySelectorAll('[data-ivr-option]')].map(row=>({
         digit:row.dataset.ivrOption,
         label:row.querySelector('[data-ivr-label]').value.trim()
@@ -338,7 +343,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     const row=validRingGroupSettings(n.row,n.kind)?n.row:defaultRingGroupSettings(n.kind);
     const deptOptions=graph.departmentRecords.map(d=>'<option value="'+esc(d.id)+'" '+(d.id===row.departmentId?'selected':'')+'>'+esc(d.name)+'</option>').join('');
     const paging=n.kind==='pagingGroups';
-    const routes=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label),target=doc.nodes.find(x=>x.id===edge?.to);return '<div><span>'+esc(label)+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
+    const routes=routeRows(doc,n);
     return '<div class="flow-compact-row flow-identity-row"><label><span>Name</span><input data-required-field="record" id="flowRgName" maxlength="100" value="'+esc(n.label)+'"></label><label>Extension number<input id="flowRgNumber" maxlength="16" inputmode="numeric" value="'+esc(n.number)+'" placeholder="Optional"></label></div>'+
       '<label><span>Department</span><select data-required-field="handover" id="flowRgDepartment"><option value="">Not assigned</option>'+deptOptions+'</select></label>'+
       '<div class="flow-compact-row flow-two-fields"><label><span>Ring strategy</span><select data-required-field="record" id="flowRgStrategy" '+(paging?'disabled':'')+'>'+(paging?'<option value="paging" selected>Paging</option>':'<option value="ring-all" '+(row.strategy==='ring-all'?'selected':'')+'>Ring All</option><option value="prioritised-hunt" '+(row.strategy==='prioritised-hunt'?'selected':'')+'>Prioritised Hunt</option>')+'</select></label>'+
@@ -360,7 +365,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     const deptOptions=graph.departmentRecords.map(d=>'<option value="'+esc(d.id)+'" '+(d.id===row.departmentId?'selected':'')+'>'+esc(d.name)+'</option>').join('');
     const ordered=queueMemberOrderApplies(row.strategy);
     const strategies=QUEUE_STRATEGIES.map(o=>'<option value="'+o.value+'" '+(row.strategy===o.value?'selected':'')+'>'+o.label+'</option>').join('');
-    const routes=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label),target=doc.nodes.find(x=>x.id===edge?.to);return '<div><span>'+esc(label)+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
+    const routes=routeRows(doc,n);
     const optional=(id,label,value,min,max,help='')=>'<label>'+label+'<input id="'+id+'" type="number" '+(min!==null?'min="'+min+'"':'')+' '+(max!==null?'max="'+max+'"':'')+' step="1" value="'+(value??'')+'" placeholder="Not specified"></label>'+(help?'<p class="section-note">'+help+'</p>':'');
     return '<div class="flow-compact-row flow-identity-row"><label><span>Name</span><input data-required-field="record" id="flowQueueName" maxlength="100" value="'+esc(n.label)+'"></label>'+
       '<label>Extension number<input id="flowQueueNumber" maxlength="16" inputmode="numeric" value="'+esc(n.number)+'" placeholder="Optional"></label></div>'+

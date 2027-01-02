@@ -291,3 +291,6 @@ html[data-pbx-theme] body.pbx-discovery-shell .d-flow-list-findings[data-severit
 
 /* Legacy table and form text must follow the selected theme. */
 html[data-pbx-theme=dark] body.pbx-discovery-shell .discovery-panel :is(.d-record-table td,.d-record-table td a,.d-field>span:first-child,.d-blf-workspace .d-record-toolbar strong,.d-blf-template-row strong){color:var(--discovery-text)}
+
+/* Distinguish operational defaults from explicit connections without warnings. */
+html[data-pbx-theme] .flow-inline-routes .flow-route-default{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--discovery-surface);border:1px solid var(--discovery-line);color:var(--discovery-muted);font-size:10px;font-weight:500;vertical-align:middle}

@@ -62,3 +62,12 @@ In Review & export:
 - Export approved revision JSON produces the latest active approved snapshot in the original schema 19 envelope, not the current modified draft. Historical and withdrawn approvals cannot be exported as the active approved baseline. Export draft requirements explicitly produces a schema 19 draft for existing workflows.
 - The full project Export preserves all approval records and current requirements in schema 20; use it for backup and reimport into Discovery. The browser-local project remains limited to 2 MiB and a maximum of 20 approval records; oversized saves fail without replacing the existing stored draft. No central or tamper-proof audit log is claimed.
 - Both types of requirements exports still record `deploymentPermitted: false`. Mapping, Builder-side acceptance tests, and production deployment gates remain separate future work.
+
+## Preview 5.1.43 — effective routing defaults
+A missing canvas edge is intentional for the following output defaults; an explicit edge always takes precedence:
+- Department: Office hours, Out of office, Break time, Holidays → End Call.
+- Digital Receptionist: No input → End Call; Invalid input (legacy Invalid key) → Repeat Prompt; Out of office, Break time, Holidays → Accept Anyway (ignore office hours).
+- Call Queue: No answer / overflow → End Call.
+- Ring Group: No answer → End Call.
+
+Discovery derives these destinations in review and handover without serializing synthetic edges or nodes. Both the schema 20 project and schema 19 Builder export retain the original explicit routing graph. The legacy IVR repeatOnInvalid value is preserved for round-trip compatibility; use explicit invalid-input routing first, otherwise Repeat Prompt. A deployment translator must implement and verify these defaults on its target PBX; this release does not change or run the Builder deployment code. A configured IVR menu key without a route or a standalone Prompt without an After prompt route remains unresolved. Do not apply blanket missing-edge defaults to other outputs.

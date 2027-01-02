@@ -1,9 +1,9 @@
 import {compatibility} from './discovery-blf.js';
 // Derived review only. This does not translate or authorise deployment.
-import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=5.1.42';
+import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=5.1.43';
 import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
-import {PALETTE_KINDS,refreshReferences,discoveryGraph,flowRequirementFindings} from './discovery-flow-model.js?v=5.1.42';
-import {analyzeFlow} from './discovery-flow-analysis.js?v=5.1.42';
+import {PALETTE_KINDS,refreshReferences,discoveryGraph,flowRequirementFindings} from './discovery-flow-model.js?v=5.1.43';
+import {analyzeFlow} from './discovery-flow-analysis.js?v=5.1.43';
 export function engineeringReview(project){
  const base=handoffReport(project),findings=[];
  const add=(severity,section,subject,message,entityType='',entityId='')=>findings.push({severity,section,subject,message,...(entityType?{entityType,entityId}:{})});

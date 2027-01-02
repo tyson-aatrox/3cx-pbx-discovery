@@ -127,11 +127,23 @@ test('After-hours and break overrides use the same priority, without changing bu
  assert.match(periodBody(html,'after'),/<h5>During a break<\/h5>[\s\S]*Holiday message 1/);
  assert.doesNotMatch(periodBody(html,'after'),/Press 1|No option selected|Nobody answers/);
 });
-test('Disconnected holidays remain unconfirmed; unrelated downstream overrides are not invented as incoming routes',()=>{
+test('Disconnected department holidays default to End Call; unreachable downstream overrides remain excluded',()=>{
  const p=acceptanceProject('simple'),r=p.requirements,f=r.callFlows[0],ivr=f.doc.nodes.find(n=>n.kind==='ivrs'),end=f.doc.nodes.find(n=>n.kind==='hangup'),h=createDraftHistory(f.doc,f.id);
  const holiday=f.doc.edges.find(e=>e.from===f.entryId&&e.label==='Holidays');
  h.disconnect(holiday.from,holiday.to,holiday.label,holiday.kind);h.connect(ivr.id,end.id,'Holidays');
  r.callFlows=putFlow(r.callFlows,r.records,r.telephony,{...f,doc:h.doc});
  const diagram=periodBody(buildHandover(p,'customer').html,'holiday');
- assert.match(diagram,/To be confirmed/);assert.doesNotMatch(diagram,/Call ends|Menu 1/);
+ assert.match(diagram,/Call ends/);assert.doesNotMatch(diagram,/To be confirmed|Menu 1/);
+});
+
+test('Customer handover shows default no-input, repeat greeting and unanswered calls while missing configured keys remain unconfirmed',()=>{
+ const p=acceptanceProject('simple'),r=p.requirements,f=r.callFlows[0],h=createDraftHistory(f.doc,f.id),ivr=f.doc.nodes.find(n=>n.kind==='ivrs');
+ const matches=['No input','Invalid input','No answer / overflow','No answer'];
+ for(const edge of h.doc.edges.filter(e=>matches.includes(e.label)||e.from===ivr.id&&e.label==='Key 2'))h.disconnect(edge.from,edge.to,edge.label,edge.kind);
+ r.callFlows=putFlow(r.callFlows,r.records,r.telephony,{...f,doc:h.doc});
+ const html=periodBody(buildHandover(p,'customer').html,'business');
+ assert.match(html,/No option selected[\s\S]*Call ends/);
+ assert.match(html,/Unavailable option selected[\s\S]*Repeat greeting/);
+ assert.match(html,/Nobody answers[\s\S]*Call ends/);
+ assert.match(html,/Press 2[\s\S]*To be confirmed/);
 });

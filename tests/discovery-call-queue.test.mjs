@@ -77,13 +77,13 @@ test('Call Queue validates strategy, timing ranges, members, optional fields and
  assert.equal(validCallQueueSettings(defaultCallQueueSettings()),true);
  assert.equal(validCallQueueSettings({...defaultCallQueueSettings(),unknown:'x'}),false);
 });
-test('Call Queue handoff review identifies missing department, members and overflow destination',()=>{
+test('Call Queue handoff review identifies missing department and members, not default overflow',()=>{
  const {r,t,f}=fixture(),p=createProject(id(99));p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];
  const issues=handoffReport(p).issues;
  assert.ok(issues.some(s=>s.includes('department not assigned')));
  assert.ok(issues.some(s=>s.includes('has no members')));
  assert.ok(!issues.some(s=>s.includes('agent availability / no-agents handling not documented')));
- assert.ok(issues.some(s=>s.includes('no-answer / overflow destination not assigned')));
+ assert.ok(!issues.some(s=>s.includes('no-answer / overflow destination not assigned')));
 });
 test('Deleted users and departments referenced by a saved queue are detected',()=>{
  const {r,t,f,data,g}=fixture(),doc=configureCallQueue(f.doc,f.entryId,data,g),flow={...f,doc};

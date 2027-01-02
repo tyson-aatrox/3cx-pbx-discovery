@@ -44,7 +44,7 @@ test('v9 migration retains legacy Ring Group blocks and all existing routes',()=
 });
 test('Incomplete Ring Groups can be saved with handoff warnings',()=>{
  const {r,t,f}=fixture(),p=createProject(id(9));p.requirements.records=r;p.requirements.telephony=t;p.requirements.callFlows=[f];
- assert.deepEqual(validateProject(p),[]);const issues=handoffReport(p).issues;assert.ok(issues.some(s=>s.includes('has no members')));assert.ok(issues.some(s=>s.includes('department not assigned')));assert.ok(issues.some(s=>s.includes('no-answer destination')));
+ assert.deepEqual(validateProject(p),[]);const issues=handoffReport(p).issues;assert.ok(issues.some(s=>s.includes('has no members')));assert.ok(issues.some(s=>s.includes('department not assigned')));assert.ok(!issues.some(s=>s.includes('no-answer destination')));
 });
 test('Removing membership leaves independently connected destinations intact',()=>{
  const {r,t,f,data,g}=fixture(),h=createDraftHistory(f.doc);

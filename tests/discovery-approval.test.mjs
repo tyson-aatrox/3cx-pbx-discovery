@@ -125,3 +125,14 @@ test('approval UI wires review, overview, persistence, historical preview and co
  assert.match(read('discovery-approval-ui.js'),/'Customer Approved',details=>commit\(recordApproval\(project,details\)/);
  assert.doesNotMatch(read('discovery-approval-ui.js'),/['"]Record (?:new )?approval['"]/);
 });
+
+test('Customer comparison recognizes an implicit End Call as equivalent to an explicitly connected End Call',()=>{
+ const p=approve(acceptanceProject('simple')),r=p.requirements,f=r.callFlows[0],h=createDraftHistory(f.doc,f.id),ivr=f.doc.nodes.find(n=>n.kind==='ivrs');
+ const edge=h.doc.edges.find(e=>e.from===ivr.id&&e.label==='No input');
+ h.disconnect(edge.from,edge.to,edge.label,edge.kind);
+ r.callFlows=putFlow(r.callFlows,r.records,r.telephony,{...f,doc:h.doc});
+ const delta=compareApproval(p,p.approvals[0]);
+ assert.equal(delta.customer.length,0);assert.equal(delta.engineering.length,1);
+ assert.equal(approvalStatus(p).state,'changed');
+ assert.ok(p.approvals[0].snapshot.requirements.callFlows[0].doc.edges.some(e=>e.from===ivr.id&&e.label==='No input'));
+});
