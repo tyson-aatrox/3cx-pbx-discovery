@@ -11,16 +11,17 @@ Standalone Aatrox PBX Discovery utility. This repository contains the Discovery 
 - Discovery call-flow canvas and component settings
 - Consultation progress, handoff blockers and reasoned overrides
 - Customer and engineering handover previews, print/PDF and email drafts
+- Operator-recorded customer approvals, historical snapshots, change comparison and withdrawal
 - Existing JSON project import/export and schema migrations
 - Shared Aatrox light/dark appearance
 
-The Discovery JSON export remains the machine-readable handover contract for PBX Builder. Offline and Live deployment are deliberately not included in this application.
+The full Discovery project export (schema 20) includes approval history. Review & export provides separate schema 19 requirements exports for PBX Builder compatibility, including the latest active approved snapshot and a clearly labelled draft export. Offline and Live deployment are deliberately not included in this application.
 
 ## Current preview
 
 - Application and Worker name: pbx-discovery
-- Application version: 0.1.0-preview1
-- Discovery feature baseline: 5.1.24
+- Application version: 5.1.41
+- Discovery feature baseline: 5.1.41
 - AWS development port: 127.0.0.1:4302
 - Persistence: browser-local draft storage, as in the accepted Discovery preview
 - PBX access and live writes: none

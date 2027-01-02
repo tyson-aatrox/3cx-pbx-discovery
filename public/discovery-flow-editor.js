@@ -1,5 +1,5 @@
 import {DAYS} from './discovery-hours.js?v=2.3.0';
-import {PALETTE_KINDS,departmentReference,linkedDepartment,configureDepartment,userReference,linkedUser,configureUser,configurePrompt,validPromptSettings,configureDigitalReceptionist,configureRingGroup,validRingGroupSettings,configureCallQueue,validCallQueueSettings,QUEUE_STRATEGIES,queueMemberOrderApplies} from './discovery-flow-model.js?v=4.9.0';
+import {PALETTE_KINDS,departmentReference,linkedDepartment,configureDepartment,userReference,linkedUser,configureUser,configurePrompt,validPromptSettings,configureDigitalReceptionist,configureRingGroup,validRingGroupSettings,configureCallQueue,validCallQueueSettings,QUEUE_STRATEGIES,queueMemberOrderApplies} from './discovery-flow-model.js?v=5.1.42';
 import {componentLibrary,filterLibrary,componentTypes,newComponentKinds,importBranch,validateComponents,componentUsage} from './live-flow-component-model.js?v=discovery4.8.0';
 import {componentAllowed} from './live-inbound-model.js?v=0.29.1-preview9.3c4';
 import {blockTypes,outputs,slot,canSource,canTarget,seedDraft,draftBounds,createDraftHistory,connectionOptions,freeOutputs,connectorGeometry,topLeftView,shouldDeleteSelectedBlock,inlineRouteSettings,defaultRingGroupSettings,defaultCallQueueSettings,defaultPromptSettings} from './live-flow-draft-model.js?v=discovery4.8.0';
@@ -29,9 +29,9 @@ export function memberPage(users,memberIds,{page=1,search='',selectedOnly=false}
 }
 const info=(label,body)=>'<details class="flow-info"><summary aria-label="'+esc(label)+' information">i</summary><div class="flow-info-text">'+esc(body)+'</div></details>';
 const infoHeading=(label,body)=>'<div class="flow-info-heading"><h4>'+esc(label)+'</h4>'+info(label,body)+'</div>';
-export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>new Map()){
+export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>new Map(),getFindings=()=>[]){
   let history=null,graph=null,rootAvailable=false,provisional=false,selected=null,view={zoom:1,x:0,y:0},gesture=null,connecting=null,pendingDrop=null,suppressClick=false;
-  let flowId='',componentPicker=null;
+  let flowId='',componentPicker=null,findings=[];
   let componentTab='settings',memberView={page:1,search:'',selectedOnly:false};
   const usage=()=>componentUsage(getSaved(),flowId);
   const shared=n=>usage().has(n.id);
@@ -53,11 +53,69 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
   }
   function fit(){if(!history)return;const b=draftBounds(history.doc);const v=canvasFit(b,viewport.clientWidth,viewport.clientHeight,24);view={zoom:v.zoom,x:v.x-b.minX*v.zoom,y:v.y-b.minY*v.zoom};transform();}
   function zoom(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){if(history){view=canvasZoom(view,view.zoom*factor,x,y);transform();}}
+  const activeFindings=()=>findings.filter(f=>!f.overridden);
+  function renderIssues(){
+    const summary=$('flowDraftIssueSummary'),list=$('flowDraftIssueList'),panel=$('flowDraftIssues');
+    if(!summary||!list||!panel)return;
+    const active=activeFindings(),blockers=active.filter(f=>f.severity==='blocker').length,reviews=active.length-blockers;
+    summary.textContent=blockers||reviews?[blockers+' outstanding blocker'+(blockers===1?'':'s'),reviews+' review item'+(reviews===1?'':'s')].join(' · '):'No outstanding call flow findings';
+    panel.dataset.severity=blockers?'blocker':reviews?'review':'clear';
+    const groups=new Map();
+    for(const f of active){const id=f.nodeId||'';if(!groups.has(id))groups.set(id,[]);groups.get(id).push(f)}
+    list.replaceChildren();
+    for(const [id,items] of groups){
+      const node=history.doc.nodes.find(n=>n.id===id),b=document.createElement('button');b.type='button';b.className='flow-issue-row';
+      b.dataset.severity=items.some(f=>f.severity==='blocker')?'blocker':'review';
+      const title=document.createElement('strong');title.textContent=node?node.label:'Flow entry point';
+      const detail=document.createElement('span');detail.textContent=items.length+' finding'+(items.length===1?'':'s')+' · '+items.map(f=>f.message).join('; ');
+      b.append(title,detail);b.onclick=()=>{if(node)focusNode(id,true);else{viewport.focus({preventScroll:true});note('Select a component and set it as the entry point in its settings.',true)}};
+      list.append(b);
+    }
+    if(!active.length)panel.open=false;
+  }
+  function findingTargets(f){
+    if(f.field==='prompt')return ['flowPromptScript','flowPromptAudio'].map($).filter(Boolean);
+    if(f.field==='ivr-options')return [...settings.querySelectorAll('.flow-ivr-key input')];
+    if(f.field==='members')return [$('flowMembersTab'),settings.querySelector('.flow-member-list')].filter(Boolean);
+    if(f.field==='route')return [...settings.querySelectorAll('[data-flow-route]')].filter(e=>e.dataset.flowRoute===f.route);
+    return f.field&&$(f.field)?[$(f.field)]:[];
+  }
+  function highlightSettings(){
+    const panel=$('flowComponentIssues');if(!panel)return;
+    for(const c of settings.querySelectorAll('.flow-field-error')){c.classList.remove('flow-field-error');c.removeAttribute('aria-invalid')}
+    const issues=activeFindings().filter(f=>f.nodeId===selected);
+    panel.replaceChildren();panel.hidden=!componentDialog.open||!issues.length;
+    if(panel.hidden)return;
+    const blockers=issues.filter(f=>f.severity==='blocker').length,reviews=issues.filter(f=>f.severity==='review').length;
+    const title=document.createElement('strong');title.textContent=blockers+' blocker'+(blockers===1?'':'s')+' · '+reviews+' review item'+(reviews===1?'':'s');
+    panel.dataset.severity=issues.some(f=>f.severity==='blocker')?'blocker':'review';panel.append(title);
+    const list=document.createElement('ul');
+    for(const f of issues){
+      const li=document.createElement('li');li.dataset.severity=f.severity;
+      if(f.field==='route'){
+        li.textContent=f.message+' — '+(f.route?'Connect '+f.route+' using the + on this block.':'Check the connections on the canvas.');
+      }else{
+        const targets=findingTargets(f);
+        if(targets.length){
+          const button=document.createElement('button');button.type='button';button.className='flow-issue-field-link';button.textContent=f.message;
+          button.onclick=()=>{
+            if(f.field==='members'&&componentTab!=='members'){componentTab='members';renderSettings();highlightSettings()}
+            else if(f.field!=='members'&&componentTab==='members'){componentTab='settings';renderSettings();highlightSettings()}
+            const target=findingTargets(f).find(t=>!t.closest('[hidden]'));
+            target?.scrollIntoView({block:'nearest'});target?.focus?.();
+          };li.append(button);
+        }else li.textContent=f.message;
+      }
+      if(f.severity==='blocker')for(const target of findingTargets(f)){target.classList.add('flow-field-error');if(target.matches('input,select,textarea'))target.setAttribute('aria-invalid','true')}
+      list.append(li);
+    }
+    panel.append(list);
+  }
   function stats(){
     const c=history.changes(),sum=Object.values(c).reduce((a,b)=>a+b,0);
     $('flowDraftChanges').textContent=history.dirty?sum+' unsaved change'+(sum===1?'':'s')+' · '+c.added+' added · '+(c.routesAdded+c.routesRemoved)+' route changes':'No unsaved changes';
     $('flowDraftEntry').textContent='Entry point: '+(history.doc.nodes.find(n=>n.id===history.doc.entryId)?.label||'Not assigned');
-    if(componentDialog.open){const n=history.doc.nodes.find(n=>n.id===selected);if(n)$('flowComponentTitle').textContent=n.label;}
+    if(componentDialog.open){const n=history.doc.nodes.find(n=>n.id===selected);if(n)$('flowComponentTitle').textContent=n.label;highlightSettings();}
     $('flowDraftUndo').disabled=!history.canUndo;$('flowDraftRedo').disabled=!history.canRedo;$('flowComponentUndo').disabled=!history.canUndo;$('flowComponentRedo').disabled=!history.canRedo;
   }
   function userEmailLine(n){
@@ -84,7 +142,19 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
       const layer=surface.querySelector('.draft-edge-actions');if(layer)layer.innerHTML=removers;
       return;
     }
+    findings=getFindings(doc,graph);
+    const active=activeFindings();
+    const byNode=new Map();for(const f of active){if(!f.nodeId)continue;if(!byNode.has(f.nodeId))byNode.set(f.nodeId,[]);byNode.get(f.nodeId).push(f)}
     surface.innerHTML='<div class="flow-draft-canvas"><svg class="flow-draft-lines" width="1" height="1" aria-hidden="true"><defs><marker id="draftArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#8795a7"/></marker></defs>'+edges+'</svg><div class="draft-edge-actions">'+removers+'</div>'+doc.nodes.map(n=>'<div class="flow-draft-box" data-draft-box="'+esc(n.id)+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;height:'+n.h+'px"><button type="button" class="live-flow-node flow-draft-node'+(n.id===selected?' selected':'')+(n.imported?'':' draft-new-node')+'" data-draft-node="'+esc(n.id)+'" aria-pressed="'+(selected===n.id)+'" data-kind="'+esc(n.kind)+'"><small>'+esc(typeLabel(n))+(n.imported?' · Existing':' · Draft')+(n.id===doc.entryId?' · Entry point':'')+(refs.has(n.id)?' · Shared':'')+'</small><strong>'+esc(n.label)+(n.number&&n.kind!=='hangup'?' · '+esc(n.number):'')+'</strong>'+userEmailLine(n)+'</button>'+(n.kind==='hangup'?'':'<button type="button" class="flow-node-edit" data-draft-edit="'+esc(n.id)+'" aria-label="Edit '+esc(n.label)+'"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button>')+(canTarget(n)?'<span class="flow-draft-input" title="Incoming connection" aria-hidden="true"></span>':'')+(canSource(n)?'<button type="button" class="flow-draft-port" data-draft-port="'+esc(n.id)+'" aria-label="Connect from '+esc(n.label)+'" title="'+(freeOutputs(doc,n.id).length?(n.kind==='ivrs'?'Connect a menu option to a destination':'Drag to a destination block'):'All outputs are connected')+'" '+(freeOutputs(doc,n.id).length?'':'disabled')+'>+</button>':'')+'</div>').join('')+'</div>';
+    for(const box of surface.querySelectorAll('[data-draft-box]')){
+      const items=byNode.get(box.dataset.draftBox)||[];if(!items.length)continue;
+      const blockers=items.filter(f=>f.severity==='blocker').length;
+      box.dataset.findingSeverity=blockers?'blocker':'review';
+      const badge=document.createElement('span');badge.className='flow-node-finding-badge';badge.textContent=blockers?blockers+' blocker'+(blockers===1?'':'s'):items.length+' review';badge.title=items.map(f=>f.message).join('\n');
+      const node=box.querySelector('[data-draft-node]');node?.append(badge);
+      if(node)node.setAttribute('aria-label',(pos.get(box.dataset.draftBox)?.label||'Block')+' · '+badge.textContent);
+    }
+    renderIssues();
     if(!doc.nodes.length){const hint=document.createElement('div');hint.className='discovery-flow-empty';hint.innerHTML='<strong>Start building your call flow</strong><span>Drag a component onto the canvas or click to add.</span>';surface.append(hint)}
     transform();
   }
@@ -167,8 +237,8 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     const blocked=new Set(doc.nodes.filter(x=>x.id!==n.id).map(departmentReference).filter(Boolean));
     const options=(graph.departmentRecords||[]).map(d=>'<option value="'+esc(d.id)+'" '+(d.id===ref?'selected ':'')+(blocked.has(d.id)?'disabled':'')+'>'+esc(d.name)+'</option>').join('');
     const field=n.imported?'<p><strong>'+esc(n.label)+'</strong></p>':'<label><span>Department</span><select data-required-field="handover" id="flowDepartmentRef"><option value="">Not linked</option>'+options+'</select></label><label id="flowDepartmentNameField" '+(ref?'hidden':'')+'><span>Name</span><input data-required-field="record" id="flowDepartmentName" maxlength="100" value="'+esc(n.label)+'"></label>';
-    const schedule=dept?'<p class="section-note">'+esc(graph.siteRecords?.find(s=>s.id===dept.siteId)?.name||'Site not specified')+'</p><p class="section-note">Time zone: '+esc(dept.officeHours.timezone||'Not specified')+'</p><table class="d-flow-hours"><thead><tr><th>Day</th><th>Office hours</th><th>Break</th></tr></thead><tbody>'+DAYS.map(([key,label])=>{const d=dept.officeHours.days[key];return '<tr><td>'+esc(label.slice(0,3))+'</td><td>'+esc(d.status==='unknown'?'Not set':d.OfficeStart&&d.OfficeEnd?d.OfficeStart+'–'+d.OfficeEnd:'Closed')+'</td><td>'+esc(d.BreakStart&&d.BreakEnd?d.BreakStart+'–'+d.BreakEnd:'—')+'</td></tr>'}).join('')+'</tbody></table>'+info('Office hours','Office hours are managed on the Departments page.')+'':'<p class="section-note">Link a department to display its office hours.</p>';
-    const routes=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label);const target=doc.nodes.find(x=>x.id===edge?.to);return '<div><span>'+esc(outputText(n,label))+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
+    const schedule=dept?'<p class="section-note">Time zone: '+esc(dept.officeHours.timezone||'Not specified')+'</p><table class="d-flow-hours"><thead><tr><th>Day</th><th>Office hours</th><th>Break</th></tr></thead><tbody>'+DAYS.map(([key,label])=>{const d=dept.officeHours.days[key];return '<tr><td>'+esc(label.slice(0,3))+'</td><td>'+esc(d.status==='unknown'?'Not set':d.OfficeStart&&d.OfficeEnd?d.OfficeStart+'–'+d.OfficeEnd:'Closed')+'</td><td>'+esc(d.BreakStart&&d.BreakEnd?d.BreakStart+'–'+d.BreakEnd:'—')+'</td></tr>'}).join('')+'</tbody></table>'+info('Office hours','Office hours are managed on the Departments page.')+'':'<p class="section-note">Link a department to display its office hours.</p>';
+    const routes=outputs(n).map(label=>{const edge=doc.edges.find(e=>e.from===n.id&&slot(e.label)===label);const target=doc.nodes.find(x=>x.id===edge?.to);return '<div data-flow-route="'+esc(label)+'"><span>'+esc(outputText(n,label))+'</span><strong>'+esc(target?.label||'Not assigned')+'</strong></div>'}).join('');
     return field+'<h4>Routing destinations</h4><div class="flow-inline-routes">'+routes+'</div><h4>Office hours</h4>'+schedule;
   }
   function userSettings(doc,n){
@@ -180,7 +250,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
     const link=n.imported?'':'<div class="flow-info-heading flow-user-link-heading"><h4>Link user</h4>'+info('Link user','Link a Users record to keep the destination in sync. Unlinked blocks are consultation placeholders. Manage user details on the Users page.')+'</div><label><span>Existing user</span><select data-required-field="handover" id="flowUserRef"><option value="">Not linked</option>'+options+'</select></label>';
     const readonly=!!user||n.imported;
     const fields='<div class="flow-compact-row flow-identity-row"><label><span>Name</span><input data-required-field="record" id="flowUserName" maxlength="100" value="'+esc(n.label)+'" '+(readonly?'readonly':'')+'></label><label>Extension number<input id="flowUserNumber" maxlength="16" inputmode="numeric" value="'+esc(n.number)+'" '+(readonly?'readonly':'')+' placeholder="Optional"></label></div>';
-    const dept=graph.departmentRecords.find(d=>d.id===user?.departmentId),site=graph.siteRecords.find(s=>s.id===(user?.siteId||dept?.siteId));
+    const dept=graph.departmentRecords.find(d=>d.id===user?.departmentId),site=graph.siteRecords.find(s=>s.id===user?.siteId);
     const detail=user?'<div class="flow-compact-row flow-two-fields"><label>Department<input readonly value="'+esc(dept?.name||'Not assigned')+'"></label><label>Site<input readonly value="'+esc(site?.name||'Not assigned')+'"></label></div><label>Email<input readonly value="'+esc(user.email||'')+'"></label>':'';
     return link+fields+detail+(user?info('User details','These details are read-only and are maintained on the Users page. Removing this block does not remove the user.'):'<p class="section-note">User not linked.</p>');
   }
@@ -262,7 +332,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
   }
   function updateMembersPanel(){
     const n=history.doc.nodes.find(n=>n.id===selected),panel=$('flowMembersPanel');
-    if(n&&panel)panel.innerHTML=membersPanel(n)||'';
+    if(n&&panel)panel.innerHTML=membersPanel(n)||'';highlightSettings();
   }
   function ringGroupSettings(doc,n){
     const row=validRingGroupSettings(n.row,n.kind)?n.row:defaultRingGroupSettings(n.kind);
@@ -361,6 +431,7 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
       '<div class="flow-component-tabs" role="tablist" aria-label="Component settings"><button type="button" role="tab" id="flowSettingsTab" data-component-tab="settings" aria-controls="flowGeneralPanel" aria-selected="'+(componentTab==='settings')+'">Settings</button><button type="button" role="tab" id="flowMembersTab" data-component-tab="members" aria-controls="flowMembersPanel" aria-selected="'+(componentTab==='members')+'">Members ('+(n.row?.memberIds?.length||0)+')</button></div>'+
       '<section id="flowGeneralPanel" class="flow-tab-panel" role="tabpanel" aria-labelledby="flowSettingsTab" '+(componentTab==='settings'?'':'hidden')+'>'+general+'</section>'+
       '<section id="flowMembersPanel" class="flow-tab-panel" role="tabpanel" aria-labelledby="flowMembersTab" '+(componentTab==='members'?'':'hidden')+'>'+memberHtml+'</section>':general;
+    highlightSettings();
   }
   function render(){if(!history)return;draw();renderSettings();renderExisting();stats();}
   function openComponentSettings(id){
@@ -412,8 +483,17 @@ export function createFlowDraftEditor(onSave=()=>{},onClose=()=>{},getSaved=()=>
   function open(sourceGraph,root=null,initial=null,isNew=false,id=''){
     if(history)return;
     graph=sourceGraph;flowId=id||root||'flow';provisional=isNew;history=createDraftHistory({...initial||seedDraft(graph,root),entryId:root||''},flowId+":"+crypto.randomUUID());selected=null;connecting=null;view={zoom:1,x:0,y:0};
-    sync();render();fit();
+    if($('flowDraftIssues'))$('flowDraftIssues').open=false;sync();render();fit();
     note(history.doc.truncated?'Imported view is bounded. Some routes may be omitted. Draft only; no PBX changes.':'Draft only. No PBX changes are made.');
+  }
+  function focusNode(id,edit=false){
+    const node=history?.doc.nodes.find(n=>n.id===id);if(!node)return false;
+    selected=id;connecting=null;render();
+    const zoom=Math.max(view.zoom,0.8);
+    view={zoom,x:viewport.clientWidth/2-(node.x+node.w/2)*zoom,y:viewport.clientHeight/2-(node.y+node.h/2)*zoom};transform();
+    viewport.scrollIntoView({block:'nearest'});viewport.focus({preventScroll:true});
+    if(edit&&node.kind!=='hangup')openComponentSettings(id);
+    return true;
   }
   function close(force=false){
     if(history&&!force&&(history.dirty||provisional)&&!confirm('Discard unsaved call flow draft changes? Nothing has been written to 3CX.'))return false;
@@ -686,5 +766,5 @@ const edit=e.target.closest('[data-draft-edit]');if(edit){e.stopPropagation();op
     else if(e.target===viewport){const moves={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]};if(moves[e.key]){e.preventDefault();view=canvasPan(view,...moves[e.key]);transform();}else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.2);}else if(e.key==='-'){e.preventDefault();zoom(1/1.2);}else if(e.key==='Home'){e.preventDefault();fit();}}
   });
   window.addEventListener('beforeunload',e=>{if(history?.dirty||provisional){e.preventDefault();e.returnValue='';}});
-  return {open,close,reset,setGraph,isOpen:()=>!!history,hasDrafts:()=>!!history?.dirty,confirmDiscard:()=>!(history?.dirty||provisional)||confirm('Discard unsaved call flow draft changes?')};
+  return {open,focusNode,close,reset,setGraph,isOpen:()=>!!history,hasDrafts:()=>!!history?.dirty,confirmDiscard:()=>!(history?.dirty||provisional)||confirm('Discard unsaved call flow draft changes?')};
 }

@@ -12,8 +12,8 @@ const fixtures=()=>{
  return {r,t};
 };
 test('v3 migration preserves complete customer, records, statuses and legacy notes',()=>{
- const p=createProject(id(99));p.schemaVersion=3;delete p.requirements.blf;delete p.review;delete p.requirements.customer.contactNumber;delete p.requirements.callFlows;delete p.requirements.telephony;const {r}=fixtures();p.requirements.records=r;p.requirements.sections.numbers.notes='Customer to confirm numbers';p.requirements.sections.departments.status='complete';p.revision=7;
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,19);assert.deepEqual(q.requirements.records,r);assert.deepEqual(q.requirements.sections,p.requirements.sections);assert.equal(q.revision,7);assert.equal(q.projectId,p.projectId);assert.deepEqual(q.requirements.telephony,blankTelephony());
+ const p=createProject(id(99));p.schemaVersion=3;delete p.approvals;delete p.requirements.blf;delete p.review;delete p.requirements.customer.contactNumber;delete p.requirements.callFlows;delete p.requirements.telephony;const {r}=fixtures();p.requirements.records=r;p.requirements.sections.numbers.notes='Customer to confirm numbers';p.requirements.sections.departments.status='complete';p.revision=7;
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,20);assert.deepEqual(q.requirements.records,r);assert.deepEqual(q.requirements.sections,p.requirements.sections);assert.equal(q.revision,7);assert.equal(q.projectId,p.projectId);assert.deepEqual(q.requirements.telephony,blankTelephony());
 });
 test('national and international AU numbers compare canonically, national format stored',()=>{
  assert.equal(numberKey('+61 (8) 5550-0100'),'0855500100');assert.equal(numberKey('0061 8 5550 0100'),'0855500100');assert.equal(numberKey('08 5550 0100'),'0855500100');
@@ -41,8 +41,8 @@ test('batch add is atomic and duplicate detection covers aliases and existing ro
  assert.equal(result.dids.length,4);assert.equal(result.dids[2].siteId,id(1));assert.throws(()=>addNumbers(t,r,['0855500102','+61855500100'],{},()=>id(n++)),/duplicate/);assert.equal(t.dids.length,2);
  assert.throws(()=>addNumbers(t,r,['0855500102','+61855500102'],{},()=>id(n++)),/duplicate/);
 });
-test('site and department references and cross-site conflict checked; deletion blocked by project validation',()=>{
- const {r,t}=fixtures();assert.throws(()=>putTelephony(t,r,'dids',{...t.dids[0],siteId:id(2)}),/conflicts/);
+test('site and department references are independent; actual dangling references rejected',()=>{
+ const {r,t}=fixtures();assert.equal(putTelephony(t,r,'dids',{...t.dids[0],siteId:id(2)}).dids[0].siteId,id(2));
  assert.throws(()=>putTelephony(t,r,'dids',{...t.dids[0],departmentId:id(50)}),/does not exist/);
  const p=createProject(id(99));p.requirements.records=deleteRecord(r,'departments',id(3));p.requirements.telephony=t;assert.ok(validateProject(p).some(e=>e.includes('department does not exist')));
 });
@@ -69,7 +69,7 @@ test('strict schema roundtrip, no SIP trunks or provisioning credentials and no 
  delete p.requirements.telephony.dids[0].password;p.requirements.telephony.trunks=[];assert.throws(()=>parseProject(JSON.stringify(p)));
 });
 
-test('bulk edit atomically updates selected department, site and requirement while preserving other fields',()=>{
+test('bulk edit changes department and requirement without relocating phone numbers',()=>{
  const {r,t}=fixtures(),result=bulkEditDids(t,r,[id(4),id(5)],{departmentId:id(3),requirement:'retain'});
  assert.equal(result.dids.find(d=>d.id===id(4)).departmentId,id(3));
  assert.equal(result.dids.find(d=>d.id===id(4)).siteId,id(1));
@@ -77,7 +77,7 @@ test('bulk edit atomically updates selected department, site and requirement whi
  assert.equal(result.dids.find(d=>d.id===id(4)).main,true);
  assert.equal(result.dids.find(d=>d.id===id(4)).outboundCallerId,true);
  assert.equal(result.dids.find(d=>d.id===id(4)).purpose,'Sales');
- assert.equal(result.dids.find(d=>d.id===id(5)).requirement,'retain');
+ assert.equal(result.dids.find(d=>d.id===id(5)).requirement,'retain');assert.equal(result.dids.find(d=>d.id===id(5)).siteId,'');
  assert.equal(t.dids.find(d=>d.id===id(4)).requirement,'port');
 });
 test('bulk edit can assign selected DIDs to an existing port and moves them from prior ports',()=>{

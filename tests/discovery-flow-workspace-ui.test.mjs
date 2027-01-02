@@ -37,7 +37,26 @@ test('Icon buttons are centred, 28px, shadow-free and use the shared record-acti
  assert.ok(flowCss.includes('box-shadow:none'));
 });
 test('Preview cache references load the updated call-flow workspace and styling',()=>{
- assert.ok(html.includes('Preview 5.1.33'));
- assert.ok(html.includes('discovery-flow.css?v=4.9.3'));
- assert.ok(discoveryJs.includes('discovery-flow-workspace.js?v=4.9.4'));
+ assert.ok(html.includes('Preview 5.1.42'));
+ assert.ok(html.includes('discovery-flow.css?v=5.1.38'));
+ assert.ok(discoveryJs.includes('discovery-flow-workspace.js?v=5.1.42'));
+});
+
+test('React Discovery entry restores specialized flow CSS in both themes',()=>{
+ for(const name of ['index.html','discovery.html']){
+  const entry=readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
+  assert.match(entry,/<body class="pbx-discovery-shell">/);
+  assert.ok(entry.includes('pbx-dark-discovery.css?v=5.1.38'));
+ }
+ for(const selector of ['.live-flow-node','.flow-draft-port','.draft-edge-remove','.flow-node-edit']){
+  assert.ok(flowCss.split('{').some(rule=>rule.includes('.pbx-discovery-shell')&&rule.includes(selector)));
+ }
+ const dark=readFileSync(new URL('../public/pbx-dark-discovery.css',import.meta.url),'utf8');
+ assert.ok(dark.includes(':is(.pbx-live-shell,.pbx-discovery-shell) #discoveryFlowMount .flow-node-edit'));
+});
+test('Call Flows renders its own workspace without an empty generic card',()=>{
+ const styles=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+ assert.ok(discoveryJs.includes("c.hidden=page==='callFlows'"));
+ assert.ok(styles.includes('#content[hidden] { display:none!important; }'));
+ assert.ok(styles.includes(' #flowDraftEditor:not([hidden])) > #stepNavigation { display:none!important; }'));
 });

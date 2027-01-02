@@ -250,40 +250,43 @@ export function putFlow(flows,records,telephony,flow){
  const errors=validateFlows(next,records,telephony);if(errors.length)throw Error(errors.slice(0,6).join('; '));return next;
 }
 
-export function flowHandoffIssues(flows){
+export function flowRequirementFindings(flows){
  const issues=[];
  for(const f of flows){
-  if(!f.entryId)issues.push(f.name+': entry point not assigned');
+  if(!f.entryId)issues.push({flowId:f.id,nodeId:'',field:'entry',message:f.name+': entry point not assigned'});
   for(const n of f.doc.nodes){
-   if(n.kind==='departments'&&!departmentReference(n))issues.push(f.name+': '+n.label+' department not linked');
-   if(n.kind==='users'&&!userReference(n))issues.push(f.name+': '+n.label+' user not linked to a Users record');
+   const add=(message,field='',route='')=>issues.push({flowId:f.id,nodeId:n.id,message,field,route});
+   if(n.kind==='departments'&&!departmentReference(n))add(f.name+': '+n.label+' department not linked','flowDepartmentRef');
+   if(n.kind==='users'&&!userReference(n))add(f.name+': '+n.label+' user not linked to a Users record','flowUserRef');
    if(n.kind==='prompts'&&!n.imported){
     const row=validPromptSettings(n.row)?n.row:defaultPromptSettings();
-    if(!row.script.trim()&&!row.audioReference.trim())issues.push(f.name+': '+n.label+' announcement wording or audio reference not documented');
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='After prompt'))issues.push(f.name+': '+n.label+' after-prompt destination not assigned');
+    if(!row.script.trim()&&!row.audioReference.trim())add(f.name+': '+n.label+' announcement wording or audio reference not documented','prompt');
+    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='After prompt'))add(f.name+': '+n.label+' after-prompt destination not assigned','route','After prompt');
    }
    if(n.kind==='queues'&&!n.imported){
     const row=validCallQueueSettings(n.row)?n.row:defaultCallQueueSettings();
-    if(!row.departmentId)issues.push(f.name+': '+n.label+' Call Queue department not assigned');
-    if(!row.memberIds.length)issues.push(f.name+': '+n.label+' Call Queue has no members');
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No answer / overflow'))issues.push(f.name+': '+n.label+' no-answer / overflow destination not assigned');
+    if(!row.departmentId)add(f.name+': '+n.label+' Call Queue department not assigned','flowQueueDepartment');
+    if(!row.memberIds.length)add(f.name+': '+n.label+' Call Queue has no members','members');
+    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No answer / overflow'))add(f.name+': '+n.label+' no-answer / overflow destination not assigned','route','No answer / overflow');
    }
    if(['ringGroups','pagingGroups'].includes(n.kind)&&!n.imported){
     const groupType=n.kind==='pagingGroups'?'Paging Group':'Ring Group';
     const row=validRingGroupSettings(n.row,n.kind)?n.row:defaultRingGroupSettings(n.kind);
-    if(!row.departmentId)issues.push(f.name+': '+n.label+' '+groupType+' department not assigned');
-    if(!row.memberIds.length)issues.push(f.name+': '+n.label+' '+groupType+' has no members');
-    if(n.kind==='ringGroups'&&!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No answer'))issues.push(f.name+': '+n.label+' no-answer destination not assigned');
+    if(!row.departmentId)add(f.name+': '+n.label+' '+groupType+' department not assigned','flowRgDepartment');
+    if(!row.memberIds.length)add(f.name+': '+n.label+' '+groupType+' has no members','members');
+    if(n.kind==='ringGroups'&&!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No answer'))add(f.name+': '+n.label+' no-answer destination not assigned','route','No answer');
    }
    if(n.kind==='ivrs'&&!n.imported){
     const row=Array.isArray(n.row?.menuOptions)?n.row:defaultDigitalReceptionistSettings();
-    if(!row.welcomePrompt?.trim())issues.push(f.name+': '+n.label+' welcome prompt not documented');
-    if(!row.menuOptions.length)issues.push(f.name+': '+n.label+' has no menu options');
-    for(const option of row.menuOptions)if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='Key '+option.digit))issues.push(f.name+': '+n.label+' option '+option.digit+' has no destination');
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No input'))issues.push(f.name+': '+n.label+' no-input destination not assigned');
-    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='Invalid input'))issues.push(f.name+': '+n.label+' invalid-input destination not assigned');
+    if(!row.welcomePrompt?.trim())add(f.name+': '+n.label+' welcome prompt not documented','flowIvrWelcome');
+    if(!row.menuOptions.length)add(f.name+': '+n.label+' has no menu options','ivr-options');
+    for(const option of row.menuOptions)if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='Key '+option.digit))add(f.name+': '+n.label+' option '+option.digit+' has no destination','route','Key '+option.digit);
+    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='No input'))add(f.name+': '+n.label+' no-input destination not assigned','route','No input');
+    if(!f.doc.edges.some(e=>e.from===n.id&&slot(e.label)==='Invalid input'))add(f.name+': '+n.label+' invalid-input destination not assigned','route','Invalid input');
    }
   }
  }
  return issues;
 }
+
+export function flowHandoffIssues(flows){return flowRequirementFindings(flows).map(f=>f.message)}

@@ -37,7 +37,6 @@ export function validateTelephony(t,records,version=5){
   else try{const key=numberKey(d.number);if(version>=5&&key!==d.number)errors.push(label+': number must be in canonical format');if(numbers.has(key))errors.push(label+': duplicate phone number '+d.number);numbers.add(key)}catch(e){errors.push(label+': '+e.message)}
   if(d.siteId&&!sites.has(d.siteId))errors.push(label+': site does not exist');
   if(d.departmentId&&!depts.has(d.departmentId))errors.push(label+': department does not exist');
-  if(d.siteId&&depts.get(d.departmentId)?.siteId&&depts.get(d.departmentId).siteId!==d.siteId)errors.push(label+': site conflicts with department');
   didMap.set(d.id,d);
  }
  for(const [i,g] of t[collection].entries()){
@@ -75,8 +74,6 @@ export function bulkEditDids(t,records,ids,changes={}){
  for(const did of next.dids.filter(d=>selected.has(d.id))){
   if(changes.departmentId!==undefined){
    did.departmentId=changes.departmentId;
-   const assignedSite=records.departments.find(d=>d.id===changes.departmentId)?.siteId;
-   if(assignedSite&&did.siteId!==assignedSite)did.siteId=assignedSite;
   }
   if(changes.requirement!==undefined)did.requirement=changes.requirement;
   if(changes.requirement==='port'&&!did.number)throw Error('Unallocated new numbers cannot be marked for Port. Add a number first.');

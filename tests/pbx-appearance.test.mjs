@@ -34,7 +34,7 @@ test('Standalone Discovery entry pages load the shared appearance theme before c
   const html=file(page+'.html');
   assert.ok(html.includes('pbx-appearance.js?v=1'));
   assert.ok(html.includes('pbx-appearance.css?v=1'));
-  assert.ok(html.includes('pbx-dark-discovery.css?v=1'));
+  assert.ok(html.includes('pbx-dark-discovery.css?v=5.1.38'));
   assert.ok(html.indexOf('pbx-appearance.js')<html.indexOf('</head>'));
  }
  const css=file('pbx-dark-discovery.css');

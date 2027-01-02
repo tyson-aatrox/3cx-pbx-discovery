@@ -3,14 +3,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: pbx-discovery:0.1.0-preview1
+    image: pbx-discovery:5.1.42
     container_name: pbx-discovery
     restart: unless-stopped
     ports:
       - "127.0.0.1:4302:4302"
     environment:
       PORT: "4302"
-      APP_VERSION: "0.1.0-preview1"
+      APP_VERSION: "5.1.42"
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m

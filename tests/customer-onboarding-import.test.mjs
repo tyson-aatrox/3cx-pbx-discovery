@@ -25,8 +25,8 @@ function makeWorkbook(options={}) {
   ]);
   const departments = sheet([
     row(4,[inline('A4','Department Name'),inline('B4','Site')]),
-    row(5,[inline('A5','Sales'),inline('B5','Perth HQ')]),
-    row(6,[inline('A6','Accounts'),inline('B6','Perth HQ')])
+    row(5,[inline('A5','Sales'),inline('B5',options.legacyDepartmentSite?'Legacy unknown site':'Perth HQ')]),
+    row(6,[inline('A6',options.duplicateDepartment?'Sales':'Accounts'),inline('B6','Perth HQ')])
   ]);
   const userHead=['First Name','Last Name','Email Address','Mobile (Optional)','Site','Department','Extension (Optional)'];
   const users = sheet([
@@ -101,6 +101,7 @@ test('imports customer, sites, departments, users and department hours',async()=
   assert.equal(mapped.records.users[0].mobile,'0412345678');
   assert.equal(mapped.records.users[0].siteId,mapped.records.sites[0].id);
   assert.equal(mapped.records.users[0].departmentId,mapped.records.departments[0].id);
+  assert.equal(mapped.records.departments[0].siteId,'');
   assert.equal(mapped.records.departments[0].officeHours.days.saturday.status,'closed');
   assert.deepEqual(mapped.records.handsets,[]);
 });
@@ -119,4 +120,10 @@ test('rejects unknown site references and duplicate extensions',async()=>{
 test('rejects non-workbook files and changed worksheet headings',async()=>{
   await assert.rejects(parseCustomerOnboardingWorkbook(Buffer.from('not an xlsx')),/valid \.xlsx/);
   await assert.rejects(parseCustomerOnboardingWorkbook(makeWorkbook({badHeader:true})),/unexpected heading/);
+});
+test('legacy department site column does not restrict logical departments; ambiguous names reject',async()=>{
+ const parsed=await parseCustomerOnboardingWorkbook(makeWorkbook({legacyDepartmentSite:true}));
+ assert.equal(mapCustomerOnboardingData(parsed).records.departments[0].siteId,'');
+ assert.ok(parsed.warnings.some(w=>w.includes('independent')));
+ await assert.rejects(parseCustomerOnboardingWorkbook(makeWorkbook({duplicateDepartment:true})),/Department names must be unique/);
 });

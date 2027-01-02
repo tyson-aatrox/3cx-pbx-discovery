@@ -35,15 +35,15 @@ test('Dashboard uses real completion, blocker, review and scope counts',()=>{
  const r=engineeringReview(p),{find}=render(p),metrics=find('d-handoff-metric');
  assert.equal(metrics.length,11);
  const byLabel=label=>metrics.find(m=>m.children[0].textContent===label);
- assert.equal(find('d-progress-value')[0].textContent,'11%');
+ assert.equal(find('d-progress-value')[0].textContent,'100%');
  assert.equal(find('d-overview-progress')[0].dataset.tone,'green');
  assert.equal(byLabel('Handoff blockers').children[1].textContent,r.blockers);
- assert.equal(byLabel('Handoff blockers').dataset.tone,'red');
+ assert.equal(byLabel('Handoff blockers').dataset.tone,'green');
  assert.equal(byLabel('Engineering review items').children[1].textContent,r.reviewItems);
  assert.equal(byLabel('Engineering review items').dataset.tone,'orange');
  assert.equal(byLabel('Accepted overrides').children[1].textContent,r.overrides);
  assert.ok(find('d-handoff-scope')[0].children.every(m=>m.children[1].textContent===0));
- assert.equal(find('d-handoff-gauge')[0].attributes['aria-valuenow'],'11');
+ assert.equal(find('d-handoff-gauge')[0].attributes['aria-valuenow'],'100');
  assert.equal(find('d-handoff-status').length,0);
  assert.equal(find('d-handoff-status-strip').length,0);
  assert.equal(find('d-status-donut').length,0);
@@ -174,13 +174,24 @@ test('Overview removes deployment compatibility and renders each finding descrip
   assert.ok(identity.children.some(n=>n.tag==='strong'));
   assert.ok(heading.children.some(n=>n.className==='d-findings-description'));
   if(identity.children.some(n=>n.className==='d-handoff-type'&&n.dataset.severity==='blocker')&&!identity.children.some(n=>n.tag==='strong'&&n.textContent==='Consultation status'))
-   assert.ok(heading.children.some(n=>n.className==='d-findings-override-button'));
+   assert.ok(heading.children.some(n=>n.className==='d-findings-actions'&&n.children.some(b=>b.className==='d-findings-override-button')));
  }
 });
 test('Project Scope cards center labels and values and use responsive 8/4/2 column layouts',()=>{
  assert.match(shellCss,/\.d-handoff-metric \{[^}]*align-items:center;[^}]*text-align:center/);
  for(const count of [8,4,2])assert.ok(shellCss.includes(`grid-template-columns:repeat(${count},minmax(0,1fr))`));
  assert.match(shellCss,/\.d-handoff-scope \.d-metric-icon \{ position:static; order:-1/);
+});
+test('Every project scope card is a real link to its destination, without turning handoff counts into links',()=>{
+ const {find}=render(createProject());
+ const links=find('d-handoff-scope')[0].children;
+ assert.deepEqual(links.map(m=>[m.tag,m.href]),[
+  ['a','#sites'],['a','#departments'],['a','#users'],['a','#handsets'],
+  ['a','#numbers/dids'],['a','#numbers/ports'],['a','#callFlows'],['a','#callFlows']
+ ]);
+ assert.ok(links.every(m=>m.className.includes('d-scope-link')&&m.children[2].attributes['aria-hidden']==='true'));
+ assert.ok(find('d-handoff-kpis')[0].children.every(m=>m.tag==='div'&&!m.href));
+ assert.match(shellCss,/\.d-scope-link:focus-visible/);
 });
 
 test('Finding descriptions align beneath the section header middle column and wrap on narrow screens',()=>{

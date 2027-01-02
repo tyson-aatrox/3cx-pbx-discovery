@@ -1,12 +1,14 @@
-import {renderHandoverDiagram} from './discovery-handover-diagram.js?v=5.1.5';
+import {approvalStatus} from './discovery-approval.js?v=5.1.42';
+import {buildCustomerHandover} from './discovery-customer-handover.js?v=5.1.42';
+import {renderHandoverDiagram} from './discovery-handover-diagram.js?v=5.1.6';
 // Explicit audience allowlists. Reports are standalone, inert HTML; no external assets or scripts.
-import {engineeringReview} from './engineering-handoff.js?v=5.3.0';
-import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES} from './discovery-flow-model.js?v=4.9.0';
+import {engineeringReview} from './engineering-handoff.js?v=5.1.42';
+import {discoveryGraph,refreshReferences,QUEUE_STRATEGIES} from './discovery-flow-model.js?v=5.1.42';
 import {blockTypes,slot} from './live-flow-draft-model.js?v=discovery4.8.0';
-import {userName,effectiveSite} from './discovery-records.js?v=2.5.0';
+import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
 import {DAYS} from './discovery-hours.js?v=2.3.0';
 import {keyDisplay,keyDestination} from './discovery-blf.js';
-import {PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.2.0';
+import {PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.3.0';
 const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const val=v=>v==null||v===''?'Not specified':typeof v==='boolean'?(v?'Yes':'No'):String(v);
 const status={'complete':'Complete','in-progress':'In progress','awaiting-information':'Awaiting information','not-started':'Not started'};
@@ -32,28 +34,15 @@ export function explicitlyDefinedOutputs(n){
  return [];
 }
 const queueFields={ringSeconds:'Ring time (seconds)',maxWaitSeconds:'Maximum wait (seconds)',maxCallers:'Maximum callers',introPrompt:'Introduction prompt',playIntroInFull:'Play introduction in full',musicOnHold:'Music on hold',comfortPromptsEnabled:'Comfort prompts enabled',comfortPromptIntervalSeconds:'Comfort prompt interval (seconds)',announcementMode:'Announcement mode',announcementIntervalSeconds:'Announcement interval (seconds)',wrapUpSeconds:'Wrap-up (seconds)',slaSeconds:'SLA (seconds)',agentAvailabilityNotes:'Agent availability notes',description:'Description'};
-const clientFlowModes=[
- {key:'business',title:'Business hours',labels:['Office hours']},
- {key:'afterHours',title:'After hours',labels:['Out of office','Break time']},
- {key:'holidays',title:'Holidays',labels:['Holidays']}
-];
-function clientFlowDocument(doc,entryId,labels){
- const edges=doc.edges.filter(edge=>{
-  const label=slot(edge.label);
-  return !['Office hours','Out of office','Break time','Holidays'].includes(label)||labels.includes(label);
- });
- if(!entryId)return {...doc,edges};
- const reachable=new Set([entryId]),pending=[entryId];
- while(pending.length){
-  const from=pending.shift();
-  for(const edge of edges.filter(item=>item.from===from))if(!reachable.has(edge.to)){reachable.add(edge.to);pending.push(edge.to)}
- }
- return {...doc,nodes:doc.nodes.filter(node=>reachable.has(node.id)),edges:edges.filter(edge=>reachable.has(edge.from)&&reachable.has(edge.to))};
-}
 export function buildHandover(project,audience){
  if(!['customer','engineering'].includes(audience))throw Error('Select a handover audience.');
  const report=engineeringReview(project);
  if(!report.valid)throw Error('Resolve project validation errors before generating a handover.');
+ if(audience==='customer'){
+  const slug=(project.requirements.customer.name||'project').normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'project';
+  const base=slug+'-customer-handover-r'+project.revision;
+  return {html:buildCustomerHandover(project),title:'Your proposed phone system',filename:base+'.html',pdfFilename:base+'.pdf'};
+ }
  const internal=audience==='engineering',r=project.requirements,{customer,records,telephony,callFlows,sections}=r;
  const {dids,ports}=telephony,graph=discoveryGraph(records);
  const site=id=>records.sites.find(s=>s.id===id)?.name||'Not assigned',dept=id=>records.departments.find(d=>d.id===id)?.name||'Not assigned',user=id=>{const u=records.users.find(u=>u.id===id);return u?userName(u)+(u.extension?' ('+u.extension+')':''):'Not assigned'};
@@ -65,13 +54,16 @@ export function buildHandover(project,audience){
  parts.push('<div class="notice">'+e(internal?'Engineering requirements only. Validate against the target PBX and applicable edition before deployment. Deployment is not authorised by this document.':'This document describes the proposed phone system based on discovery. It is for review and confirmation, not evidence that the system has been deployed or accepted.')+'</div>');
  if(internal)parts.push(section('Project identity',fields([['Project ID',project.projectId],['Schema version',project.schemaVersion],['Last saved (UTC)',project.updatedAt],['Engineering handoff',report.ready?(report.overrides?'Ready for engineering review with accepted exceptions':'Ready for engineering review'):'Requires attention'],['Handoff blockers',report.blockers],['Accepted blocker overrides',report.overrides],['Engineering review items',report.reviewItems],['Deployment permitted','No']])));
   if(internal){
+   const approval=approvalStatus(project),latest=approval.latest;
+   if(!latest)parts.push(section('Customer approval',para('Customer approval has not been recorded.')));
+   else parts.push(section('Customer approval',fields([['Status',approval.state==='approved'?'Approved requirements':approval.state==='withdrawn'?'Approval withdrawn':'Changes require approval'],['Approved revision',latest.snapshot.revision],['Approved by',latest.approver],['Approval date',latest.approvalDate],['Recorded by',latest.recordedBy],['Evidence reference',latest.reference],...(latest.withdrawal?[['Withdrawal reason',latest.withdrawal.reason]]:[])])));
    parts.push(section('Customer and scope',fields([['Company',customer.name],['Project ticket',customer.reference],['Site contact',customer.contact],['Site contact number',customer.contactNumber],['Site contact email',customer.contactEmail],['Sites',report.summary.sites],['Departments',report.summary.departments],['Users',report.summary.users],['Handsets',report.summary.handsets],['Phone numbers',report.summary.dids],['Ports',report.summary.ports],['Call flows',report.summary.flows]])));
    parts.push(section('Consultation status',table(['Section','Status'],report.sections.map(s=>[sectionLabels[s.key],status[s.status]]))));
    parts.push(section('Sites',table(['Site','Address','Contact','Notes'],records.sites.map(s=>[s.name,s.address,s.contact,s.notes]))));
   }
  let departments='';
  for(const d of records.departments){
-  departments+='<h3>'+e(d.name)+'</h3>'+(internal?fields([['Site',site(d.siteId)],['Time zone',d.officeHours.timezone||'To be confirmed / inherited']]):'');
+  departments+='<h3>'+e(d.name)+'</h3>'+(internal?fields([['Time zone',d.officeHours.timezone||'To be confirmed / inherited']]):'');
   departments+=table(['Day','Office hours','Break'],DAYS.map(([key,label])=>{const day=d.officeHours.days[key];return [label,day.status==='open'?day.OfficeStart+' – '+day.OfficeEnd:day.status==='closed'?'Closed':'To be confirmed',day.BreakStart?day.BreakStart+' – '+day.BreakEnd:'None documented']}));
   if(internal&&d.notes)departments+=para(d.notes);
  }
@@ -79,14 +71,6 @@ export function buildHandover(project,audience){
   if(internal){
    parts.push(section('Users and extensions',table(['User','Extension','Email','Mobile','Department','Site','Notes'],records.users.map(u=>[userName(u),u.extension||'To be allocated',u.email,u.mobile,dept(u.departmentId),site(effectiveSite(records,u)),u.notes]))));
    parts.push(section('Handsets',table(['Make','Model','Qty','Assigned user','Notes'],records.handsets.map(h=>[h.make,h.model,h.quantity,user(h.userId),h.notes]))));
-  }else{
-   const assignedHandsets=new Map();
-   for(const h of records.handsets){
-    if(!h.userId)continue;
-    const label=[h.make,h.model].filter(Boolean).join(' ')+(h.quantity&&Number(h.quantity)>1?' × '+h.quantity:'');
-    assignedHandsets.set(h.userId,[...(assignedHandsets.get(h.userId)||[]),label||'Handset assigned']);
-   }
-   parts.push(section('Users and assigned handsets',table(['User','Extension','Handset'],records.users.map(u=>[userName(u),u.extension||'To be allocated',(assignedHandsets.get(u.id)||[]).join(', ')||'None assigned']))));
   }
   if(internal)parts.push(section('Phone numbers',table(['Number','Requirement','Main','Outbound caller ID','Call flow','Documented destination','Department','Site','Purpose'],dids.map(d=>[d.number||'To be allocated',reqLabel[d.requirement],d.main,d.outboundCallerId,mapped.get(d.id)||'To be confirmed',d.destination,dept(d.departmentId),site(d.siteId),d.purpose]))));
  let portContent='';
@@ -101,13 +85,6 @@ export function buildHandover(project,audience){
  let flows='';
   for(const [index,f] of callFlows.entries()){
   const doc=refreshReferences(f.doc,graph),nodes=new Map(doc.nodes.map(n=>[n.id,n]));
-   if(!internal){
-    for(const mode of clientFlowModes){
-     const modeDoc=clientFlowDocument(doc,f.entryId,mode.labels);
-     flows+='<h3>'+e(f.name)+' · '+e(mode.title)+'</h3>'+renderHandoverDiagram(modeDoc,{entryId:f.entryId,index:index*10+clientFlowModes.indexOf(mode)});
-    }
-    continue;
-   }
    flows+='<h3>'+e(f.name)+'</h3>'+fields([['Inbound numbers',f.didIds.map(did).join(', ')||'Not assigned'],['Entry point',labelNode(nodes.get(f.entryId))]]);
    flows+=renderHandoverDiagram(doc,{entryId:f.entryId,index});
   flows+=table(['From','Outcome','Destination'],doc.edges.map(edge=>[labelNode(nodes.get(edge.from)),edge.label,labelNode(nodes.get(edge.to))]),'No routes documented.');
@@ -134,19 +111,7 @@ export function buildHandover(project,audience){
    flows+='<h4>'+e(labelNode(n))+'</h4>'+fields(details);
   }
  }
-  if(!internal){
-   const groups=new Map();
-   for(const f of callFlows){
-    const doc=refreshReferences(f.doc,graph);
-    for(const n of doc.nodes){
-     if(!['queues','ringGroups'].includes(n.kind))continue;
-     const key=n.kind+':'+n.label+':'+(n.number||'');
-     if(!groups.has(key))groups.set(key,{type:n.kind==='queues'?'Queue':'Ring group',name:labelNode(n),members:Array.isArray(n.row?.memberIds)?n.row.memberIds.map(user):[]});
-    }
-   }
-   parts.push(section('Call flow diagrams',flows||para('No call flows documented.')));
-   parts.push(section('Queue and ring group members',table(['Type','Name','Users'],[...groups.values()].map(g=>[g.type,g.name,g.members.filter(Boolean).join(', ')||'No users documented.']),'No queues or ring groups documented.')));
-  }else parts.push(section('Call flow requirements',flows||para('No call flows documented.')));
+  parts.push(section('Call flow requirements',flows||para('No call flows documented.')));
  if(internal){
   parts.push(section('Consultation notes',table(['Section','Notes'],Object.entries(sections).filter(([,s])=>s.notes.trim()).map(([k,s])=>[sectionLabels[k],s.notes]),'No consultation notes documented.')));
   parts.push(section('Engineering findings',table(['Type','Section','Subject','Requirement','Disposition'],report.findings.map(f=>[f.severity==='blocker'?(f.overridden?'Blocker · override accepted':'Blocker'):'Review',sectionLabels[f.section]||f.section,f.subject,f.message,f.overridden?'Accepted exception: '+f.overrideReason+' · '+new Date(f.overrideAt).toISOString():f.severity==='blocker'?'Unresolved':'For engineering confirmation']),'No outstanding findings identified by the discovery review.')));
@@ -180,7 +145,7 @@ export function handoverEmailDraft(project,audience){
    '',
    'Please find attached the customer handover for '+company+'.',
    '',
-   'The document summarises the departments, office hours, users, assigned handsets, call-flow diagrams and queue or ring-group memberships. Please review and confirm the documented requirements before deployment planning proceeds.',
+   'The document shows your opening hours, staff and their assigned phones, how incoming calls will be answered, and who will receive calls. Please review the proposed phone system and let us know if anything needs to change.',
    '',
    'Regards,',
    'Aatrox Communications'

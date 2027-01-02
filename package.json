@@ -1,6 +1,6 @@
 {
   "name": "pbx-discovery",
-  "version": "0.1.0-preview1",
+  "version": "5.1.42",
   "private": true,
   "type": "module",
   "scripts": {

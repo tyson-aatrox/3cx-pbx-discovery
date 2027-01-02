@@ -14,8 +14,8 @@ const docker=readFileSync(new URL('../Dockerfile',import.meta.url),'utf8');
 test('React entry points use the built CSS and JS, and deploy workflows build assets',()=>{
  for(const file of ['index.html','discovery.html']){
   const entry=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
-  assert.ok(entry.includes('href="assets/discovery-react.css?v=5.1.33"'));
-  assert.ok(entry.includes('src="assets/discovery-react.js?v=5.1.33"'));
+  assert.ok(entry.includes('href="assets/discovery-react.css?v=5.1.42"'));
+  assert.ok(entry.includes('src="assets/discovery-react.js?v=5.1.42"'));
  }
  assert.ok(vite.includes('assets/discovery-react.css'));
  assert.ok(server.includes('pathname === "/" ? "index.html"'));
@@ -25,10 +25,10 @@ test('React entry points use the built CSS and JS, and deploy workflows build as
 });
 
 test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
- assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.33</title>'));
+ assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.42</title>'));
  assert.ok(shell.includes('PBX DISCOVERY'));
  assert.ok(!html.includes('Operating modes'));
- assert.ok(shell.includes('/discovery.js?v=5.1.33'));
+ assert.ok(shell.includes('/discovery.js?v=5.1.42'));
 });
 
 test('AWS preview server exposes only health and static GET/HEAD handling, with no PBX write endpoints',()=>{
@@ -45,4 +45,13 @@ test('Cloudflare Worker uses pbx-discovery name and enables workers.dev while di
  assert.ok(config.includes('"preview_urls": false'));
  assert.ok(config.includes('"directory": "./public"'));
  assert.equal(pkg.name,'pbx-discovery');
+});
+test('Release identity agrees between UI, package, Worker, server and container',()=>{
+ const v=pkg.version;
+ assert.match(html,new RegExp('Preview '+v.replaceAll('.','\\.')));
+ assert.equal(JSON.parse(config).vars.APP_VERSION,v);
+ assert.ok(server.includes('"'+v+'"'));assert.ok(worker.includes('"'+v+'"'));
+ assert.ok(docker.includes('APP_VERSION='+v));
+ const compose=readFileSync(new URL('../compose.yaml',import.meta.url),'utf8');
+ assert.ok(compose.includes('image: pbx-discovery:'+v));assert.ok(compose.includes('APP_VERSION: "'+v+'"'));
 });

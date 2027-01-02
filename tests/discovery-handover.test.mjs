@@ -28,9 +28,9 @@ function fixture(){
 test('Customer handover contains only the client-facing configuration summary',()=>{
  const p=fixture(),{html,filename}=buildHandover(p,'customer');
  assert.equal(filename,'Example-Company-customer-handover-r1.html');
- for(const term of ['Example &amp; Company','Reception','Sample User','0101','T54W','FOR CUSTOMER REVIEW','Departments and operating hours','Users and assigned handsets','Call flow diagrams','Queue and ring group members'])assert.ok(html.includes(term),term);
- for(const term of ['Main Office','Australia/Perth','0855500100','Welcome &lt;everyone&gt; &amp; thank you','PRIVATE_','private@example.test',p.projectId,'Engineering findings','Account number','Component ID','Phone numbers','Porting requirements','BLF templates'])assert.ok(!html.includes(term),term);
- assert.match(html,/not evidence that the system has been deployed or accepted/);
+ for(const term of ['Example &amp; Company','Reception','Sample User','T54W','Your proposed phone system','Departments &amp; opening hours','Staff &amp; phones','How incoming calls are answered','Call answering groups','Perth time'])assert.ok(html.includes(term),term);
+ for(const term of ['Main Office','0101','Australia/Perth','0855500100','Welcome &lt;everyone&gt; &amp; thank you','PRIVATE_','private@example.test',p.projectId,'Engineering findings','Account number','Component ID','Phone numbers','Porting requirements','BLF templates'])assert.ok(!html.includes(term),term);
+ assert.match(html,/not an installed configuration/);
 });
 test('Engineering document includes detailed notes, carrier information, prompt reference, linked details and findings',()=>{
  const p=fixture(),before=structuredClone(p),{html,filename}=buildHandover(p,'engineering');
@@ -57,42 +57,36 @@ test('Blank valid drafts produce clearly labelled review documents; invalid data
 });
 test('Overview contains analytics while Review contains audience-specific previews and original JSON transfer',()=>{
  const js=readFileSync(new URL('../public/discovery.js',import.meta.url),'utf8');
- assert.match(js,/if\(page==='overview'\)\{\s*renderEngineeringReview\(c\);\s*\}else if\(page==='review'\)\{\s*renderHandoverReview\(c\)/);
+ assert.match(js,/if\(page==='overview'\)\{\s*renderApprovalOverview\(c,project\);\s*renderEngineeringReview\(c\);\s*\}else if\(page==='review'\)\{\s*renderHandoverReview\(c\)/);
  assert.match(js,/frame.setAttribute\('sandbox',''\);frame.srcdoc=report.html/);
- assert.match(js,/if\(dirty&&!save\(\{updateStatus:false\}\)\)return;\s*try\{\s*const report=buildHandover/);
+ assert.match(js,/if\(dirty&&!save\(\{updateStatus:false\}\)\)return;\s*try\{\s*previewHandoverReport\(buildHandover/);
  assert.ok(js.includes('download.onclick=()=>downloadHandover(report)'));
  assert.match(js,/a.download='pbx-project-'\+project.projectId\+'.json'/);
 });
 
-test('Both audience documents embed a standalone SVG diagram with actual components and routes',()=>{
- const p=fixture();
- for(const audience of ['customer','engineering']){
-  const {html}=buildHandover(p,audience);
-  const svg=html.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="handover-diagram"[\s\S]*?<\/svg>/)?.[0];
-  assert.ok(svg);
-  assert.match(svg,/ENTRY POINT/);
-  assert.match(svg,/Welcome message/);
-  assert.match(svg,/End Call/);
-  assert.match(svg,/After prompt/);
-  assert.match(svg,/marker-end="url\(#handover-arrow-0\)"/);
-  assert.match(svg,/#ec4899/);assert.match(svg,/#ef4444/);
-  assert.equal((svg.match(/class="handover-node"/g)||[]).length,2);
-  assert.equal((svg.match(/class="handover-edge"/g)||[]).length,1);
-  assert.doesNotMatch(svg,/PRIVATE_|private@example.test|data-draft-edit|data-edge-remove|<script/);
-  if(audience==='engineering')assert.ok(html.indexOf(svg)<html.indexOf('<th>Outcome</th>'));
-  assert.match(html,/\.handover-flow-diagram\{break-inside:avoid\}/);
- }
+test('Engineering document retains the original standalone SVG diagram; customer uses readable routed cards',()=>{
+ const p=fixture(),engineering=buildHandover(p,'engineering').html,customer=buildHandover(p,'customer').html;
+ const svg=engineering.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="handover-diagram"[\s\S]*?<\/svg>/)?.[0];
+ assert.ok(svg);
+ for(const term of ['ENTRY POINT','Welcome message','End Call','After prompt','marker-end="url(#handover-arrow-0)"','#ec4899','#ef4444'])assert.ok(svg.includes(term),term);
+ assert.equal((svg.match(/class="handover-node"/g)||[]).length,2);
+ assert.equal((svg.match(/class="handover-edge"/g)||[]).length,1);
+ assert.doesNotMatch(svg,/PRIVATE_|private@example.test|data-draft-edit|data-edge-remove|<script/);
+ assert.ok(engineering.indexOf(svg)<engineering.indexOf('<th>Outcome</th>'));
+ assert.match(engineering,/\.handover-flow-diagram\{break-inside:avoid\}/);
+ for(const term of ['Incoming call','Welcome message','Recorded message','After the message','Call ends','class="flow-tree"'])assert.ok(customer.includes(term),term);
+ assert.doesNotMatch(customer,/ENTRY POINT|After prompt|PRIVATE_|<svg|<script/);
 });
-test('Every saved flow gets its own diagram and unique arrow marker; empty flows do not emit invalid SVG',()=>{
+test('Every saved flow gets all three period sections; an empty flow is honestly labelled',()=>{
  const p=fixture(),r=p.requirements;
  const second=makeFlow(r.records,{name:'Another flow',kind:'hangup'});
  const empty={...makeFlow(r.records,{name:'Empty flow',kind:'hangup'}),entryId:'',doc:{nodes:[],edges:[],truncated:false}};
  r.callFlows=putFlow(r.callFlows,r.records,r.telephony,second);
  r.callFlows=putFlow(r.callFlows,r.records,r.telephony,empty);
  const {html}=buildHandover(p,'customer');
- assert.equal((html.match(/class="handover-diagram" role="img"/g)||[]).length,6);
- assert.match(html,/id="handover-arrow-0"/);assert.match(html,/id="handover-arrow-1"/);
- assert.match(html,/No canvas components documented/);
+ assert.equal((html.match(/class="period (business|after|holiday)"/g)||[]).length,9);
+ assert.equal((html.match(/class="flow-tree"/g)||[]).length,6);
+ assert.match(html,/No starting point has been documented/);
 });
 
 test('Engineering handover omits internal component IDs and reports only configured unassigned outputs',()=>{
@@ -138,7 +132,7 @@ test('Customer and engineering handover email drafts are audience-specific witho
  assert.doesNotMatch(customer.subject,/revision|r1/i);
  assert.match(engineering.subject,/Engineering handover.*Example & Company.*00123/);
  assert.doesNotMatch(engineering.subject,/revision|r1/i);
- assert.match(customer.body,/departments.*office hours.*assigned handsets.*call-flow diagrams.*queue or ring-group memberships/i);
+ assert.match(customer.body,/opening hours.*staff and their assigned phones.*how incoming calls will be answered.*who will receive calls/i);
  assert.doesNotMatch(customer.body,/revision|r1/i);
  assert.doesNotMatch(customer.body,/internal consultation|blockers|accepted exceptions|PRIVATE_/i);
  assert.match(engineering.body,/technical requirements.*porting details.*call-flow diagrams.*engineering findings/i);

@@ -19,7 +19,7 @@ function routeText(n,edge){
  const label=slot(edge.label),option=label.startsWith('Key ')?n.row?.menuOptions?.find(o=>'Key '+o.digit===label):null;
  return option?label+' · '+option.label:edge.label;
 }
-export function renderHandoverDiagram(doc,{entryId='',index=0}={}){
+export function renderHandoverDiagram(doc,{entryId='',index=0,includeRouteTable=true}={}){
  if(!doc.nodes.length)return '<p class="muted">No canvas components documented.</p>';
  const nodes=new Map(doc.nodes.map(n=>[n.id,n])),pairs=new Map();
  for(const edge of doc.edges){const key=JSON.stringify([edge.from,edge.to]);if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(edge)}
@@ -48,5 +48,5 @@ export function renderHandoverDiagram(doc,{entryId='',index=0}={}){
    '<text font-size="13" font-weight="600" fill="#172b46">'+lines.map((line,i)=>'<tspan x="'+(x+13)+'" y="'+(y+39+i*16)+'"'+(Array.from(line).length>18?' textLength="190" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(line)+'</tspan>').join('')+'</text></g>';
  }).join('');
  const labels=edges.map(g=>'<text class="handover-edge-label" x="'+g.labelX+'" y="'+g.labelY+'" text-anchor="middle" font-size="11" font-weight="500" fill="#475569" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill">'+esc(short(g.label,44))+'</text>').join('');
- return '<figure class="handover-flow-diagram"><div class="handover-diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" class="handover-diagram" role="img" aria-label="Saved call flow diagram" viewBox="'+[left,top,width,height].join(' ')+'" width="'+width+'" height="'+height+'" preserveAspectRatio="xMidYMid meet"><title>Saved call flow diagram</title><defs><marker id="'+marker+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#64748b"/></marker></defs>'+paths+cards+labels+'</svg></div><figcaption>Saved canvas layout · '+doc.nodes.length+' components · '+edges.length+' routes. Full names and routes are listed below.</figcaption></figure>';
+ return '<figure class="handover-flow-diagram"><div class="handover-diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" class="handover-diagram" role="img" aria-label="Saved call flow diagram" viewBox="'+[left,top,width,height].join(' ')+'" width="'+width+'" height="'+height+'" preserveAspectRatio="xMidYMid meet"><title>Saved call flow diagram</title><defs><marker id="'+marker+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#64748b"/></marker></defs>'+paths+cards+labels+'</svg></div><figcaption>Saved canvas layout · '+doc.nodes.length+' components · '+edges.length+' routes.'+(includeRouteTable?' Full names and routes are listed below.':'')+'</figcaption></figure>';
 }

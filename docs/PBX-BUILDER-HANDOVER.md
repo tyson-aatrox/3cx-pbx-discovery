@@ -5,7 +5,7 @@ Discovery is the consultation source of truth. PBX Builder is a separate deploym
 ## Current envelope
 
 - Format identifier: `aatrox.pbx-project`
-- Current schema version: 19
+- Builder-compatible schema version: 19; full Discovery project schema: 20
 - Project identity and revision: `projectId`, `revision`, `createdAt`, `updatedAt`
 - Consultation content: `requirements` (customer, sections, records, telephony and call flows)
 - Deployment mapping area: `configuration`
@@ -47,3 +47,18 @@ Restored one point of type size across the BLF editor controls, fields, labels, 
 ## Preview 5.1.32: BLF key type labels and theme shadow reset
 
 BLF preview tiles now show the actual 3CX key type as the single-line primary label (for example BLF, Speed Dial, Shared Park or Change Status), with the assigned user/extension, number, park slot or status on a separate secondary line. The full text is retained in the tile title and accessible label. A higher-specificity dialog-scoped button reset removes native appearance, box shadows, filters and text shadows from default, hover, active and focus states without removing keyboard focus-visible outlines. Existing pagination, key removal and template schema remain unchanged.
+
+## Preview 5.1.36 — independent site and department semantics
+The legacy department `siteId` field is retained in schema 19 for round-trip compatibility only. A user's physical site is its explicit `siteId`. Department membership must not infer a user's or phone number's physical site or block cross-site assignments. New workbook-imported departments leave their historical site field empty. Legacy workbook Department Site columns are ignored; department names must be unambiguous. Shared call-flow component identities, not names or allocated extensions, identify groups in the customer handover.
+
+
+## Schema 20: customer approval and revision history
+
+The full Discovery backup stores an `approvals` array in addition to the unchanged schema 19 envelope fields. Each approval records the approver, customer approval date, recording operator, evidence reference, recorded timestamp, a complete original schema 19 project snapshot and an optional withdrawal record. The project revision advances when approval is recorded. The approved snapshot retains the exact source revision. Imports of schema 1–19 migrate to 20 with empty approval history; schema 19 typed BLF settings and overrides are preserved unchanged.
+
+In Review & export:
+- Record approval only when all consultation sections are complete and no unaccepted blockers remain. This is internal evidence tracking, not e-signature verification or deployment permission.
+- Compare any recorded baseline with current requirements. Geometry-only canvas changes and collection reorderings do not invalidate approval; technical settings, consultation notes and overrides are covered by the requirements comparison. The downloadable customer summary is restricted to customer-visible data and uses the same period traversal as the customer handover.
+- Export approved revision JSON produces the latest active approved snapshot in the original schema 19 envelope, not the current modified draft. Historical and withdrawn approvals cannot be exported as the active approved baseline. Export draft requirements explicitly produces a schema 19 draft for existing workflows.
+- The full project Export preserves all approval records and current requirements in schema 20; use it for backup and reimport into Discovery. The browser-local project remains limited to 2 MiB and a maximum of 20 approval records; oversized saves fail without replacing the existing stored draft. No central or tamper-proof audit log is claimed.
+- Both types of requirements exports still record `deploymentPermitted: false`. Mapping, Builder-side acceptance tests, and production deployment gates remain separate future work.

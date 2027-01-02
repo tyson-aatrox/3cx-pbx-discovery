@@ -29,6 +29,14 @@ body { background: var(--aatrox-workspace); color: var(--aatrox-ink); font-famil
 .discovery-navigation .d-nav-row > a.active, .discovery-navigation > a.active, .discovery-navigation .d-nav-row > a:hover, .discovery-navigation > a:hover { background: #31435a; color: #fff; box-shadow:none; border-radius:6px; }
 .discovery-navigation > a, .discovery-navigation .d-nav-subpage { display: block; padding: 10px 11px; }
 .discovery-navigation .d-nav-subpage { margin-left: 24px; font-size: 12px; color: #9eafc2; }
+#nav a { display:flex; align-items:center; gap:9px; min-height:40px; }
+#nav .d-nav-icon { width:17px; height:17px; flex:0 0 17px; color:#9fb2c8; display:grid; place-items:center; }
+#nav .d-nav-icon svg { width:100%; height:100%; }
+#nav a.active .d-nav-icon,#nav a:hover .d-nav-icon { color:#fff; }
+#nav a:focus-visible { outline:2px solid var(--aatrox-orange); outline-offset:2px; }
+#nav .d-nav-label { min-width:0; }
+#nav .d-nav-subpage { margin-left:23px; padding-left:12px!important; }
+#nav .d-nav-subpage .d-nav-icon { width:15px; height:15px; flex-basis:15px; }
 .discovery-navigation .d-status-trigger { background: transparent; border: 0; color: #a8b7c8; width: 29px; height: 30px; border-radius: 5px; cursor: pointer; }
 .discovery-navigation .d-status-menu-options { position: absolute; margin-left: 28px; background: #1c304c; border: 1px solid #3a506b; border-radius: 7px; box-shadow: 0 12px 28px rgba(4,12,25,.34); padding: 5px; z-index: 4; }
 .discovery-navigation .d-status-option { display: block; border: 0; background: transparent; color: #e6edf5; padding: 7px 10px; text-align: left; cursor: pointer; border-radius: 4px; }
@@ -48,11 +56,17 @@ body { background: var(--aatrox-workspace); color: var(--aatrox-ink); font-famil
 #projectActions .ant-btn:hover { border-color: var(--aatrox-orange); color: var(--aatrox-orange-dark); }
 #projectActions #new { color: #fff; background: var(--aatrox-orange); border-color: var(--aatrox-orange); }
 #projectActions #new:hover { background: var(--aatrox-orange-dark); border-color: var(--aatrox-orange-dark); color: #fff; }
+#projectActions [hidden] { display:none!important; }
+.discovery-transfer-menu .ant-dropdown-menu { min-width:244px; background:var(--aatrox-surface); border:1px solid var(--aatrox-line); }
+.discovery-transfer-menu .ant-dropdown-menu .ant-dropdown-menu-item { color:var(--aatrox-navy); }
+.discovery-transfer-menu .ant-dropdown-menu .ant-dropdown-menu-item:hover,.discovery-transfer-menu .ant-dropdown-menu .ant-dropdown-menu-item-active { background:var(--aatrox-workspace); }
+.discovery-transfer-menu .ant-dropdown-menu-item-divider { background:var(--aatrox-line); }
 .discovery-content { padding: 19px 24px 12px; position: relative; }
 .discovery-panel { max-width: 1440px; min-height: 460px; margin: 0 auto; background: var(--aatrox-surface); border: 1px solid var(--aatrox-line); border-radius: 12px; padding: 24px; box-shadow: 0 8px 26px rgba(18,36,60,.055); }
 #notice { max-width: 1440px; margin: 0 auto 14px; }
 #notice:empty { display: none; }
 .discovery-step-navigation { max-width: 1440px; margin: 16px auto 0; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: var(--aatrox-surface); border: 1px solid var(--aatrox-line); border-radius: 10px; box-shadow: 0 4px 16px rgba(18,36,60,.035); }
+.discovery-step-navigation[hidden] { display:none!important; }
 .discovery-step-navigation .ant-btn { min-width: 88px; font-weight: 650; }
 .discovery-step-navigation #next, .discovery-step-navigation #save { background: var(--aatrox-orange); border-color: var(--aatrox-orange); color: #fff; }
 .discovery-step-navigation #next:hover, .discovery-step-navigation #save:hover { background: var(--aatrox-orange-dark); border-color: var(--aatrox-orange-dark); }
@@ -85,6 +99,9 @@ html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-scope .d-metri
 html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-metric .d-metric-label { color:var(--discovery-muted); font-size:13px; font-weight:500; line-height:1.3; }
 html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-metric .d-metric-value { color:var(--metric); font-size:25px; font-weight:700; line-height:1.1; letter-spacing:0; }
 html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-kpis .d-handoff-metric { min-height:80px; gap:6px; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-scope .d-scope-link { cursor:pointer; text-decoration:none; transition:border-color .15s, background-color .15s; }
+html[data-pbx-theme] .discovery-panel.d-review-content .d-handoff-scope .d-scope-link:hover { border-color:var(--metric); background:var(--discovery-subtle); }
+.discovery-panel.d-review-content .d-handoff-scope .d-scope-link:focus-visible { outline:2px solid var(--metric); outline-offset:2px; }
 .discovery-panel.d-review-content .d-handoff-kpis .d-metric-icon { display:none; }
 .d-overview-progress { background:var(--discovery-surface); border:1px solid var(--discovery-line); border-radius:9px; padding:13px 15px; display:grid; gap:8px; }
 .d-overview-progress-heading,.d-overview-progress-row { display:flex; align-items:center; gap:10px; }
@@ -108,6 +125,169 @@ html[data-pbx-theme=dark] { --aatrox-workspace:#111827; --aatrox-surface:var(--d
   .discovery-page-heading .ant-space { width: 100%; }
   .discovery-page-heading .ant-space-item { flex: 1; }
   .discovery-page-heading .ant-btn { width: 100%; }
+  .discovery-page-heading #projectActions { flex:1 1 100%; }
+  .discovery-page-heading #projectActions > .ant-btn:not([hidden]) { width:auto; flex:1 1 auto; }
   .discovery-panel { padding: 15px; }
   .discovery-step-navigation { padding: 11px; }
 }
+
+/* BLF template editor: native dialog hosted by the React application. */
+html[data-pbx-theme] dialog.d-blf-dialog {
+  box-sizing:border-box; color:var(--discovery-text); background:var(--discovery-surface);
+  border:1px solid var(--discovery-line); border-radius:12px;
+  max-height:90vh; padding:22px 24px; overflow:auto;
+}
+html[data-pbx-theme] dialog.d-blf-editor-dialog { width:min(1020px,calc(100% - 32px)); }
+html[data-pbx-theme] dialog.d-blf-create-dialog { width:min(480px,calc(100% - 32px)); }
+html[data-pbx-theme] dialog.d-blf-dialog h2 { font-size:21px; margin:0 0 18px; color:var(--discovery-text); }
+html[data-pbx-theme] dialog.d-blf-dialog button {
+  appearance:none!important; -webkit-appearance:none!important; box-shadow:none!important;
+  background-image:none!important; filter:none!important; text-shadow:none!important;
+  transform:none!important; font-family:inherit;
+  font-size:13px; font-weight:600; line-height:1.3; border:1px solid var(--discovery-line);
+  background:var(--discovery-surface); color:var(--discovery-text); border-radius:7px;
+  min-height:34px; padding:7px 11px; cursor:pointer;
+}
+html[data-pbx-theme] dialog.d-blf-dialog button:hover:not(:disabled) { border-color:var(--aatrox-orange); }
+html[data-pbx-theme] dialog.d-blf-dialog button:focus-visible { outline:2px solid var(--aatrox-orange); outline-offset:2px; }
+html[data-pbx-theme] dialog.d-blf-dialog button:disabled { opacity:.45; cursor:default; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-primary { background:var(--aatrox-orange); color:#fff; border-color:var(--aatrox-orange); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-primary:hover { background:var(--aatrox-orange-dark); border-color:var(--aatrox-orange-dark); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-field { display:grid; gap:7px; min-width:0; margin:0; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-field>span { font-size:13px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-field :is(input,select) {
+  box-sizing:border-box; width:100%; min-height:38px; background:var(--discovery-surface);
+  border:1px solid var(--discovery-line); border-radius:7px; color:var(--discovery-text);
+}
+html[data-pbx-theme] dialog.d-blf-dialog .d-field :is(input,select):focus-visible { outline:2px solid var(--aatrox-orange); outline-offset:1px; }
+html[data-pbx-theme] dialog.d-blf-create-dialog .d-field { margin-bottom:16px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-name-field { margin-bottom:8px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-model-description { margin:0 0 16px; font-size:13px; }
+.d-blf-editor-panels { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; align-items:start; }
+html[data-pbx-theme] dialog.d-blf-dialog :is(.d-blf-keybank,.d-blf-key-editor) {
+  box-sizing:border-box; min-width:0; padding:16px; margin:0; border:1px solid var(--discovery-line);
+  border-radius:9px; background:var(--discovery-subtle);
+}
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-bank-heading {
+  display:flex; align-items:center; flex-direction:row; flex-wrap:wrap; gap:8px; margin-bottom:14px;
+}
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-bank-heading strong { font-size:15px; }
+.d-blf-assignment-count { font-variant-numeric:tabular-nums; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-page-nav { margin:0 0 12px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-pages { gap:4px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-page { min-height:30px; height:30px; min-width:30px; padding:0 8px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-page.active { color:var(--discovery-text); border-color:var(--aatrox-orange); background:color-mix(in srgb,var(--aatrox-orange) 12%,var(--discovery-surface)); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-keygrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key {
+  --key-accent:var(--discovery-muted);
+  display:grid; grid-template-columns:34px minmax(0,1fr); grid-template-rows:auto auto;
+  align-content:center; align-items:center; gap:3px 9px; min-width:0; min-height:60px;
+  text-align:left; padding:9px 10px; background:var(--discovery-surface);
+  border:1px solid var(--discovery-line); color:var(--discovery-text);
+}
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key[data-key-type="BLF"] { --key-accent:var(--discovery-green,#16836a); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key:is([data-key-type="Speed Dial"],[data-key-type="Custom Speed Dial"],[data-key-type="Line"]) { --key-accent:var(--discovery-blue,#2869bf); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key:is([data-key-type="Shared Park"],[data-key-type="Agent Login/Logout"],[data-key-type="Change Status"]) { --key-accent:var(--discovery-amber,#b56c13); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key.selected {
+  border-color:var(--aatrox-orange); background:color-mix(in srgb,var(--aatrox-orange) 9%,var(--discovery-surface));
+  outline:1px solid var(--aatrox-orange); outline-offset:-1px;
+}
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key.selected:focus-visible { outline:2px solid var(--aatrox-orange); outline-offset:2px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-number {
+  display:grid; place-items:center; width:34px; height:34px; grid-column:1; grid-row:1 / span 2;
+  background:color-mix(in srgb,var(--key-accent) 12%,var(--discovery-surface));
+  color:var(--key-accent); font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; border-radius:7px;
+}
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-label { display:block; font-size:13px; font-weight:650; line-height:1.3; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key[data-key-type="None"] .d-blf-key-label { color:var(--discovery-muted); font-weight:500; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-destination { display:block; font-size:12px; font-weight:400; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-add-key { margin-top:12px; width:100%; border-style:dashed; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-editor { display:grid; gap:16px; background:var(--discovery-surface); }
+.d-blf-inspector-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--discovery-line); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-inspector-heading h3 { margin:0; font-size:16px; color:var(--discovery-text); }
+.d-blf-inspector-status { min-width:0; text-align:right; font-size:12px; color:var(--discovery-muted); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-config { grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-config-three { grid-template-columns:repeat(2,minmax(0,1fr)); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-config-three > :nth-child(-n+2) { grid-column:1/-1; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-note { margin:0; font-size:13px; line-height:1.5; padding:10px 12px; background:var(--discovery-subtle); border-radius:7px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--discovery-line); padding-top:12px; gap:8px; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-remove-key { color:var(--discovery-red); }
+html[data-pbx-theme] dialog.d-blf-dialog .d-blf-unverified { margin:12px 0 0; padding:10px 12px; background:var(--discovery-subtle); border-radius:7px; line-height:1.5; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-error:empty { display:none; }
+html[data-pbx-theme] dialog.d-blf-dialog .d-dialog-actions { padding-top:14px; margin-top:18px; gap:8px; border-top:1px solid var(--discovery-line); }
+@media (max-width:760px) { .d-blf-editor-panels { grid-template-columns:minmax(0,1fr); gap:12px; } }
+@media (max-width:460px) {
+  html[data-pbx-theme] dialog.d-blf-dialog { padding:16px; }
+  html[data-pbx-theme] dialog.d-blf-dialog .d-blf-keygrid { grid-template-columns:1fr; }
+  html[data-pbx-theme] dialog.d-blf-dialog :is(.d-blf-keybank,.d-blf-key-editor) { padding:12px; }
+}
+@media (min-width:761px) and (max-height:850px) {
+  html[data-pbx-theme] dialog.d-blf-dialog { padding:16px 20px; }
+  html[data-pbx-theme] dialog.d-blf-dialog h2 { margin-bottom:12px; }
+  html[data-pbx-theme] dialog.d-blf-dialog .d-blf-key { min-height:50px; padding:6px 9px; }
+  html[data-pbx-theme] dialog.d-blf-dialog .d-blf-keygrid { gap:6px; }
+  html[data-pbx-theme] dialog.d-blf-dialog :is(.d-blf-keybank,.d-blf-key-editor) { padding:12px; }
+  html[data-pbx-theme] dialog.d-blf-dialog .d-dialog-actions { margin-top:12px; padding-top:10px; }
+}
+
+/* The legacy flow workspace already has its own list/editor panels. */
+.discovery-content > #content[hidden] { display:none!important; }
+.discovery-content > #discoveryFlowMount { margin-top:0; }
+.discovery-content:has(>#discoveryFlowMount:not([hidden]) #flowDraftEditor:not([hidden])) > #stepNavigation { display:none!important; }
+
+/* Discovery consultation controls and live validation states. */
+body.pbx-discovery-shell .discovery-app-shell .discovery-sider,
+body.pbx-discovery-shell #nav a,
+body.pbx-discovery-shell #nav a.active {border-radius:0!important}
+html[data-pbx-theme] body.pbx-discovery-shell #nav .d-nav-row>a.active,
+html[data-pbx-theme] body.pbx-discovery-shell #nav>a.active{background:#31435a;box-shadow:inset 3px 0 #f46d35;color:#fff}
+#nav .d-status-indicator{display:grid;place-items:center;flex:0 0 28px;height:30px;font-size:15px;color:#a8b7c8}
+#nav .d-status-indicator[data-status=complete]{color:#7ce0ae;font-weight:700}
+#nav .d-status-indicator[data-status=awaiting-information]{color:#ff838b;font-weight:700}
+body.pbx-discovery-shell .d-blf-template-select,
+body.pbx-discovery-shell .d-tel-tabs~div .d-record-toolbar select{
+ appearance:none;width:100%;min-width:136px;max-width:260px;height:36px;padding:6px 32px 6px 11px;
+ font:400 13px/1.4 Inter,system-ui,sans-serif;border:1px solid var(--discovery-line);border-radius:7px;box-shadow:none;
+ background:var(--discovery-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23778596' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
+ color:var(--discovery-text);cursor:pointer;
+}
+body.pbx-discovery-shell .d-blf-template-select:hover,body.pbx-discovery-shell .d-blf-template-select:focus,
+body.pbx-discovery-shell .d-tel-tabs~div .d-record-toolbar select:hover{border-color:#f47736}
+body.pbx-discovery-shell .d-tel-tabs{display:flex;gap:24px;margin:8px 0 16px;border-bottom:1px solid var(--discovery-line)}
+html[data-pbx-theme] body.pbx-discovery-shell .d-tel-tabs button.d-tel-tab{
+ appearance:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--discovery-muted);
+ padding:11px 4px;font:500 14px/1.4 Inter,system-ui,sans-serif;cursor:pointer;
+}
+html[data-pbx-theme] body.pbx-discovery-shell .d-tel-tabs button.d-tel-tab[aria-selected=true]{color:#f47736;border-bottom-color:#f47736;font-weight:600}
+html[data-pbx-theme] body.pbx-discovery-shell .d-tel-tabs button.d-tel-tab:hover{color:#f47736}
+.flow-draft-issues{margin:8px 12px 12px;border:1px solid var(--discovery-line);border-radius:7px;background:var(--discovery-surface);color:var(--discovery-text)}
+.flow-draft-issues>summary{cursor:pointer;margin:0;padding:10px 12px;font-weight:600;font-size:13px}
+.flow-draft-issues[data-severity=blocker]>summary,.flow-component-issues[data-severity=blocker]>strong{color:var(--discovery-red)}
+.flow-draft-issues[data-severity=review]>summary,.flow-component-issues[data-severity=review]>strong{color:var(--discovery-amber)}
+.flow-draft-issues[data-severity=clear]>summary{color:var(--discovery-green)}
+#flowDraftIssueList{display:grid;gap:6px;padding:0 12px 10px;max-height:230px;overflow:auto}
+html[data-pbx-theme] body.pbx-discovery-shell #flowDraftIssueList .flow-issue-row{display:grid;gap:4px;text-align:left;padding:8px 10px;border:1px solid var(--discovery-line);border-radius:6px;background:var(--discovery-subtle);color:var(--discovery-text);box-shadow:none;white-space:normal;cursor:pointer}
+#flowDraftIssueList .flow-issue-row[data-severity=blocker]{border-left:3px solid var(--discovery-red)!important}
+#flowDraftIssueList .flow-issue-row[data-severity=review]{border-left:3px solid var(--discovery-amber)!important}
+#flowDraftIssueList .flow-issue-row span{font-size:12px;font-weight:400}
+html[data-pbx-theme] body.pbx-discovery-shell #discoveryFlowMount .flow-draft-box[data-finding-severity=blocker]>.flow-draft-node{
+ border-color:var(--discovery-red)!important;border-left-color:var(--discovery-red)!important;outline:2px solid var(--discovery-red);outline-offset:1px
+}
+html[data-pbx-theme] body.pbx-discovery-shell #discoveryFlowMount .flow-draft-box[data-finding-severity=review]>.flow-draft-node{border-color:var(--discovery-amber)!important}
+.flow-node-finding-badge{position:absolute;top:-10px;left:8px;z-index:2;font-size:10px;font-weight:700;line-height:16px;padding:0 6px;border-radius:4px;background:var(--discovery-surface);color:var(--discovery-red);border:1px solid currentColor;pointer-events:none}
+[data-finding-severity=review] .flow-node-finding-badge{color:var(--discovery-amber)}
+.flow-component-issues{margin:10px 18px 0;padding:9px 12px;max-height:150px;overflow:auto;border:1px solid var(--discovery-line);border-left:3px solid var(--discovery-red);border-radius:6px;background:var(--discovery-subtle);color:var(--discovery-text);font-size:12px;flex-shrink:0}
+.flow-component-issues[hidden]{display:none!important}
+.flow-component-issues[data-severity=review]{border-left-color:var(--discovery-amber)}
+.flow-component-issues ul{margin:6px 0 0;padding-left:18px}
+.flow-component-issues li{margin:4px 0}
+.flow-component-issues li[data-severity=blocker]{color:var(--discovery-red)}
+.flow-component-issues li[data-severity=review]{color:var(--discovery-amber)}
+html[data-pbx-theme] body.pbx-discovery-shell #flowComponentIssues .flow-issue-field-link{background:none;border:0;box-shadow:none;padding:0;text-align:left;text-decoration:underline;color:inherit;font:inherit;cursor:pointer;white-space:normal}
+html[data-pbx-theme] body.pbx-discovery-shell #flowComponentDialog .flow-field-error{border:1px solid var(--discovery-red)!important;outline:1px solid var(--discovery-red);outline-offset:0}
+html[data-pbx-theme] body.pbx-discovery-shell .d-flow-list-findings{background:transparent;border:0;box-shadow:none;padding:5px 2px;cursor:pointer;color:var(--discovery-green)}
+html[data-pbx-theme] body.pbx-discovery-shell .d-flow-list-findings[data-severity=blocker]{color:var(--discovery-red);font-weight:600}
+html[data-pbx-theme] body.pbx-discovery-shell .d-flow-list-findings[data-severity=review]{color:var(--discovery-amber)}
+
+/* Legacy table and form text must follow the selected theme. */
+html[data-pbx-theme=dark] body.pbx-discovery-shell .discovery-panel :is(.d-record-table td,.d-record-table td a,.d-field>span:first-child,.d-blf-workspace .d-record-toolbar strong,.d-blf-template-row strong){color:var(--discovery-text)}
