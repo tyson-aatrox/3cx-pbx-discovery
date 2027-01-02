@@ -1,9 +1,10 @@
 import {blankBLF,validateBLF,validateLegacyBLF,migrateBLF} from './discovery-blf.js';
-import {blankFlows,validateFlows,flowHandoffIssues} from './discovery-flow-model.js?v=4.9.0';
-import {blankTelephony,validateTelephony,migrateTelephonyV4} from './discovery-telephony.js?v=3.1.0';
+import {blankFlows,validateFlows,flowHandoffIssues} from './discovery-flow-model.js?v=5.1.42';
+import {blankTelephony,validateTelephony,migrateTelephonyV4} from './discovery-telephony.js?v=3.3.0';
 import {blankHours} from './discovery-hours.js?v=2.3.0';
-import {emptyRecords,validateRecords} from './discovery-records.js?v=2.5.0';
-export const VERSION=19;
+import {emptyRecords,validateRecords} from './discovery-records.js?v=2.6.0';
+export const VERSION=20;
+export const APPROVAL_LIMIT=20;
 export const SECTIONS=['customer','sites','departments','users','handsets','numbers','hours','callFlows','services','actions'];
 export const WORKFLOW_SECTIONS=SECTIONS.filter(k=>k!=='hours');
 export const WORKFLOW_PAGES=['overview',...WORKFLOW_SECTIONS,'review'];
@@ -16,13 +17,18 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab]
 const date=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
 export function findingKey(f){return JSON.stringify([f.severity,f.section,f.subject,f.message])}
 export function createProject(id=crypto.randomUUID(),now=new Date().toISOString()){
- return {format:'aatrox.pbx-project',schemaVersion:VERSION,projectId:id,revision:1,createdAt:now,updatedAt:now,status:'draft',platform:'3cx',requirements:{customer:{name:'',reference:'',contact:'',contactNumber:'',contactEmail:''},sections:Object.fromEntries(SECTIONS.map(s=>[s,{status:'not-started',notes:''}])),records:emptyRecords(),telephony:blankTelephony(),callFlows:blankFlows(),blf:blankBLF()},configuration:{...Object.fromEntries(COLLECTIONS.map(k=>[k,[]]))},handoff:{state:'not-ready',deploymentPermitted:false},review:{overrides:[]}};
+ return {format:'aatrox.pbx-project',schemaVersion:VERSION,projectId:id,revision:1,createdAt:now,updatedAt:now,status:'draft',platform:'3cx',requirements:{customer:{name:'',reference:'',contact:'',contactNumber:'',contactEmail:''},sections:Object.fromEntries(SECTIONS.map(s=>[s,{status:'not-started',notes:''}])),records:emptyRecords(),telephony:blankTelephony(),callFlows:blankFlows(),blf:blankBLF()},configuration:{...Object.fromEntries(COLLECTIONS.map(k=>[k,[]]))},handoff:{state:'not-ready',deploymentPermitted:false},review:{overrides:[]},approvals:[]};
 }
 function validateVersion(p,version){
  const errors=[];
  const envelope=['format','schemaVersion','projectId','revision','createdAt','updatedAt','status','platform','requirements','configuration','handoff'];
  if(version>=16)envelope.push('review');
- if(!exact(p,envelope))return ['Invalid project envelope'];
+ if(version>=20)envelope.push('approvals');
+ if(!exact(p,envelope)){
+  if(!obj(p))return ['Invalid project envelope: expected a Discovery project object.'];
+  const missing=envelope.filter(k=>!Object.hasOwn(p,k)),extra=Object.keys(p).filter(k=>!envelope.includes(k)).length;
+  return ['Invalid project envelope: '+[missing.length?'missing required fields ('+missing.join(', ')+')':'',extra?extra+' unexpected top-level field'+(extra===1?'':'s'):''].filter(Boolean).join('; ')+'. Use a JSON project exported from PBX Discovery.'];
+ }
  if(p.format!=='aatrox.pbx-project'||p.schemaVersion!==version)errors.push('Unsupported format or schema version');
  if(!uuid(p.projectId)||!Number.isSafeInteger(p.revision)||p.revision<1||!date(p.createdAt)||!date(p.updatedAt)||p.updatedAt<p.createdAt)errors.push('Invalid project identity or revision');
  if(p.status!=='draft'||p.platform!=='3cx')errors.push('Only 3CX discovery drafts are supported');
@@ -60,6 +66,27 @@ function validateVersion(p,version){
   if(!exact(sections,SECTIONS))errors.push('Invalid consultation sections');
   else for(const s of SECTIONS){const a=sections[s];if(!exact(a,['status','notes'])||!STATUSES.includes(a.status)||!text(a.notes))errors.push('Invalid section: '+s);}
  }
+ if(version>=20){
+  if(!Array.isArray(p.approvals)||p.approvals.length>APPROVAL_LIMIT)errors.push('Invalid approval history (maximum '+APPROVAL_LIMIT+' approvals)');
+  else{
+   let previousRevision=0,previousRecordedAt='';
+   const approvalIds=new Set();
+   for(const a of p.approvals){
+    if(!exact(a,['id','approver','approvalDate','recordedBy','reference','recordedAt','snapshot','withdrawal'])||!uuid(a.id)||approvalIds.has(a.id)||!['approver','recordedBy','reference'].every(k=>text(a[k],k==='reference'?1000:200)&&a[k].trim())||!date(a.recordedAt)||a.recordedAt>p.updatedAt||a.recordedAt<previousRecordedAt||typeof a.approvalDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(a.approvalDate)||!date(a.approvalDate+'T00:00:00.000Z')||a.approvalDate>new Date(Date.parse(a.recordedAt)+86400000).toISOString().slice(0,10)){
+     errors.push('Invalid customer approval record');continue;
+    }
+    if(a.withdrawal!==null&&(!exact(a.withdrawal,['recordedBy','reason','recordedAt'])||!text(a.withdrawal.recordedBy,200)||!a.withdrawal.recordedBy.trim()||!text(a.withdrawal.reason,1000)||!a.withdrawal.reason.trim()||!date(a.withdrawal.recordedAt)||a.withdrawal.recordedAt<a.recordedAt||a.withdrawal.recordedAt>p.updatedAt)){
+     errors.push('Invalid approval withdrawal record');continue;
+    }
+    approvalIds.add(a.id);
+    const snapshot=a.snapshot;
+    if(!obj(snapshot)||snapshot.projectId!==p.projectId||snapshot.createdAt!==p.createdAt||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<=previousRevision||snapshot.revision>=p.revision||snapshot.updatedAt>a.recordedAt||validateVersion(snapshot,19).length){
+     errors.push('Invalid or mismatched approved project snapshot');continue;
+    }
+    previousRevision=snapshot.revision;previousRecordedAt=a.withdrawal?.recordedAt||a.recordedAt;
+   }
+  }
+ }
  if(!exact(p.configuration,COLLECTIONS)||!COLLECTIONS.every(k=>Array.isArray(p.configuration[k])&&p.configuration[k].length===0))errors.push('Configuration translation is not enabled; configuration collections must be empty');
  return errors;
 }
@@ -67,15 +94,24 @@ export function validateProject(p){return validateVersion(p,VERSION)}
 export function parseProject(raw){
  if(!text(raw,2097152)||new TextEncoder().encode(raw).length>2097152)throw Error('Project must be JSON, maximum 2 MiB');
  let p;try{p=JSON.parse(raw)}catch{throw Error('Invalid JSON')}
- if([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(p?.schemaVersion)){
+ if(!obj(p)||p.format!=='aatrox.pbx-project')throw Error('Invalid project envelope: select a JSON project exported from PBX Discovery, not a call flow or handover file.');
+ if(!Number.isInteger(p.schemaVersion)||p.schemaVersion<1)throw Error('Invalid project envelope: missing or invalid schema version.');
+ if(p.schemaVersion>VERSION)throw Error('This project was exported using a newer Discovery schema. Update PBX Discovery before importing.');
+ if([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].includes(p.schemaVersion)){
   const v=p.schemaVersion,oldErrors=validateVersion(p,v);if(oldErrors.length)throw Error(oldErrors.join('; '));
   const records=v===1?emptyRecords():p.requirements.records;
   if(v<3)records.departments=records.departments.map(d=>({...d,officeHours:blankHours()}));
   if(v<17)records.users=records.users.map(user=>({...user,mobile:''}));
   const customer=v>=13?{...p.requirements.customer,contactEmail:v>=17?p.requirements.customer.contactEmail||'':''}:{...p.requirements.customer,contactNumber:'',contactEmail:''};
-  p={...p,schemaVersion:VERSION,review:v>=16?p.review:{overrides:[]},requirements:{...p.requirements,customer,records,telephony:v===4?migrateTelephonyV4(p.requirements.telephony):v>=5?p.requirements.telephony:blankTelephony(),callFlows:v>=6?p.requirements.callFlows:blankFlows(),blf:v===18?migrateBLF(p.requirements.blf):blankBLF()}};
+  p={...p,schemaVersion:VERSION,approvals:[],review:v>=16?p.review:{overrides:[]},requirements:{...p.requirements,customer,records,telephony:v===4?migrateTelephonyV4(p.requirements.telephony):v>=5?p.requirements.telephony:blankTelephony(),callFlows:v>=6?p.requirements.callFlows:blankFlows(),blf:v===18?migrateBLF(p.requirements.blf):v>=19?p.requirements.blf:blankBLF()}};
  }
  const errors=validateProject(p);if(errors.length)throw Error(errors.join('; '));return p;
+}
+export function builderProject(p){
+ const {approvals,...candidate}=structuredClone(p);
+ candidate.schemaVersion=19;
+ const errors=validateVersion(candidate,19);if(errors.length)throw Error(errors.join('; '));
+ return candidate;
 }
 export function revise(p,now=new Date().toISOString()){
  const result={...p,revision:p.revision+1,updatedAt:now};const errors=validateProject(result);if(errors.length)throw Error(errors.join('; '));return result;

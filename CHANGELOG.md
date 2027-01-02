@@ -156,3 +156,45 @@ Both audience-specific handover previews retain their standalone HTML download a
 
 ## Preview 5.1.25
 Digital Receptionist settings: ten fixed menu keys, blank labels inactive, canvas-only routing, confirmation before clearing connected keys. Existing menu settings and schema retained.
+
+## Preview 5.1.35 — BLF template editor
+Responsive two-panel programmable-key editor with clear numbered tiles, key-type accents, assignment counts, model-specific pagination, and a separate settings panel. Corrects the legacy-body-only button styling for the React shell; retains the key types, assignment model and save validation. Keyboard focus follows selection and page changes. Imported templates shorter than their verified handset capacity expose empty trailing positions in the edit draft. Unverified layouts remain explicitly logical. No schema, call-flow editor, or deployment logic changes.
+
+## Preview 5.1.36 — regression and handover correctness
+- Restore independent physical Sites and logical Departments, including cross-site users/DIDs, department UI, workbook import and engineering review. Existing schema 19 department site fields remain in imported JSON as historical metadata; no implicit site inference or relocation. The existing workbook layout remains accepted; its old Department Site column is ignored, with a review warning. Ambiguous duplicate department names in a workbook are rejected instead of guessed.
+- Customer queue/ring-group membership is keyed by stable component identity, so distinct same-named groups without allocated extensions remain separate; shared objects appear once. Customer diagram captions no longer promise engineering-only route tables.
+- Add deterministic synthetic acceptance fixtures (10/50/300 users, 1/5/20 flows) covering persisted round trips, readiness, audience-specific outputs, invalid import, storage failure and blocker override/revocation. Report version consistently in UI, Worker, package and container.
+- No changes to porting-plan workflow, schema 19, deployment authorization or live PBX access. Builder import/translation is a separate outstanding milestone.
+
+## Preview 5.1.37 — customer handover redesign
+
+- Dedicated customer-only document: plain-English heading and review copy, collapsed opening hours and shared schedules, simplified staff and handset table, and readable call answering group cards.
+- Generate connected route diagrams from the documented routing graph rather than the engineering canvas coordinates. Separate business hours, after hours and holidays; combine equivalent break paths, or display distinct break routing separately. Long, shared or cyclic flows use linked route steps.
+- Keep project JSON and engineering report unchanged. Missing routes are labelled for confirmation rather than inferred, and customer output does not include extension allocations, internal notes, prompt scripts, carrier details or technical settings.
+
+
+## Preview 5.1.38 — call flow editor layout repair
+Restores the specialized flow editor selectors under the React Discovery document in both themes, including node geometry, ports, edge actions, palette, toolbar and dialogs. Call Flows now renders only its own list or workspace rather than a duplicate empty generic card. Project import reports incompatible exports, missing fields, unexpected fields and newer schemas more clearly. Existing strict validation and schema v19 are retained; no routing or deployment changes.
+
+
+## Preview 5.1.39 — accurate period-specific customer handovers
+Customer flow diagrams now prioritize the explicitly documented time-condition destination at every reachable component. A holiday, after-hours or break override no longer shares paths with the menu, no-answer or overflow routes of the normal answer path. End Call destinations render as “Call ends.” Regression tests change a saved holiday destination, serialize, reopen and generate the handover; they also verify direct menu/group overrides, chained paths and missing connections. No schema changes or live PBX writes.
+
+## Preview 5.1.40 — intelligent call-flow validation
+
+- Share the customer handover's period-specific traversal with engineering review. Flag unreachable configured time-condition destinations, blocks unreachable in all documented conditions, and possible cycles (including loops with no documented exit).
+- Missing business-hours, after-hours and holiday destinations on reachable Departments are blockers; missing break routing is a blocker only when a break is configured. Existing menu, member, prompt and overflow requirements retain their wording and override identities.
+- All component-specific findings link to the saved flow and select the affected block. Findings are recalculated from the current saved project; no stored validation state or schema changes. Possible loops are review items rather than automatic blockers, because returning to a menu or waiting for an answer may be intentional.
+- No changes to customer handover presentation or any live PBX configuration.
+
+
+## Preview 5.1.41 — customer approval and revision comparison
+
+- Record customer approval against the exact saved revision, with approval date, approver, recorded by and evidence reference. Preserve independent historical snapshots and non-destructive withdrawal. Require complete consultation and zero unresolved blockers.
+- Compare the current draft with any approved revision; distinguish customer-facing changes from all requirements changes, including technical and review data. Ignore canvas geometry and order-only changes to record collections.
+- Show approval state in Overview and Review & export, add approval details to the engineering handover, and provide a standalone print-ready customer change summary with explicit before/after values.
+- Full project schema 20 preserves approval history and migrates schema 1–19. Explicit Builder-compatible schema 19 downloads preserve the active approved revision or a labelled unapproved draft. No live PBX changes or deployment authorisation. Approval evidence is manually recorded, not electronically signed or tamper-proof.
+- Label the customer approval action and confirmation button “Customer Approved” without changing the approval checks or revision history.
+
+## Preview 5.1.42 — automatic completion and call flow diagnostics
+Section completion is derived from active requirements blockers and persisted on save; optional empty sections no longer require a manual confirmation. Accepted exceptions remain recorded, and approval snapshots are unchanged. Removed the manual status menus, squared sidebar navigation, and aligned the BLF assignment selector and phone number tabs with the Ant Design shell. The saved call flow list and working canvas now show current validation findings by component; selecting a finding opens and focuses the affected block, with red invalid controls and guidance for unresolved routing. No schema or deployment changes.

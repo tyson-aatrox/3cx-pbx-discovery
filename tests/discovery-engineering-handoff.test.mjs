@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProject,parseProject,WORKFLOW_SECTIONS,persistDraft,withFindingOverride,withoutFindingOverride} from '../public/project-model.js';
-import {engineeringReview,filterFindings} from '../public/engineering-handoff.js';
+import {engineeringReview,filterFindings,synchronizeSectionStatuses,draftFlowFindings} from '../public/engineering-handoff.js';
 import {blankRecord,upsertRecord} from '../public/discovery-records.js';
 import {blankDid,blankPort,putTelephony} from '../public/discovery-telephony.js';
-import {makeFlow,configurePrompt,putFlow} from '../public/discovery-flow-model.js';
+import {makeFlow,configurePrompt,putFlow,discoveryGraph} from '../public/discovery-flow-model.js';
 import {createDraftHistory} from '../public/live-flow-draft-model.js';
 import {readFileSync} from 'node:fs';
 function complete(){
@@ -14,7 +14,7 @@ function complete(){
 }
 test('Blank project is not ready for handoff even though the format is valid',()=>{
  const p=createProject(),r=engineeringReview(p);
- assert.equal(r.valid,true);assert.equal(r.ready,false);assert.equal(r.blockers,WORKFLOW_SECTIONS.length+2);
+ assert.equal(r.valid,true);assert.equal(r.ready,false);assert.equal(r.blockers,2);
  assert.equal(r.sections.length,WORKFLOW_SECTIONS.length);
  assert.equal(r.deploymentPermitted,false);assert.equal(r.offline.ready,false);assert.equal(r.live.ready,false);
 });
@@ -119,16 +119,32 @@ test('Each blocker can be accepted with a reason, restoring completion while pre
  const revoked=withoutFindingOverride(accepted,finding.id),after=engineeringReview(revoked);
  assert.equal(after.blockers,1);assert.equal(after.overrides,0);assert.equal(after.summary.complete,8);
 });
-test('Consultation status blockers cannot be manually overridden',()=>{
- const p=createProject(),finding=engineeringReview(p).findings.find(f=>f.subject==='Consultation status');
- assert.ok(finding);
- assert.throws(()=>withFindingOverride(p,finding,'Accepted by the project team.'));
+test('Required fields drive completion, not the manual status; saved metadata follows validation',()=>{
+ const p=createProject();assert.equal(engineeringReview(p).summary.complete,8);
+ p.requirements.customer.name='Test company';p.requirements.customer.reference='123';
+ assert.equal(engineeringReview(p).summary.complete,9);assert.equal(engineeringReview(p).ready,true);
+ assert.ok(!engineeringReview(p).findings.some(f=>f.subject==='Consultation status'));
+ const next=synchronizeSectionStatuses(p);assert.equal(next.requirements.sections.customer.status,'complete');
+ assert.equal(p.requirements.sections.customer.status,'not-started');assert.equal(synchronizeSectionStatuses(next),next);
+ const broken=structuredClone(next);broken.requirements.customer.reference='';
+ assert.equal(synchronizeSectionStatuses(broken).requirements.sections.customer.status,'awaiting-information');
+ assert.equal(engineeringReview(broken).blockers,1);
+});
+test('Draft flow findings identify the actual field and route and update before save',()=>{
+ const p=complete(),{records}=p.requirements,f=makeFlow(records,{name:'Greeting',kind:'prompts'});
+ const h=createDraftHistory({...f.doc,entryId:f.entryId}),graph=discoveryGraph(records);
+ let findings=draftFlowFindings(f,h.doc,graph);
+ assert.ok(findings.some(x=>x.nodeId===f.entryId&&x.field==='prompt'));
+ assert.ok(findings.some(x=>x.nodeId===f.entryId&&x.route==='After prompt'));
+ h.importDocument(configurePrompt(h.doc,f.entryId,{name:'Greeting',script:'Hello.',audioReference:''}));
+ const end=h.add('hangup',300,200);h.connect(f.entryId,end,'After prompt');
+ findings=draftFlowFindings(f,h.doc,graph);assert.equal(findings.filter(x=>x.severity==='blocker').length,0);
+ h.undo();assert.ok(draftFlowFindings(f,h.doc,graph).some(x=>x.route==='After prompt'));
 });
 test('Section completion gates and finding override controls are wired into the Discovery UI',()=>{
  const js=readFileSync(new URL('../public/discovery.js',import.meta.url),'utf8');
- assert.match(js,/function canCompleteSection\(key,value\)/);
- assert.match(js,/if\(!canCompleteSection\(key,value\)\)/);
- assert.match(js,/if\(!canCompleteSection\(page,value\)\)/);
+ assert.match(js,/synchronizeSectionStatuses\(pruneInactiveOverrides\(candidate\)\)/);
+ assert.doesNotMatch(js,/function canCompleteSection/);
  assert.match(js,/function openFindingOverride\(finding\)/);
  assert.match(js,/function revokeFindingOverride\(finding\)/);
  assert.match(js,/Reason for accepting this exception/);

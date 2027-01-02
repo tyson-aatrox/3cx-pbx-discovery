@@ -1,8 +1,9 @@
 import {compatibility} from './discovery-blf.js';
 // Derived review only. This does not translate or authorise deployment.
-import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=4.14.0';
-import {userName,effectiveSite} from './discovery-records.js?v=2.3.0';
-import {PALETTE_KINDS,refreshReferences,discoveryGraph} from './discovery-flow-model.js?v=4.9.0';
+import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=5.1.42';
+import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
+import {PALETTE_KINDS,refreshReferences,discoveryGraph,flowRequirementFindings} from './discovery-flow-model.js?v=5.1.42';
+import {analyzeFlow} from './discovery-flow-analysis.js?v=5.1.42';
 export function engineeringReview(project){
  const base=handoffReport(project),findings=[];
  const add=(severity,section,subject,message,entityType='',entityId='')=>findings.push({severity,section,subject,message,...(entityType?{entityType,entityId}:{})});
@@ -14,13 +15,13 @@ export function engineeringReview(project){
   });
   const active=reviewed.filter(f=>f.severity==='blocker'&&!f.overridden);
   const accepted=reviewed.filter(f=>f.severity==='blocker'&&f.overridden);
-  const complete=WORKFLOW_SECTIONS.filter(key=>project.requirements?.sections?.[key]?.status==='complete'&&!active.some(f=>f.section===key)).length;
+  const complete=base.valid?WORKFLOW_SECTIONS.filter(key=>!active.some(f=>f.section===key)).length:0;
   const reviewedSections=sections.map(row=>{
    const group=reviewed.filter(f=>f.section===row.key);
    const blockers=group.filter(f=>f.severity==='blocker'&&!f.overridden).length;
    const overrides=group.filter(f=>f.severity==='blocker'&&f.overridden).length;
    const reviewItems=group.filter(f=>f.severity==='review').length;
-   return {...row,status:row.status==='complete'&&blockers?'awaiting-information':row.status,blockers,overrides,reviewItems};
+   return {...row,status:blockers?'awaiting-information':'complete',blockers,overrides,reviewItems};
   });
   return {valid:base.valid,ready:base.valid&&active.length===0,blockers:active.length,overrides:accepted.length,totalBlockers:active.length+accepted.length,reviewItems:reviewed.filter(f=>f.severity==='review').length,findings:reviewed,summary:{...summary,complete},sections:reviewedSections,offline:base.offline,live:base.live,deploymentPermitted:false};
  };
@@ -29,12 +30,10 @@ export function engineeringReview(project){
  const {dids,ports}=telephony;
  const complete=WORKFLOW_SECTIONS.filter(k=>sections[k].status==='complete').length;
  const summary={complete,totalSections:WORKFLOW_SECTIONS.length,sites:records.sites.length,departments:records.departments.length,users:records.users.length,handsets:records.handsets.reduce((n,h)=>n+h.quantity,0),dids:dids.length,ports:ports.length,flows:callFlows.length,blocks:callFlows.reduce((n,f)=>n+f.doc.nodes.length,0)};
- for(const key of WORKFLOW_SECTIONS)if(sections[key].status!=='complete')add('blocker',key,'Consultation status','Section has not been marked Complete. Confirm requirements or that the section is not applicable.');
  for(const [key,label] of [['name','Company Name'],['reference','Project Ticket #']])if(!customer[key].trim())add('blocker','customer',label,'Not provided.');
  for(const [key,label] of [['contact','Site Contact Name'],['contactNumber','Site Contact Number']])if(!customer[key].trim())add('review','customer',label,'Confirm the site contact before cutover.');
  for(const s of records.sites)if(!s.address.trim())add('review','sites',s.name,'Site address not documented.');
  for(const d of records.departments){
-  if(!d.siteId&&records.sites.length>1)add('review','departments',d.name,'Confirm site assignment.');
   if(!d.officeHours.timezone)add('review','departments',d.name,'Confirm the intended time zone or inherited PBX time zone.');
   if(Object.values(d.officeHours.days).some(day=>day.status==='unknown'))add('blocker','departments',d.name,'Office hours are not confirmed for every day.');
  }
@@ -68,21 +67,41 @@ export function engineeringReview(project){
   if(p.method==='unknown')add('review','numbers',p.name,'Confirm porting method.','port',p.id);
   if(!p.preferredDate)add('review','numbers',p.name,'Confirm preferred port date.','port',p.id);
  }
- for(const issue of base.issues)add('blocker','callFlows','Call flow requirements',issue);
- const graph=discoveryGraph(records);
- for(const f of callFlows){
-  const doc=refreshReferences(f.doc,graph),nodes=doc.nodes;
-  const reached=new Set(),pending=f.entryId?[f.entryId]:[];
-  while(pending.length){const id=pending.pop();if(reached.has(id))continue;reached.add(id);for(const e of doc.edges)if(e.from===id)pending.push(e.to);}
-  for(const n of nodes){
-   const subject=f.name+' · '+n.label;
-   if(f.entryId&&!reached.has(n.id))add('review','callFlows',subject,'Block is not reachable from this flow’s entry point. Confirm intended use.');
-   if(!n.imported&&['ivrs','ringGroups','pagingGroups','queues'].includes(n.kind)&&!n.number)add('review','callFlows',subject,'Allocate an extension during engineering.');
-   if(!PALETTE_KINDS.includes(n.kind))add('review','callFlows',subject,'Legacy component requires explicit deployment mapping.');
-  }
- }
+ findings.push(...callFlowFindings(callFlows,discoveryGraph(records)));
  if(sections.actions.notes.trim())add('review','actions','Outstanding actions','Review the documented actions and confirm ownership before deployment.');
  return result(summary,WORKFLOW_SECTIONS.map(key=>({key,status:sections[key].status,blockers:findings.filter(f=>f.section===key&&f.severity==='blocker').length,reviewItems:findings.filter(f=>f.section===key&&f.severity==='review').length})));
+}
+// Use exactly the same findings for the saved report and the editable draft.
+export function callFlowFindings(callFlows,graph){
+ const findings=[];
+ for(const issue of flowRequirementFindings(callFlows))findings.push({severity:'blocker',section:'callFlows',subject:'Call flow requirements',message:issue.message,entityType:'flow',entityId:issue.flowId,nodeId:issue.nodeId,field:issue.field,route:issue.route});
+
+ for(const f of callFlows){
+  const doc=refreshReferences(f.doc,graph),nodes=doc.nodes;
+  findings.push(...analyzeFlow(f,doc,graph));
+  for(const n of nodes){
+   const subject=f.name+' · '+n.label;
+   if(!n.imported&&['ivrs','ringGroups','pagingGroups','queues'].includes(n.kind)&&!n.number)findings.push({severity:'review',section:'callFlows',subject,message:'Allocate an extension during engineering.',entityType:'flow',entityId:f.id,nodeId:n.id});
+   if(!PALETTE_KINDS.includes(n.kind))findings.push({severity:'review',section:'callFlows',subject,message:'Legacy component requires explicit deployment mapping.',entityType:'flow',entityId:f.id,nodeId:n.id});
+  }
+ }
+ return findings;
+}
+export function draftFlowFindings(flow,doc,graph,overrides=[]){
+ const accepted=new Set(overrides.map(o=>o.findingId));
+ return callFlowFindings([{...flow,entryId:doc.entryId,doc}],graph)
+  .map(f=>({...f,id:findingKey(f),overridden:accepted.has(findingKey(f))}));
+}
+// Persist derived status in the existing schema for downstream Builder intake.
+export function synchronizeSectionStatuses(project){
+ const report=engineeringReview(project);
+ if(!report.valid)return project;
+ const sections={...project.requirements.sections};
+ let changed=false;
+ for(const row of report.sections)if(sections[row.key].status!==row.status){
+  sections[row.key]={...sections[row.key],status:row.status};changed=true;
+ }
+ return changed?{...project,requirements:{...project.requirements,sections}}:project;
 }
 export function filterFindings(findings,{severity='all',section='all',search='',page=1,pageSize=15}={}){
  const q=search.trim().toLowerCase();

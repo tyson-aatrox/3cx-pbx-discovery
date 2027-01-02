@@ -1,4 +1,4 @@
-import {blankDid,blankPort,putTelephony,removeTelephony,addNumbers,bulkEditDids as applyBulkEditDids,expandNumberRange,parseNumberList,numberKey,PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.2.0';
+import {blankDid,blankPort,putTelephony,removeTelephony,addNumbers,bulkEditDids as applyBulkEditDids,expandNumberRange,parseNumberList,numberKey,PORT_TYPE_LABELS} from './discovery-telephony.js?v=3.3.0';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const requirementLabels={unknown:'Not specified',port:'Port',retain:'Retain',new:'New number'};
 const methodLabels={unknown:'Not specified',together:'All together',staged:'Staged migration'};
@@ -6,13 +6,14 @@ const views={dids:{query:'',page:0,filter:''},ports:{query:'',page:0}};
 let active='dids';
 const selectedDids=new Set();
 export function resetTelephonyViews(){active='dids';selectedDids.clear();for(const v of Object.values(views)){v.query='';v.page=0}views.dids.filter=''}
+export function selectTelephonyView(view){if(Object.hasOwn(views,view))active=view}
 function button(label,fn,cls='d-button'){const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b}
 function iconButton(label,path,fn,cls=''){const b=button('',fn,'d-record-icon '+cls);b.setAttribute('aria-label',label);b.title=label;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.append(svg);return b}
 const pencil='m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',trash='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7';
 function field(label,control,wide=false){const w=el('label',undefined,'d-field'+(wide?' d-full-field':''));w.append(el('span',label),control);return w}
 function input(value='',max=200,type='text'){const i=el('input');i.type=type;i.value=value;i.maxLength=max;return i}
 function select(options,value=''){const s=el('select');for(const [key,label] of Object.entries(options)){const o=el('option',label);o.value=key;s.append(o)}s.value=value;return s}
-function refSelect(records,type,value=''){const options={'':'Not specified'};for(const r of records[type])options[r.id]=r.name+(type==='departments'&&r.siteId?' · '+(records.sites.find(s=>s.id===r.siteId)?.name||''):'');return select(options,value)}
+function refSelect(records,type,value=''){const options={'':'Not specified'};for(const r of records[type])options[r.id]=r.name;return select(options,value)}
 function info(label,help){const d=el('details',undefined,'d-info'),s=el('summary','i');s.setAttribute('aria-label',label);d.append(s,el('p',help));return d}
 function checkbox(label,value){const l=el('label',undefined,'d-tel-check'),i=el('input');i.type='checkbox';i.checked=value;l.append(i,document.createTextNode(label));return [l,i]}
 function dialog(title,build,apply){
@@ -34,7 +35,7 @@ function didFields(parent,records,draft,batch=false){
  return ()=>Object.fromEntries(Object.entries(controls).map(([k,i])=>[k,i.type==='checkbox'?i.checked:i.value.trim()]));
 }
 function editDid(t,records,row,commit){
- dialog(row?'Edit number':'Add number',f=>{const draft=row?structuredClone(row):blankDid();const read=didFields(f,records,draft);return ()=>{const next={...draft,...read()};if(next.departmentId!==draft.departmentId&&next.siteId){const site=records.departments.find(d=>d.id===next.departmentId)?.siteId;if(site&&site!==next.siteId)next.siteId=site}return next}},v=>commit(putTelephony(t,records,'dids',v)));
+ dialog(row?'Edit number':'Add number',f=>{const draft=row?structuredClone(row):blankDid();const read=didFields(f,records,draft);return ()=>({...draft,...read()})},v=>commit(putTelephony(t,records,'dids',v)));
 }
 function batchDids(t,records,mode,commit){
  dialog(mode==='range'?'Add number range':'Import numbers',f=>{
@@ -55,7 +56,7 @@ function batchDids(t,records,mode,commit){
 }
 function bulkEditDids(t,records,ids,commit){
  dialog('Bulk edit '+ids.length+' phone numbers',f=>{
-  const grid=el('div',undefined,'d-editor-grid'),department=select({'__unchanged':'No change','':'Unassigned',...Object.fromEntries(records.departments.map(d=>[d.id,d.name+(d.siteId?' · '+(records.sites.find(s=>s.id===d.siteId)?.name||''):'')]))},'__unchanged');
+  const grid=el('div',undefined,'d-editor-grid'),department=select({'__unchanged':'No change','':'Unassigned',...Object.fromEntries(records.departments.map(d=>[d.id,d.name]))},'__unchanged');
   const requirement=select({'__unchanged':'No change',...requirementLabels},'__unchanged');
   grid.append(field('Department',department),field('Requirement',requirement));f.append(grid);
   const portWrap=el('div',undefined,'d-bulk-port-field'),portOptions={'':'Leave unassigned'};
@@ -98,9 +99,9 @@ function editPort(t,records,row,commit){
 export function renderTelephony(container,t,records,commit,notify,review={}){
  const root=el('section',undefined,'d-telephony'),tabs=el('div',undefined,'d-tel-tabs'),content=el('div');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Phone number management');
  function render(){
-  tabs.replaceChildren();content.replaceChildren();
+  tabs.replaceChildren();content.replaceChildren();content.id='discovery-telephone-panel';content.setAttribute('role','tabpanel');content.setAttribute('aria-label',active==='dids'?'DID management':'Porting requirements');
   for(const [type,label] of [['dids','DID management'],['ports','Porting requirements']]){
-   const b=button(label,()=>{active=type;render()},'d-tel-tab');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(type===active));tabs.append(b);
+   const b=button(label,()=>{active=type;render()},'d-tel-tab');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(type===active));b.tabIndex=type===active?0:-1;b.setAttribute('aria-controls','discovery-telephone-panel');tabs.append(b);
   }
   const type=active,v=views[type],isDid=type==='dids',shell=el('section',undefined,'d-records'),toolbar=el('div',undefined,'d-record-toolbar'),search=input(v.query,200,'search');
   search.placeholder=isDid?'Search numbers':'Search ports';search.setAttribute('aria-label',search.placeholder);
@@ -190,5 +191,6 @@ export function renderTelephony(container,t,records,commit,notify,review={}){
   const total=t.dids.filter(d=>d.requirement==='port').length,assigned=t.ports.reduce((sum,g)=>sum+g.didIds.length,0);
   if(!isDid)content.append(el('p',assigned+' of '+total+' numbers marked Port assigned to ports.','d-tel-summary'));
  }
+ tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();active=e.key==='Home'?'dids':e.key==='End'?'ports':active==='dids'?'ports':'dids';render();tabs.querySelector('[aria-selected=true]')?.focus()});
  root.append(tabs,content);container.append(root);render();
 }

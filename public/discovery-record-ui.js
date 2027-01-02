@@ -1,11 +1,11 @@
 import {hoursEditor} from './discovery-hours-ui.js?v=2.3.1';
 import {hoursSummary} from './discovery-hours.js?v=2.3.0';
-import {RECORD_TYPES,RECORD_FIELDS,blankRecord,upsertRecord,deleteRecord,bulkUsers,bulkDeleteUsers,copySitesToDepartments,userName,addHandsets,updateUsers,importUsersCsv} from './discovery-records.js?v=2.5.0';
+import {RECORD_TYPES,RECORD_FIELDS,blankRecord,upsertRecord,deleteRecord,bulkUsers,bulkDeleteUsers,userName,addHandsets,updateUsers,importUsersCsv} from './discovery-records.js?v=2.6.0';
 import {supportedHandsets} from './handset-model.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const labels={officeHours:'Office hours',name:'Name',address:'Address',contact:'Site contact',notes:'Notes',siteId:'Site',departmentId:'Department',firstName:'First name',lastName:'Last name',email:'Email',mobile:'Mobile',extension:'Preferred extension',make:'Make',model:'Model',quantity:'Quantity',userId:'Assigned user'};
 const singular={sites:'site',departments:'department',users:'user',handsets:'handset'};
-const columns={sites:['name','address','contact'],departments:['name','siteId','officeHours'],users:['extension','firstName','lastName','email','mobile','siteId','departmentId'],handsets:['make','model','quantity','userId']};
+const columns={sites:['name','address','contact'],departments:['name','officeHours'],users:['extension','firstName','lastName','email','mobile','siteId','departmentId'],handsets:['make','model','quantity','userId']};
 const refs={siteId:'sites',departmentId:'departments',userId:'users'};
 const nameOf=(type,r)=>type==='users'?userName(r):r.name;
 const viewState=Object.fromEntries(RECORD_TYPES.map(k=>[k,{query:'',page:0}]));
@@ -14,7 +14,7 @@ function button(label,fn,cls='d-button'){const b=el('button',label,cls);b.type='
 function actionIcon(label,path,fn,cls=''){const b=button('',fn,'d-record-icon '+cls);b.setAttribute('aria-label',label);b.title=label;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.append(svg);return b}
 function valueOf(records,row,key){if(key==='officeHours')return hoursSummary(row.officeHours);const type=refs[key];if(type){const r=records[type].find(v=>v.id===row[key]);return r?nameOf(type,r):'Unassigned'}return String(row[key]??'')}
 function wrap(label,control){const w=el('label',undefined,'d-field');w.append(el('span',label),control);return w}
-function selectRef(records,key,value){const s=el('select');const empty=el('option','Not specified');empty.value='';s.append(empty);for(const row of records[refs[key]]){const label=refs[key]==='users'?userName(row)+(row.extension?' ('+row.extension+')':''):refs[key]==='departments'?row.name+(row.siteId?' · '+(records.sites.find(s=>s.id===row.siteId)?.name||''):''):row.name;const o=el('option',label);o.value=row.id;s.append(o)}s.value=value;return s}
+function selectRef(records,key,value){const s=el('select');const empty=el('option','Not specified');empty.value='';s.append(empty);for(const row of records[refs[key]]){const label=refs[key]==='users'?userName(row)+(row.extension?' ('+row.extension+')':''):row.name;const o=el('option',label);o.value=row.id;s.append(o)}s.value=value;return s}
 function openDialog(title,build,apply){
  const dialog=el('dialog',undefined,'d-record-dialog'),form=el('form'),heading=el('h2',title),error=el('p','','d-error'),actions=el('div',undefined,'d-dialog-actions');
  error.setAttribute('role','alert');form.append(heading);const get=build(form);const submit=el('button','Save','d-primary');submit.type='submit';actions.append(button('Cancel',()=>dialog.close()),submit);form.append(error,actions);dialog.append(form);document.body.append(dialog);
@@ -68,7 +68,7 @@ function edit(records,type,row,commit){
   let readHours=null,handsetFields=null;
   if(type==='handsets')handsetFields=handsetMakeModel(grid,draft);
   for(const key of RECORD_FIELDS[type]){
-   if(type==='departments'&&key==='notes')continue;
+   if(type==='departments'&&(key==='notes'||key==='siteId'))continue;
    if(type==='handsets'&&(key==='make'||key==='model'||key==='siteId'))continue;
    if(key==='officeHours'){readHours=hoursEditor(grid,draft.officeHours);continue}
    if(type==='handsets'&&key==='quantity'&&(!row||row.quantity===1))continue;
@@ -129,9 +129,7 @@ export function renderRecords(container,records,type,commit,notify){
  toolbar.append(search);
  if(type==='users'){toolbar.append(button('Import CSV',()=>csvImport(records,commit)),button('Paste Excel rows',()=>bulk(records,commit)),button('Add 5 users',()=>addUsers(records,5,commit)),button('Add user',()=>addUsers(records,1,commit),'d-primary'))}
  else if(type==='handsets'){toolbar.append(button('Add 5 handsets',()=>addFiveHandsets(records,commit)),button('Add handset',()=>edit(records,type,null,commit),'d-primary'))}
- else if(type==='departments'){
-  toolbar.append(button('Copy from Sites',()=>{try{if(!records.sites.length){notify('Add a site before copying from Sites.');return}const result=copySitesToDepartments(records);if(!result.created){notify('Every site already has a corresponding department.');return}if(!confirm('Copy '+result.created+' site'+(result.created===1?'':'s')+' into departments? Existing site-linked departments will be left unchanged.'))return;commit(result.records);notify(result.created+' departments copied from Sites.')}catch(e){notify('Copy from Sites failed: '+e.message,true)}}),button('Add department',()=>edit(records,type,null,commit),'d-primary'))
- }else toolbar.append(button('Add '+singular[type],()=>edit(records,type,null,commit),'d-primary'));
+ else toolbar.append(button('Add '+singular[type],()=>edit(records,type,null,commit),'d-primary'));
  shell.append(toolbar);
  const tableArea=el('div',undefined,'d-record-table-wrap');const pager=el('div',undefined,'d-record-pager');shell.append(tableArea,pager);
  function draw(){

@@ -441,3 +441,38 @@ html[data-pbx-theme=dark] .d-findings-override-list{background:var(--discovery-s
  .d-tel-finding{grid-template-columns:auto minmax(0,1fr)}
  .d-tel-finding-action{grid-column:2;justify-self:start}
 }
+
+/* Keep component navigation and accepted exceptions together in the action column. */
+.d-review-content .d-findings-actions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px}
+@media(max-width:850px){
+ .d-review-content .d-findings-actions{grid-column:2;grid-row:1}
+}
+
+/* Customer approval and immutable baseline comparison. */
+.d-approval-overview,.d-approval-panel{background:var(--discovery-surface);border:1px solid var(--discovery-line);border-radius:9px;padding:14px 16px;color:var(--discovery-text);margin:0 0 14px}
+.d-approval-overview,.d-approval-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.d-approval-overview>div,.d-approval-title,.d-approval-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.d-approval-title h2{margin:0;font-size:16px}
+.d-approval-link{color:var(--discovery-text);font-weight:600}
+.d-approval-status,.d-approval-change-type{display:inline-block;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:600;line-height:1.5}
+.d-approval-status[data-state=pending]{background:#e8edf4;color:#42546a}
+.d-approval-status[data-state=approved],.d-approval-change-type[data-type=Added]{background:#e1f5e9;color:#087540}
+.d-approval-status[data-state=changed],.d-approval-change-type[data-type=Changed]{background:#fff0de;color:#9b530a}
+.d-approval-status[data-state=withdrawn],.d-approval-change-type[data-type=Removed]{background:#fde9e9;color:#ac232b}
+.d-approval-panel p,.d-approval-dialog p{margin:9px 0;line-height:1.5;overflow-wrap:anywhere}
+.d-approval-muted{color:var(--discovery-muted);font-size:12px}
+.d-approval-warning{color:var(--discovery-text);border-left:3px solid #ed7836;padding:7px 10px;background:var(--discovery-surface);border-radius:4px}
+.d-approval-history{max-width:520px;margin:14px 0}
+.d-approval-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 14px;margin:12px 0}
+.d-approval-meta div{min-width:0}.d-approval-meta dt{font-size:12px;color:var(--discovery-muted)}.d-approval-meta dd{font-size:13px;font-weight:550;margin:4px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.d-approval-actions button:disabled{opacity:.55;cursor:not-allowed}
+.d-approval-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.d-approval-metrics>div{border:1px solid var(--discovery-line);border-radius:7px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.d-approval-metrics strong{font-size:24px;color:var(--discovery-text);font-weight:650}.d-approval-metrics span{font-size:12px;color:var(--discovery-muted)}
+.d-approval-diff{border-top:1px solid var(--discovery-line);padding-top:12px}.d-approval-diff summary{cursor:pointer;font-size:13px;font-weight:600}.d-approval-diff .d-approval-actions{margin:12px 0}.d-approval-diff input{min-width:160px}
+.d-approval-change{border:1px solid var(--discovery-line);border-radius:7px;padding:10px;margin-top:8px}
+.d-approval-change-title{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;overflow-wrap:anywhere}
+.d-approval-change-values{display:grid;grid-template-columns:minmax(90px,1fr) repeat(2,minmax(0,2fr));gap:8px;border-top:1px solid var(--discovery-line);padding-top:8px;margin-top:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.d-approval-before:before,.d-approval-after:before{display:block;color:var(--discovery-muted);font-size:11px;font-weight:600;margin-bottom:3px}.d-approval-before:before{content:'Approved'}.d-approval-after:before{content:'Proposed'}
+.d-approval-dialog{width:min(560px,calc(100vw - 32px));max-height:90dvh;overflow:auto}.d-approval-confirm{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin:14px 0}.d-approval-confirm input{width:16px;height:16px;margin:2px 0;flex:none}
+@media(max-width:600px){.d-approval-header{align-items:flex-start}.d-approval-change-values{grid-template-columns:repeat(2,minmax(0,1fr))}.d-approval-change-values>strong{grid-column:1/-1}.d-approval-actions button{white-space:normal}}

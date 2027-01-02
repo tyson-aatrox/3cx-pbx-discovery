@@ -15,11 +15,11 @@ function fixture(){
 }
 test('new projects and migrated v17 projects have no BLF assignments, retain mobile and email',()=>{
  const {p}=fixture();assert.deepEqual(p.requirements.blf,blankBLF());
- p.schemaVersion=17;delete p.requirements.blf;p.requirements.customer.contactEmail='test@example.invalid';p.requirements.records.users[0].mobile='0400000000';
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,19);assert.deepEqual(q.requirements.blf,blankBLF());assert.equal(q.requirements.customer.contactEmail,p.requirements.customer.contactEmail);assert.deepEqual(q.requirements.records,p.requirements.records);
+ p.schemaVersion=17;delete p.approvals;delete p.requirements.blf;p.requirements.customer.contactEmail='test@example.invalid';p.requirements.records.users[0].mobile='0400000000';
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,20);assert.deepEqual(q.requirements.blf,blankBLF());assert.equal(q.requirements.customer.contactEmail,p.requirements.customer.contactEmail);assert.deepEqual(q.requirements.records,p.requirements.records);
 });
 test('schema v18 legacy BLF keys migrate to explicit 3CX fields without losing settings',()=>{
- const {p,u,v,t}=fixture();p.schemaVersion=18;
+ const {p,u,v,t}=fixture();p.schemaVersion=18;delete p.approvals;
  t.keys=[
   {type:'None',label:'',target:''},
   {type:'Line',label:'Line 1',target:''},
@@ -32,7 +32,7 @@ test('schema v18 legacy BLF keys migrate to explicit 3CX fields without losing s
   {type:'Change Status',label:'Away',target:'Away'}
  ];
  p.requirements.blf.templates=[t];p.requirements.blf=assignBLF(p.requirements.blf,u.id,t.id);
- const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,19);
+ const q=parseProject(JSON.stringify(p));assert.equal(q.schemaVersion,20);
  assert.deepEqual(q.requirements.blf.templates[0].keys.slice(0,9),[
   {type:'None'},{type:'Line'},{type:'BLF',userId:v.id},{type:'Speed Dial',userId:v.id},
   {type:'Custom Speed Dial',number:'+61855550100',firstName:'Sam Jones',lastName:''},
@@ -111,16 +111,25 @@ test('BLF editor preview follows the selected handset and only exposes type-spec
  assert.match(ui,/setAttribute\('aria-label','Key '/);
 });
 
-test('BLF editor uses flat, consistent buttons and compact responsive field groups',()=>{
- const css=readFileSync(new URL('../public/discovery.css',import.meta.url),'utf8');
- const blfCss=css.slice(css.indexOf('/* Preview 5.1.32'));
- assert.match(blfCss,/\.d-blf-dialog button\s*\{[^}]*appearance:none[^}]*box-shadow:none!important/s);
- assert.match(blfCss,/\.d-blf-page\s*\{[^}]*border-radius:5px/s);
- assert.match(blfCss,/\.d-blf-key-config\s*\{[^}]*grid-template-columns:minmax\(130px,\.65fr\)/s);
- assert.match(blfCss,/\.d-blf-key-config-three\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/s);
- assert.match(blfCss,/\.d-blf-dialog\s*\{[^}]*max-height:min\(88vh,780px\)/s);
+test('BLF editor styles target the React shell dialog and provide responsive key and settings panels',()=>{
+ const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+ assert.match(css,/html\[data-pbx-theme\] dialog\.d-blf-dialog button\s*\{[^}]*appearance:none!important[^}]*box-shadow:none!important/s);
+ assert.match(css,/\.d-blf-editor-panels\s*\{[^}]*grid-template-columns:minmax\(0,1\.5fr\) minmax\(0,1fr\)/s);
+ assert.match(css,/html\[data-pbx-theme\] dialog\.d-blf-dialog \.d-blf-key\s*\{[^}]*display:grid[^}]*min-height:60px/s);
+ assert.match(css,/\.d-blf-key\.selected\s*\{[^}]*border-color:var\(--aatrox-orange\)/s);
+ assert.match(css,/@media \(max-width:760px\) \{ \.d-blf-editor-panels \{ grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/\.d-blf-key-config-three\s*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/s);
 });
-
+test('BLF key selection, page navigation and configuration preserve keyboard focus and identify assignments',()=>{
+ const ui=readFileSync(new URL('../public/discovery-blf-ui.js',import.meta.url),'utf8');
+ assert.match(ui,/setAttribute\('aria-pressed',String\(i===selected\)\)/);
+ assert.match(ui,/b\.dataset\.keyType=k\.type/);
+ assert.match(ui,/t\.keys\.filter\(k=>k\.type!=='None'\)\.length\+' \/ '\+slots\+' assigned'/);
+ assert.match(ui,/while\(capacity&&t\.keys\.length<capacity\)t\.keys\.push\(emptyKey\(\)\)/);
+ assert.match(ui,/d\.querySelector\(focus\)\?\.focus\(\{preventScroll:true\}\)/);
+ assert.match(ui,/draw\('\.d-blf-type-field select'\)/);
+ assert.match(ui,/draw\('\.d-blf-page\.active'\)/);
+});
 test('removing a physical handset key shifts later keys forward and preserves all 40 positions',()=>{
  const {u,v}=fixture(),t=blankTemplate('Reception','Yealink','T73W');
  t.keys[0]={type:'BLF',userId:v.id};
