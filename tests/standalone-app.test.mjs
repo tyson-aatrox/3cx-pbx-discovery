@@ -14,8 +14,8 @@ const docker=readFileSync(new URL('../Dockerfile',import.meta.url),'utf8');
 test('React entry points use the built CSS and JS, and deploy workflows build assets',()=>{
  for(const file of ['index.html','discovery.html']){
   const entry=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
-  assert.ok(entry.includes('href="assets/discovery-react.css?v=5.1.43"'));
-  assert.ok(entry.includes('src="assets/discovery-react.js?v=5.1.43"'));
+  assert.ok(entry.includes('href="assets/discovery-react.css?v=5.1.44"'));
+  assert.ok(entry.includes('src="assets/discovery-react.js?v=5.1.44"'));
  }
  assert.ok(vite.includes('assets/discovery-react.css'));
  assert.ok(server.includes('pathname === "/" ? "index.html"'));
@@ -25,10 +25,10 @@ test('React entry points use the built CSS and JS, and deploy workflows build as
 });
 
 test('Standalone Discovery opens directly and does not link back to PBX Builder operating modes',()=>{
- assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.43</title>'));
+ assert.ok(html.includes('<title>PBX Discovery | Preview 5.1.44</title>'));
  assert.ok(shell.includes('PBX DISCOVERY'));
  assert.ok(!html.includes('Operating modes'));
- assert.ok(shell.includes('/discovery.js?v=5.1.43'));
+ assert.ok(shell.includes('/discovery.js?v=5.1.44'));
 });
 
 test('AWS preview server exposes only health and static GET/HEAD handling, with no PBX write endpoints',()=>{

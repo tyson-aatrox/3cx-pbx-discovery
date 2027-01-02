@@ -1,9 +1,9 @@
 import {compatibility} from './discovery-blf.js';
 // Derived review only. This does not translate or authorise deployment.
-import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=5.1.43';
+import {handoffReport,WORKFLOW_SECTIONS,findingKey} from './project-model.js?v=5.1.44';
 import {userName,effectiveSite} from './discovery-records.js?v=2.6.0';
-import {PALETTE_KINDS,refreshReferences,discoveryGraph,flowRequirementFindings} from './discovery-flow-model.js?v=5.1.43';
-import {analyzeFlow} from './discovery-flow-analysis.js?v=5.1.43';
+import {PALETTE_KINDS,refreshReferences,discoveryGraph,flowRequirementFindings} from './discovery-flow-model.js?v=5.1.44';
+import {analyzeFlow} from './discovery-flow-analysis.js?v=5.1.44';
 export function engineeringReview(project){
  const base=handoffReport(project),findings=[];
  const add=(severity,section,subject,message,entityType='',entityId='')=>findings.push({severity,section,subject,message,...(entityType?{entityType,entityId}:{})});
@@ -39,7 +39,6 @@ export function engineeringReview(project){
  }
  for(const u of records.users){
   const name=userName(u);
-  if(!u.extension)add('review','users',name,'Allocate an extension during engineering.');
   if(!u.email.trim())add('review','users',name,'Confirm whether an email address is required.');
   if(!u.departmentId)add('review','users',name,'Confirm department assignment.');
   if(!effectiveSite(records,u)&&records.sites.length>1)add('review','users',name,'Confirm site assignment.');
@@ -81,7 +80,6 @@ export function callFlowFindings(callFlows,graph){
   findings.push(...analyzeFlow(f,doc,graph));
   for(const n of nodes){
    const subject=f.name+' · '+n.label;
-   if(!n.imported&&['ivrs','ringGroups','pagingGroups','queues'].includes(n.kind)&&!n.number)findings.push({severity:'review',section:'callFlows',subject,message:'Allocate an extension during engineering.',entityType:'flow',entityId:f.id,nodeId:n.id});
    if(!PALETTE_KINDS.includes(n.kind))findings.push({severity:'review',section:'callFlows',subject,message:'Legacy component requires explicit deployment mapping.',entityType:'flow',entityId:f.id,nodeId:n.id});
   }
  }

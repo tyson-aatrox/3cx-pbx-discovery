@@ -16,6 +16,6 @@
     "enabled": true
   },
   "vars": {
-    "APP_VERSION": "5.1.43"
+    "APP_VERSION": "5.1.44"
   }
 }

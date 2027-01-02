@@ -205,3 +205,7 @@ Section completion is derived from active requirements blockers and persisted on
 - Show default destinations in component summaries and connection choices. Replace the conflicting IVR repeat checkbox with a read-only fallback summary; preserve the legacy boolean in project JSON for compatibility. Existing timeout lengths are unchanged.
 - Use effective routing for customer diagrams, change comparisons and engineering routing tables. Keep the engineering canvas diagram explicit-only with a labelled defaults table. Default repeat-prompt is an expected action, not a routing cycle. Fix clipped findings badges on the canvas.
 - No project schema migration, approval snapshot rewrite or live PBX writes. Builder-side deployment translation is unchanged.
+
+## Preview 5.1.44 — restrained call flow findings
+- Replace persistent double red outlines and floating finding labels with a single thin blocker border, light surface tint and compact in-card status tags; non-blocking reviews use a subdued amber tag without recolouring the entire card. Preserve node selection and connector feedback.
+- Omit optional extension-allocation reminders for users and virtual call flow components in both draft and saved reviews. Actual required-field, routing and extension-format/duplicate validation remains unchanged.

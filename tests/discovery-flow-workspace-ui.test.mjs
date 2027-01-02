@@ -37,9 +37,9 @@ test('Icon buttons are centred, 28px, shadow-free and use the shared record-acti
  assert.ok(flowCss.includes('box-shadow:none'));
 });
 test('Preview cache references load the updated call-flow workspace and styling',()=>{
- assert.ok(html.includes('Preview 5.1.43'));
+ assert.ok(html.includes('Preview 5.1.44'));
  assert.ok(html.includes('discovery-flow.css?v=5.1.38'));
- assert.ok(discoveryJs.includes('discovery-flow-workspace.js?v=5.1.43'));
+ assert.ok(discoveryJs.includes('discovery-flow-workspace.js?v=5.1.44'));
 });
 
 test('React Discovery entry restores specialized flow CSS in both themes',()=>{

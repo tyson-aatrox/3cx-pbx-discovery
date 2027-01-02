@@ -14,7 +14,7 @@ export default {
         {
           status: "healthy",
           name: "PBX Discovery",
-          version: env.APP_VERSION || "5.1.43"
+          version: env.APP_VERSION || "5.1.44"
         },
         {
           headers: {

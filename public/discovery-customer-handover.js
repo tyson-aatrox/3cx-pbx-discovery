@@ -1,7 +1,7 @@
 // Customer-facing, offline, print-ready report. Never render the engineering
 // canvas coordinates, raw configuration settings, internal notes or IDs here.
 import {DAYS} from './discovery-hours.js?v=2.3.0';
-import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.43';
+import {discoveryGraph,refreshReferences} from './discovery-flow-model.js?v=5.1.44';
 import {slot} from './live-flow-draft-model.js?v=discovery4.8.0';
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const muted=t=>'<p class="muted">'+esc(t)+'</p>';
@@ -53,7 +53,7 @@ function staffSection(records){
  }
  return section('Staff & phones',records.users.length?'<table class="staff"><thead><tr><th scope="col">Staff member</th><th scope="col">Assigned phone</th></tr></thead><tbody>'+records.users.map(u=>'<tr><td>'+esc(staffName(u))+'</td><td>'+(assigned.has(u.id)?assigned.get(u.id).map(esc).join('<br>'):'<span class="muted">—</span>')+'</td></tr>').join('')+'</tbody></table>':muted('No staff have been documented yet.'));
 }
-import {FLOW_PERIODS,periodGraph as customerPeriodGraph,hasApplicableBreak} from './discovery-flow-analysis.js?v=5.1.43';
+import {FLOW_PERIODS,periodGraph as customerPeriodGraph,hasApplicableBreak} from './discovery-flow-analysis.js?v=5.1.44';
 export {customerPeriodGraph};
 const periods=new Set(FLOW_PERIODS);
 const labels={'Office hours':'During business hours','Out of office':'Outside business hours','Break time':'During a break','Holidays':'On a holiday','After prompt':'After the message','No input':'No option selected','Invalid input':'Unavailable option selected','Invalid key':'Unavailable option selected','No answer':'Nobody answers','No answer / overflow':'Nobody answers / group unavailable','Inbound rule':'Incoming call','DID route':'Incoming call'};

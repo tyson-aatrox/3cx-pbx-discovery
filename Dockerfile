@@ -9,7 +9,7 @@ RUN npm run build:ui
 
 FROM node:22-alpine
 WORKDIR /app
-ENV NODE_ENV=production PORT=4302 APP_VERSION=5.1.43
+ENV NODE_ENV=production PORT=4302 APP_VERSION=5.1.44
 COPY package.json server.js ./
 COPY --from=build /app/public ./public
 USER node
